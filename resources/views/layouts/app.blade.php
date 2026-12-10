@@ -825,6 +825,7 @@
         </div>
     </div>
     <x-sidebar-scroll />
+    <x-page-scroll />
     <!-- ✅ FIX: Load JS dengan defer di footer -->
     @vite(['resources/js/app.js'])
 </body>
