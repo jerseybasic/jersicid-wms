@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditTrail;
+use App\Models\User;
+use App\Services\GoogleLogin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -16,7 +18,7 @@ class LoginController extends Controller
      */
     public function showLoginForm()
     {
-        return view('auth.login');
+        return view('auth.login', ['googleEnabled' => GoogleLogin::enabled()]);
     }
 
     /**
@@ -47,16 +49,7 @@ class LoginController extends Controller
             $user = Auth::user();
             AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email]);
 
-            // Redirect berdasarkan role
-            if ($user->role === 'OWNER') {
-                return redirect()->intended(route('dashboard.owner'));
-            } elseif ($user->role === 'STAFF_GUDANG') {
-                // Staf gudang langsung ke Tugas: Picking, Packing, Serah Terima
-                return redirect()->intended(route('gudang.tugas'));
-            } else {
-                // SUPERVISOR & STAFF_GUDANG
-                return redirect()->intended(route('dashboard.gudang'));
-            }
+            return redirect()->intended(self::homeFor($user));
         }
 
         RateLimiter::hit($throttleKey, 60);
@@ -65,6 +58,17 @@ class LoginController extends Controller
         return back()->withErrors([
             'email' => 'Email atau password salah, atau akun belum aktif.',
         ])->onlyInput('email');
+    }
+
+    /** Halaman pertama setelah login, sesuai role */
+    public static function homeFor(User $user): string
+    {
+        return match ($user->role) {
+            'OWNER' => route('dashboard.owner'),
+            // Staf gudang langsung ke Tugas: Picking, Packing, Serah Terima
+            'STAFF_GUDANG' => route('gudang.tugas'),
+            default => route('dashboard.gudang'),
+        };
     }
 
     /**

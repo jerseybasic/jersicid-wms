@@ -366,6 +366,11 @@
                                             'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
                                     ],
                                     [
+                                        'name' => 'Persetujuan Akun',
+                                        'route' => 'account-approvals.index',
+                                        'icon' => 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z',
+                                    ],
+                                    [
                                         'name' => 'Riwayat Aktivitas',
                                         'route' => 'audit-trails.index',
                                         'icon' => 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z',
@@ -495,6 +500,11 @@
                                         'route' => 'reports.index',
                                         'icon' =>
                                             'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+                                    ],
+                                    [
+                                        'name' => 'Persetujuan Akun',
+                                        'route' => 'account-approvals.index',
+                                        'icon' => 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z',
                                     ],
                                     [
                                         'name' => 'Riwayat Aktivitas',
@@ -649,6 +659,12 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}" />
                                     </svg>
                                     <span x-show="sidebarOpen" class="flex-1 whitespace-nowrap overflow-hidden text-ellipsis">{{ $item['name'] }}</span>
+                                    @if ($item['route'] === 'account-approvals.index' && ($pendingAccounts = collect($workItems)->firstWhere('key', 'account_approve')['count'] ?? 0) > 0)
+                                        <span class="flex-shrink-0 min-w-[1.375rem] h-[1.375rem] px-1.5 rounded-full bg-amber-500 text-on-accent text-[11px] font-bold flex items-center justify-center"
+                                            :class="sidebarOpen ? '' : 'absolute top-0.5 right-1 min-w-[1.125rem] h-[1.125rem] text-[9px]'">
+                                            {{ $pendingAccounts > 99 ? '99+' : $pendingAccounts }}
+                                        </span>
+                                    @endif
                                     @if ($item['route'] === 'gudang.tugas' && $workTotal > 0)
                                         <span class="flex-shrink-0 min-w-[1.375rem] h-[1.375rem] px-1.5 rounded-full bg-red-500 text-on-accent text-[11px] font-bold flex items-center justify-center"
                                             :class="sidebarOpen ? '' : 'absolute top-0.5 right-1 min-w-[1.125rem] h-[1.125rem] text-[9px]'">

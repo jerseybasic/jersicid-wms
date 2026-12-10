@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\AccountApprovalController;
 use App\Http\Controllers\Admin\AuditTrailController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MasterSkuController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\Warehouse\ScanCommandController;
 use App\Http\Controllers\Warehouse\ShipmentClosingController;
 use App\Http\Controllers\Warehouse\RestockController;
 use App\Http\Controllers\Warehouse\ReturnController;
+use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\LoginController;
 
 /*
@@ -52,6 +54,12 @@ Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1');
 
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+// Masuk dengan Google (aktif bila GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET diisi di .env)
+Route::middleware('throttle:10,1')->group(function () {
+    Route::get('/auth/google', [GoogleLoginController::class, 'redirect'])->name('auth.google');
+    Route::get('/auth/google/callback', [GoogleLoginController::class, 'callback'])->name('auth.google.callback');
+});
 
 // ==================== DASHBOARD ====================
 Route::middleware(['auth'])->group(function () {
@@ -418,6 +426,13 @@ Route::middleware(['auth', 'role:OWNER'])->prefix('users')->group(function () {
     Route::put('/{id}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/{id}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::patch('/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+});
+
+// ==================== PERSETUJUAN AKUN GOOGLE (OWNER & SUPERVISOR) ====================
+Route::middleware(['auth', 'role:OWNER,SUPERVISOR'])->prefix('persetujuan-akun')->name('account-approvals.')->group(function () {
+    Route::get('/', [AccountApprovalController::class, 'index'])->name('index');
+    Route::patch('/{id}/setujui', [AccountApprovalController::class, 'approve'])->name('approve');
+    Route::patch('/{id}/tolak', [AccountApprovalController::class, 'reject'])->name('reject');
 });
 
 // ==================== AUDIT TRAIL (OWNER & SUPERVISOR) ====================
