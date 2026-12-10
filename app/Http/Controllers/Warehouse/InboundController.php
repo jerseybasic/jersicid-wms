@@ -544,12 +544,13 @@ class InboundController extends Controller
             'po_id' => ['nullable', 'exists:purchase_orders,id'],
             'expected' => ['nullable', 'array'],
             'expected.*' => ['nullable', 'integer', 'min:1'],
+            'return_orders' => ['nullable', 'boolean'],
         ], [
             'reason.required' => 'Alasan perubahan wajib diisi.',
         ]);
 
         $receiptNo = trim($validated['receipt_number']);
-        DB::transaction(fn () => InboundCorrection::update(
+        $returned = DB::transaction(fn () => InboundCorrection::update(
             $inbound->reference_no,
             $receiptNo,
             $validated['notes'] ?? null,
@@ -560,13 +561,14 @@ class InboundController extends Controller
             collect($validated['po_qty'] ?? [])->map(fn ($qty) => (int) $qty)->all(),
             $validated['po_id'] ?? null,
             collect($validated['expected'] ?? [])->mapWithKeys(fn ($qty, $lineId) => [(int) $lineId => $qty === null ? null : (int) $qty])->all(),
+            (bool) ($validated['return_orders'] ?? false),
         ));
 
         $released = WaitingStock::release(auth()->id(), $request->ip());
         $firstId = StockMovement::where('type', 'INBOUND')->where('reference_no', $receiptNo)->orderBy('id')->value('id');
 
         return redirect()->route('gudang.inbound.show', $firstId)
-            ->with('success', "Penerimaan {$receiptNo} diperbarui. Stok dan PO sudah disesuaikan." . WaitingStock::releasedMessage($released));
+            ->with('success', "Penerimaan {$receiptNo} diperbarui. Stok dan PO sudah disesuaikan." . WaitingStock::returnedMessage($returned) . WaitingStock::releasedMessage($released));
     }
 
     /**
@@ -628,14 +630,16 @@ class InboundController extends Controller
 
         $validated = $request->validate([
             'reason' => ['required', 'string', 'max:500'],
+            'return_orders' => ['nullable', 'boolean'],
         ], [
             'reason.required' => 'Alasan menghapus wajib diisi.',
         ]);
 
-        $po = DB::transaction(fn () => InboundCorrection::delete($inbound->reference_no, $validated['reason'], auth()->id(), $request->ip()));
+        [$po, $returned] = DB::transaction(fn () => InboundCorrection::delete($inbound->reference_no, $validated['reason'], auth()->id(), $request->ip(), (bool) ($validated['return_orders'] ?? false)));
 
         $message = "Penerimaan {$inbound->reference_no} dihapus. Stoknya sudah dikurangi lagi"
-            . ($po ? " dan qty diterima di PO {$po->po_number} dikembalikan (status sekarang {$po->status_label})." : '.');
+            . ($po ? " dan qty diterima di PO {$po->po_number} dikembalikan (status sekarang {$po->status_label})." : '.')
+            . WaitingStock::returnedMessage($returned);
 
         return redirect()->route('gudang.inbound')->with('success', $message);
     }

@@ -74,6 +74,70 @@ class WaitingStock
         return $released;
     }
 
+    /**
+     * Kebalikan dari release: stok yang tercatat ternyata tidak ada (mis. penerimaan barang salah input
+     * lalu dikoreksi), padahal sudah dijatah ke order. Order yang belum mulai diambil dikembalikan ke
+     * Menunggu Stok sampai kekurangannya tertutup, dimulai dari yang batas kirimnya paling longgar.
+     * Order yang sudah mulai picking tidak disentuh. Dipanggil di dalam transaksi DB.
+     *
+     * @param  array<string, int>  $needs  sku => qty stok yang akan dikurangi
+     * @return Collection<int, Order> order yang dikembalikan ke Menunggu Stok
+     */
+    public static function returnForShortage(array $needs, ?string $userId, ?string $ip, string $reason): Collection
+    {
+        $returned = collect();
+
+        foreach ($needs as $sku => $need) {
+            $short = StockAvailability::shortagesFor([$sku => (int) $need])[0] ?? null;
+            if (!$short) {
+                continue;
+            }
+            $deficit = $short['need'] - $short['available'];
+
+            $candidates = Order::where('status', 'CONFIRMED')
+                ->whereDoesntHave('pickingSession')
+                ->whereHas('items', fn ($q) => $q->where('sku', $sku))
+                ->whereDoesntHave('items', fn ($q) => $q->where('qty_picked', '>', 0))
+                ->orderByRaw('ship_by IS NULL DESC')
+                ->orderByDesc('ship_by')
+                ->orderByDesc('created_at')
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($candidates as $order) {
+                if ($deficit <= 0) {
+                    break;
+                }
+
+                $order->update(['status' => 'PENDING', 'waiting_stock_at' => now()]);
+                AuditTrail::create([
+                    'user_id' => $userId,
+                    'action' => 'UPDATE_STATUS',
+                    'module' => 'OUTBOUND',
+                    'old_values' => json_encode(['status' => 'CONFIRMED']),
+                    'new_values' => json_encode(['status' => 'PENDING', 'waiting_stock' => true, 'order_number' => $order->order_number, 'auto' => 'stok dikoreksi: ' . $reason]),
+                    'ip_address' => $ip,
+                ]);
+                $returned->push($order);
+                $deficit -= (int) $order->items()->where('sku', $sku)->sum('qty_ordered');
+            }
+        }
+
+        return $returned;
+    }
+
+    /** Kalimat untuk pesan sukses koreksi stok, kosong jika tidak ada order yang dikembalikan */
+    public static function returnedMessage(Collection $returned): string
+    {
+        if ($returned->isEmpty()) {
+            return '';
+        }
+
+        $numbers = $returned->take(5)->pluck('order_number')->implode(', ') . ($returned->count() > 5 ? ', dan lainnya' : '');
+
+        return " {$returned->count()} order yang belum diambil dikembalikan ke Menunggu Stok karena barangnya ternyata belum ada ({$numbers}).";
+    }
+
     /** Kalimat untuk pesan sukses Inbound/Retur, kosong jika tidak ada order yang kembali */
     public static function releasedMessage(Collection $released): string
     {
