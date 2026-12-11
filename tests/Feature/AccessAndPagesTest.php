@@ -57,21 +57,20 @@ class AccessAndPagesTest extends TestCase
 
     public function test_active_user_can_login_and_lands_on_their_dashboard(): void
     {
-        $owner = $this->userWithRole('OWNER');
-        $admin = $this->userWithRole('ADMIN_GUDANG');
+        \Illuminate\Support\Facades\Mail::fake();
+        // Password benar → kode verifikasi ke email → halaman awal sesuai role
+        $login = function (\App\Models\User $user, string $home) {
+            $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+                ->assertRedirect(route('login.verify'));
+            $code = \Illuminate\Support\Facades\Mail::sent(\App\Mail\LoginCodeMail::class)->last()->code;
+            $this->post(route('login.verify'), ['code' => $code])->assertRedirect($home);
+            $this->post('/logout');
+        };
 
-        $this->post('/login', ['email' => $owner->email, 'password' => 'password'])
-            ->assertRedirect(route('dashboard.owner'));
-        $this->post('/logout');
-
-        $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
-            ->assertRedirect(route('dashboard.gudang'));
-        $this->post('/logout');
-
+        $login($this->userWithRole('OWNER'), route('dashboard.owner'));
+        $login($this->userWithRole('ADMIN_GUDANG'), route('dashboard.gudang'));
         // Staf gudang langsung ke Tugas
-        $staff = $this->userWithRole('STAFF_GUDANG');
-        $this->post('/login', ['email' => $staff->email, 'password' => 'password'])
-            ->assertRedirect(route('gudang.tugas'));
+        $login($this->userWithRole('STAFF_GUDANG'), route('gudang.tugas'));
     }
 
     public function test_add_supplier_button_does_not_submit_the_filter_form(): void

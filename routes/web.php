@@ -37,7 +37,9 @@ use App\Http\Controllers\Warehouse\ShipmentClosingController;
 use App\Http\Controllers\Warehouse\RestockController;
 use App\Http\Controllers\Warehouse\ReturnController;
 use App\Http\Controllers\Auth\GoogleLoginController;
+use App\Http\Controllers\Auth\PasskeyController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LoginVerificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -60,6 +62,18 @@ Route::middleware('throttle:10,1')->group(function () {
     Route::get('/auth/google', [GoogleLoginController::class, 'redirect'])->name('auth.google');
     Route::get('/auth/google/callback', [GoogleLoginController::class, 'callback'])->name('auth.google.callback');
 });
+
+// Masuk dengan sidik jari / passkey (tanpa mengetik email)
+Route::middleware('throttle:20,1')->group(function () {
+    Route::post('/passkey/masuk/opsi', [PasskeyController::class, 'loginOptions'])->name('passkey.login.options');
+    Route::post('/passkey/masuk', [PasskeyController::class, 'login'])->name('passkey.login');
+});
+
+// Verifikasi login password: kode 6 digit dikirim ke email akun
+Route::get('/masuk/verifikasi', [LoginVerificationController::class, 'show'])->name('login.verify');
+Route::post('/masuk/verifikasi', [LoginVerificationController::class, 'verify'])->middleware('throttle:10,1');
+Route::post('/masuk/verifikasi/kirim-ulang', [LoginVerificationController::class, 'resend'])->middleware('throttle:10,1')->name('login.verify.resend');
+Route::post('/masuk/verifikasi/batal', [LoginVerificationController::class, 'cancel'])->name('login.verify.cancel');
 
 // ==================== DASHBOARD ====================
 Route::middleware(['auth'])->group(function () {
@@ -398,6 +412,13 @@ Route::middleware(['auth'])->prefix('settings')->name('settings.')->group(functi
     Route::get('/profile', [SettingsController::class, 'profile'])->name('update-profile');
     Route::put('/profile', [SettingsController::class, 'updateProfile'])->name('profile.update');
     Route::get('/foto-profil/{user}', [SettingsController::class, 'photo'])->name('photo');
+
+    // Passkey milik sendiri: daftarkan perangkat ini, hapus perangkat lama
+    Route::post('/passkey/opsi', [PasskeyController::class, 'registerOptions'])->middleware('throttle:20,1')->name('passkey.register.options');
+    Route::post('/passkey', [PasskeyController::class, 'register'])->middleware('throttle:20,1')->name('passkey.register');
+    Route::delete('/passkey/{id}', [PasskeyController::class, 'destroy'])->name('passkey.destroy');
+    // Cabut "Tetap masuk" di semua perangkat lain
+    Route::post('/keluar-perangkat-lain', [LoginController::class, 'logoutOtherDevices'])->name('logout-other-devices');
 });
 
 // ==================== SETTINGS (OWNER ONLY) ====================

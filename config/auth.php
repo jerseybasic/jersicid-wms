@@ -41,6 +41,9 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // "Ingat saya": tetap masuk dan perangkat diingat (tanpa kode verifikasi) sampai dimatikan.
+            // Dalam menit; 576000 = 400 hari, batas terlama cookie di browser.
+            'remember' => (int) env('AUTH_REMEMBER_MINUTES', 576000),
         ],
     ],
 
@@ -62,9 +65,12 @@ return [
     */
 
     'providers' => [
+        // eloquent-webauthn = Eloquent biasa + bisa mencocokkan passkey (sidik jari/Face ID).
+        // password_fallback: login email + password lama tetap berjalan.
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'eloquent-webauthn',
             'model' => env('AUTH_MODEL', User::class),
+            'password_fallback' => true,
         ],
 
         // 'users' => [
@@ -111,6 +117,10 @@ return [
     | confirmation screen. By default, the timeout lasts for three hours.
     |
     */
+
+    // Login dengan password wajib verifikasi kode 6 digit yang dikirim ke email akun.
+    // Matikan sementara (LOGIN_EMAIL_OTP=false) hanya bila SMTP bermasalah.
+    'login_email_otp' => env('LOGIN_EMAIL_OTP', true),
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
