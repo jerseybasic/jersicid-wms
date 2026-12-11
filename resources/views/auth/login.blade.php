@@ -46,7 +46,7 @@
             <div class="w-full max-w-[400px] mx-auto flex-1 md:flex-none flex flex-col">
                 <p class="text-[11px] lg:text-xs font-extrabold tracking-[0.16em] text-cyan-400">LOGIN PENGGUNA</p>
                 <h2 class="mt-1 lg:mt-1.5 text-[22px] lg:text-[28px] font-extrabold text-white">Masuk ke gudang</h2>
-                <p class="mt-1.5 text-[13px] lg:text-sm text-slate-400">Gunakan email dan password yang diberikan Owner.</p>
+                <p class="mt-1.5 text-[13px] lg:text-sm text-slate-400">Pakai sidik jari/passkey, email dan password, atau kode dari email.</p>
 
                 @if (session('success'))
                     <div class="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-400">{{ session('success') }}</div>
@@ -62,7 +62,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('login') }}" class="mt-5 lg:mt-7 flex-1 md:flex-none flex flex-col" x-data="{ show: false, forgot: false }">
+                <form method="POST" action="{{ route('login') }}" class="mt-5 lg:mt-7 flex-1 md:flex-none flex flex-col" x-data="loginPage(@js(['options' => route('passkey.login.options'), 'login' => route('passkey.login')]))">
                     @csrf
 
                     <div class="space-y-3 lg:space-y-3.5">
@@ -89,13 +89,12 @@
                     </div>
 
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
-                        <label class="flex items-center gap-2 text-slate-400 cursor-pointer">
-                            <input type="checkbox" name="remember" class="w-[18px] h-[18px] rounded-md border-slate-600 bg-slate-950 text-cyan-600 focus:ring-cyan-500/30">
-                            Ingat saya
+                        <label class="flex items-center gap-2 text-slate-400 cursor-pointer" title="Jangan dicentang di HP atau komputer milik bersama">
+                            <input type="checkbox" name="remember" value="1" x-model="remember" class="w-[18px] h-[18px] rounded-md border-slate-600 bg-slate-950 text-cyan-600 focus:ring-cyan-500/30">
+                            Tetap masuk 30 hari
                         </label>
-                        <button type="button" @click="forgot = !forgot" class="font-semibold text-cyan-400 hover:text-cyan-300">Lupa password?</button>
+                        <a href="{{ route('login.email-code') }}" data-email-code-link class="font-semibold text-cyan-400 hover:text-cyan-300">Lupa password?</a>
                     </div>
-                    <p x-show="forgot" x-cloak x-transition.opacity class="mt-2 text-xs text-slate-400">Hubungi Owner untuk mengatur ulang password Anda.</p>
 
                     <button type="submit"
                         class="relative mt-5 lg:mt-6 h-[52px] lg:h-[54px] rounded-2xl text-on-accent font-bold text-[15.5px] flex items-center justify-center hover:brightness-110 active:scale-[0.99] transition"
@@ -104,17 +103,33 @@
                         <svg class="absolute right-5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" /></svg>
                     </button>
 
+                    <div class="mt-4 flex items-center gap-3 text-xs text-slate-500" aria-hidden="true">
+                        <span class="flex-1 border-t border-slate-800"></span>atau<span class="flex-1 border-t border-slate-800"></span>
+                    </div>
+
+                    <!-- Sidik jari / Face ID / PIN HP: tanpa mengetik email -->
+                    <button type="button" data-passkey-login x-show="passkeyOk" x-cloak @click="passkeyLogin()" :disabled="busy"
+                        class="mt-4 h-[50px] rounded-2xl font-semibold text-[15px] flex items-center justify-center gap-2.5 border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-60 transition">
+                        <svg x-show="!busy" class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.5-1 6.5-2.6 9M7.5 8.6A5 5 0 0117 11c0 1.5-.1 3-.4 4.4M4.6 15.5C4.9 14 5 12.5 5 11a7 7 0 0111.8-5.1M19 11c0 2.8-.4 5.4-1.2 7.6M12 7a4 4 0 00-4 4c0 2.7-.5 5.2-1.5 7.4M15.3 19.6c.3-1 .5-2 .6-3" /></svg>
+                        <svg x-show="busy" x-cloak class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                        <span x-text="busy ? 'Menunggu sidik jari...' : 'Masuk dengan sidik jari / passkey'">Masuk dengan sidik jari / passkey</span>
+                    </button>
+                    <p x-show="passkeyError" x-cloak x-text="passkeyError" role="alert" class="mt-2 text-xs text-red-400"></p>
+
                     @if ($googleEnabled ?? false)
-                        <div class="mt-4 flex items-center gap-3 text-xs text-slate-500" aria-hidden="true">
-                            <span class="flex-1 border-t border-slate-800"></span>atau<span class="flex-1 border-t border-slate-800"></span>
-                        </div>
-                        <a href="{{ route('auth.google') }}" data-google-login
-                            class="mt-4 h-[50px] rounded-2xl font-semibold text-[15px] flex items-center justify-center gap-3 border hover:brightness-95 transition"
+                        <a href="{{ route('auth.google') }}" :href="@js(route('auth.google')) + (remember ? '?remember=1' : '')" data-google-login
+                            class="mt-3 h-[50px] rounded-2xl font-semibold text-[15px] flex items-center justify-center gap-3 border hover:brightness-95 transition"
                             style="background:#ffffff; color:#1f1f1f; border-color:#dadce0">
                             <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
                             Masuk dengan Google
                         </a>
                     @endif
+
+                    <a href="{{ route('login.email-code') }}" data-email-code-login
+                        class="mt-3 mb-5 md:mb-0 h-[46px] rounded-2xl text-[14px] font-semibold flex items-center justify-center gap-2 text-slate-300 border border-slate-700 hover:border-slate-500 hover:text-white transition">
+                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" /></svg>
+                        Kirim kode masuk ke email
+                    </a>
 
                     <p class="mt-auto md:mt-7 pt-4 border-t border-slate-800 text-center text-xs lg:text-[12.5px] text-slate-400">
                         @if ($googleEnabled ?? false)

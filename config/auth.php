@@ -41,6 +41,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // "Tetap masuk": cookie ingat-saya berlaku 30 hari (dalam menit), bukan bawaan Laravel 400 hari
+            'remember' => (int) env('AUTH_REMEMBER_MINUTES', 60 * 24 * 30),
         ],
     ],
 
@@ -62,9 +64,12 @@ return [
     */
 
     'providers' => [
+        // eloquent-webauthn = Eloquent biasa + bisa mencocokkan passkey (sidik jari/Face ID).
+        // password_fallback: login email + password lama tetap berjalan.
         'users' => [
-            'driver' => 'eloquent',
+            'driver' => 'eloquent-webauthn',
             'model' => env('AUTH_MODEL', User::class),
+            'password_fallback' => true,
         ],
 
         // 'users' => [

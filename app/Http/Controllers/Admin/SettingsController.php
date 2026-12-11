@@ -306,7 +306,11 @@ class SettingsController extends Controller
         $user = Auth::user();
         // Hanya Owner yang punya halaman Settings, jadi tombol kembali selalu ke dashboard
         $backUrl = route($user->role === 'OWNER' ? 'dashboard.owner' : 'dashboard.gudang');
-        return view('settings.profile', compact('user', 'backUrl'));
+        // Passkey (sidik jari/Face ID) yang terdaftar untuk akun ini, terbaru di atas
+        $passkeys = $user->webAuthnCredentials()->orderByDesc('created_at')->get();
+        $isSecure = request()->isSecure() || in_array(request()->getHost(), ['localhost', '127.0.0.1'], true);
+
+        return view('settings.profile', compact('user', 'backUrl', 'passkeys', 'isSecure'));
     }
 
     /** Tampilkan foto profil seorang anggota (semua yang login boleh melihat) */

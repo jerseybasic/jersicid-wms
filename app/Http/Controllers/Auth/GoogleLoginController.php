@@ -16,11 +16,14 @@ use Throwable;
  */
 class GoogleLoginController extends Controller
 {
-    public function redirect()
+    public function redirect(Request $request)
     {
         if (!GoogleLogin::enabled()) {
             return $this->backToLogin('Login dengan Google belum diaktifkan. Gunakan email dan password.');
         }
+
+        // Pilihan "Tetap masuk 30 hari" di halaman login, dipakai lagi saat Google mengembalikan pengguna
+        $request->session()->put('login_remember', $request->boolean('remember'));
 
         return $this->driver()->with(['prompt' => 'select_account'])->redirect();
     }
@@ -56,9 +59,10 @@ class GoogleLoginController extends Controller
             return $this->backToLogin($message);
         }
 
-        Auth::login($user);
+        $remember = (bool) $request->session()->pull('login_remember', false);
+        Auth::login($user, $remember);
         $request->session()->regenerate();
-        AuditTrail::record('LOGIN_GOOGLE', 'AUTH', ['email' => $user->email]);
+        AuditTrail::record('LOGIN_GOOGLE', 'AUTH', ['email' => $user->email, 'tetap_masuk' => $remember]);
 
         return redirect()->intended(LoginController::homeFor($user));
     }

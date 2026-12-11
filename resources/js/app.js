@@ -231,6 +231,9 @@ window.openCameraScan = (onCode, options) => import('./camera-scan.js').then((m)
 // ============================================
 // INITIALIZE ALPINE.JS
 // ============================================
+// Passkey (sidik jari/Face ID): dimuat hanya saat dipakai
+window.passkey = () => import('./passkey.js');
+
 window.Alpine = Alpine;
 
 // Tombol tema (dipakai di header & sidebar)
@@ -248,6 +251,51 @@ Alpine.data('themeSwitch', () => ({
     },
     toggle() {
         window.theme.toggle();
+    },
+}));
+
+// Passkey bisa dipakai bila browser mendukung dan alamatnya HTTPS (atau localhost)
+const passkeyAvailable = () => !!(window.isSecureContext && window.PublicKeyCredential);
+
+// Halaman login: "Tetap masuk 30 hari" + tombol sidik jari/passkey
+Alpine.data('loginPage', (urls = {}) => ({
+    show: false,
+    remember: false,
+    passkeyOk: passkeyAvailable(),
+    busy: false,
+    passkeyError: '',
+    async passkeyLogin() {
+        this.passkeyError = '';
+        this.busy = true;
+        try {
+            const { loginWithPasskey } = await window.passkey();
+            const result = await loginWithPasskey(urls.options, urls.login, { remember: this.remember });
+            window.location.assign(result.redirect);
+        } catch (e) {
+            this.passkeyError = e.message;
+            this.busy = false;
+        }
+    },
+}));
+
+// Halaman profil: daftarkan perangkat ini sebagai passkey
+Alpine.data('passkeyRegister', (urls = {}) => ({
+    passkeyOk: passkeyAvailable(),
+    alias: '',
+    busy: false,
+    error: '',
+    async register() {
+        this.error = '';
+        this.busy = true;
+        try {
+            const { registerPasskey } = await window.passkey();
+            await registerPasskey(urls.options, urls.save, { alias: this.alias });
+            // Pesan berhasil sudah disimpan server untuk halaman berikutnya
+            window.location.reload();
+        } catch (e) {
+            this.error = e.message;
+            this.busy = false;
+        }
     },
 }));
 

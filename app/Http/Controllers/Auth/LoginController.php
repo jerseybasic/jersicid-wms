@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\GoogleLogin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -47,7 +48,7 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
-            AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email]);
+            AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email, 'tetap_masuk' => $request->boolean('remember')]);
 
             return redirect()->intended(self::homeFor($user));
         }
@@ -79,11 +80,41 @@ class LoginController extends Controller
         if (Auth::check()) {
             AuditTrail::record('LOGOUT', 'AUTH', ['email' => Auth::user()->email]);
         }
-        Auth::logout();
+        // Hanya perangkat ini: "Tetap masuk" di HP/laptop lain tidak ikut keluar.
+        // Untuk mengeluarkan semua perangkat lain, pakai tombol di halaman Profil.
+        Auth::logoutCurrentDevice();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    /**
+     * Keluarkan semua perangkat lain (mis. HP hilang): cookie "Tetap masuk" lama tidak berlaku
+     * dan sesi lain dihapus. Perangkat ini tetap masuk.
+     */
+    public function logoutOtherDevices(Request $request)
+    {
+        $user = $request->user();
+        $remember = $request->hasCookie(Auth::guard()->getRecallerName());
+
+        // Token baru membuat semua cookie "Tetap masuk" lama tidak berlaku
+        $user->setRememberToken(Str::random(60));
+        $user->save();
+
+        if (config('session.driver') === 'database') {
+            DB::connection(config('session.connection'))->table(config('session.table', 'sessions'))
+                ->where('user_id', $user->getAuthIdentifier())
+                ->where('id', '!=', $request->session()->getId())
+                ->delete();
+        }
+
+        // Pasang ulang cookie untuk perangkat ini dengan token baru
+        Auth::login($user, $remember);
+
+        AuditTrail::record('LOGOUT_OTHER_DEVICES', 'AUTH', ['email' => $user->email]);
+
+        return back()->with('success', 'Semua perangkat lain sudah dikeluarkan. Perangkat ini tetap masuk.');
     }
 }

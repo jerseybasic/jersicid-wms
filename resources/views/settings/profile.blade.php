@@ -98,5 +98,73 @@
                 </div>
             </form>
         </div>
+
+        {{-- ==================== PASSKEY: SIDIK JARI / FACE ID ==================== --}}
+        <div id="passkey" class="mt-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl"
+            x-data="passkeyRegister(@js(['options' => route('settings.passkey.register.options'), 'save' => route('settings.passkey.register')]))">
+            <div class="flex items-start gap-3">
+                <span class="flex-none w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+                    <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.5-1 6.5-2.6 9M7.5 8.6A5 5 0 0117 11c0 1.5-.1 3-.4 4.4M4.6 15.5C4.9 14 5 12.5 5 11a7 7 0 0111.8-5.1M19 11c0 2.8-.4 5.4-1.2 7.6M12 7a4 4 0 00-4 4c0 2.7-.5 5.2-1.5 7.4M15.3 19.6c.3-1 .5-2 .6-3" /></svg>
+                </span>
+                <div class="min-w-0">
+                    <h3 class="font-semibold text-white">Masuk dengan sidik jari / passkey</h3>
+                    <p class="text-sm text-slate-400 mt-0.5">Daftarkan HP atau laptop ini sekali. Lain kali cukup sentuh sidik jari, Face ID, atau PIN layar, tanpa mengetik password.</p>
+                </div>
+            </div>
+
+            @unless ($isSecure)
+                <p class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-400">
+                    Passkey hanya bisa dipakai lewat alamat <strong>https://</strong>. Buka WMS lewat alamat HTTPS resminya untuk mendaftarkan perangkat.
+                </p>
+            @endunless
+
+            <div class="mt-4 flex flex-col sm:flex-row gap-2.5" x-show="passkeyOk">
+                <input type="text" x-model="alias" maxlength="60" placeholder="Nama perangkat (opsional), mis. HP Rina"
+                    class="flex-1 min-w-0 px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none">
+                <button type="button" data-passkey-register @click="register()" :disabled="busy"
+                    class="px-5 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl disabled:opacity-60 transition-all whitespace-nowrap">
+                    <span x-text="busy ? 'Menunggu sidik jari...' : 'Daftarkan perangkat ini'">Daftarkan perangkat ini</span>
+                </button>
+            </div>
+            <p x-show="!passkeyOk" x-cloak class="mt-4 text-sm text-slate-400">Browser atau alamat ini belum mendukung passkey. Coba Chrome/Safari terbaru lewat alamat HTTPS.</p>
+            <p x-show="error" x-cloak x-text="error" role="alert" class="mt-2 text-sm text-red-400"></p>
+
+            <div class="mt-5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Perangkat terdaftar ({{ $passkeys->count() }})</p>
+                @forelse ($passkeys as $passkey)
+                    <div class="mt-2 flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/70" data-passkey-row>
+                        <svg class="flex-none w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path stroke-linecap="round" d="M11 18.5h2" /></svg>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-white truncate">{{ $passkey->alias ?: 'Perangkat' }}</p>
+                            <p class="text-xs text-slate-400">
+                                Didaftarkan {{ $passkey->created_at?->translatedFormat('d M Y') }}
+                                · {{ $passkey->last_used_at ? 'terakhir dipakai ' . \Illuminate\Support\Carbon::parse($passkey->last_used_at)->diffForHumans() : 'belum pernah dipakai' }}
+                            </p>
+                        </div>
+                        <form method="POST" action="{{ route('settings.passkey.destroy', $passkey->id) }}"
+                            onsubmit="return confirm(@js('Hapus passkey "' . ($passkey->alias ?: 'Perangkat') . '"? Perangkat itu tidak bisa lagi masuk dengan sidik jari.'))">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="px-3 py-2 text-xs font-semibold rounded-lg text-red-400 border border-red-500/30 hover:bg-red-500/10 transition-colors">Hapus</button>
+                        </form>
+                    </div>
+                @empty
+                    <p class="mt-2 text-sm text-slate-500">Belum ada. Daftarkan perangkat yang biasa Anda pakai.</p>
+                @endforelse
+            </div>
+        </div>
+
+        {{-- ==================== PERANGKAT LAIN ==================== --}}
+        <div class="mt-6 mb-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="flex-1 min-w-0">
+                <h3 class="font-semibold text-white">HP hilang atau lupa keluar?</h3>
+                <p class="text-sm text-slate-400 mt-0.5">Keluarkan akun ini dari semua HP dan komputer lain, termasuk yang memakai "Tetap masuk 30 hari". Perangkat ini tetap masuk. Hapus juga passkey perangkat yang hilang di atas.</p>
+            </div>
+            <form method="POST" action="{{ route('settings.logout-other-devices') }}"
+                onsubmit="return confirm('Keluarkan akun ini dari semua perangkat lain?')">
+                @csrf
+                <button type="submit" class="w-full sm:w-auto px-4 py-3 text-sm font-semibold rounded-xl text-amber-400 border border-amber-500/40 hover:bg-amber-500/10 transition-colors whitespace-nowrap">Keluarkan perangkat lain</button>
+            </form>
+        </div>
     </div>
 </x-app-layout>
