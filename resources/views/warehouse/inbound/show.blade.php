@@ -41,12 +41,24 @@
                     <button type="button" @click="hapus = !hapus" x-show="!hapus"
                         class="px-4 py-2 bg-slate-700 hover:bg-red-600 text-white text-sm font-semibold rounded-xl">Hapus penerimaan</button>
                 </div>
+                @if ($po && $po->status === 'RECEIVED')
+                    <!-- PO terlanjur Sudah Diterima padahal barangnya belum lengkap -->
+                    <div class="mt-3 flex flex-wrap items-center gap-2 p-3 rounded-xl border border-orange-500/40 bg-orange-900/10">
+                        <p class="flex-1 min-w-[12rem] text-sm text-orange-200">Sebenarnya belum lengkap? PO {{ $po->po_number }} terlanjur <b>Sudah Diterima</b>. Buka kembali PO-nya: betulkan qty yang benar-benar datang dan sisa yang masih ditunggu.</p>
+                        <a href="{{ route('po.reopen.form', $po->id) }}"
+                            class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-on-accent text-sm font-semibold rounded-xl">Buka kembali PO</a>
+                    </div>
+                @endif
                 <form x-show="hapus" x-cloak method="POST" action="{{ route('gudang.inbound.destroy', $inbound->id) }}"
                     class="mt-3 flex flex-wrap items-center gap-2 p-3 rounded-xl border border-red-500/40 bg-red-900/10">
                     @csrf @method('DELETE')
                     <p class="w-full text-xs text-red-300">Stok {{ number_format($items->sum('qty')) }} pcs dari penerimaan ini dikurangi lagi dari raknya{{ $po ? ', dan qty diterima di PO ' . $po->po_number . ' dikembalikan' : '' }}. Ditolak jika barangnya sudah dipindah atau dipakai order.</p>
                     <input type="text" name="reason" required maxlength="500" placeholder="Alasan dihapus (wajib), mis. salah pilih PO"
                         class="flex-1 min-w-[12rem] px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-red-400 focus:outline-none">
+                    <label class="flex items-start gap-2 text-xs text-slate-300">
+                        <input type="checkbox" name="return_orders" value="1" class="mt-0.5 rounded" @checked(old('return_orders'))>
+                        <span>Jika barangnya sudah dijatah untuk order yang belum diambil, kembalikan order itu ke Menunggu Stok</span>
+                    </label>
                     <button type="submit" onclick="return confirm('Hapus penerimaan {{ $inbound->reference_no }}?')"
                         class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-xl">Ya, hapus</button>
                     <button type="button" @click="hapus = false" class="text-sm text-slate-400 hover:text-white">Batal</button>

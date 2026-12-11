@@ -15,7 +15,10 @@
     @php
         $ready = collect($orders)->where('importable', true);
         $updates = collect($orders)->where('updatable', true);
-        $blocked = collect($orders)->where('importable', false)->where('updatable', false);
+        $resiFills = collect($orders)->filter(fn ($o) => !empty($o['resi_fill']));
+        $blocked = collect($orders)->where('importable', false)->where('updatable', false)
+            ->reject(fn ($o) => ($o['action'] ?? null) === 'resi');
+        $cards = 3 + ($updates->isNotEmpty() ? 1 : 0) + ($resiFills->isNotEmpty() ? 1 : 0);
     @endphp
 
     <div class="space-y-6">
@@ -29,7 +32,7 @@
             <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ $errors->first() }}</div>
         @endif
 
-        <div class="grid grid-cols-1 sm:grid-cols-{{ $updates->isNotEmpty() ? 4 : 3 }} gap-3">
+        <div class="grid grid-cols-1 {{ $cards >= 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3' }} gap-3">
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
                 <p class="text-xs text-slate-400 mb-1">Pesanan di file</p>
                 <p class="text-2xl font-bold text-white">{{ count($orders) }}</p>
@@ -46,13 +49,20 @@
                     <p class="text-xs text-slate-500">ganti item / batal</p>
                 </div>
             @endif
+            @if ($resiFills->isNotEmpty())
+                <div class="bg-slate-900 border border-cyan-500/40 rounded-xl p-4">
+                    <p class="text-xs text-cyan-400 mb-1">Resi diisi otomatis</p>
+                    <p class="text-2xl font-bold text-cyan-400">{{ $resiFills->count() }}</p>
+                    <p class="text-xs text-slate-500">pesanan lama yang resinya kosong</p>
+                </div>
+            @endif
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
                 <p class="text-xs text-red-400 mb-1">Dilewati</p>
                 <p class="text-2xl font-bold {{ $blocked->count() ? 'text-red-400' : 'text-white' }}">{{ $blocked->count() }}</p>
             </div>
         </div>
 
-        @if ($ready->isNotEmpty() || $updates->isNotEmpty())
+        @if ($ready->isNotEmpty() || $updates->isNotEmpty() || $resiFills->isNotEmpty())
             <form method="POST" action="{{ route('gudang.outbound.import.store') }}" class="space-y-4">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
@@ -98,10 +108,16 @@
                             <span>Langsung konfirmasi, jadi pesanan masuk ke daftar picking.<br><span class="text-xs text-slate-500">Hapus centang jika ingin memeriksanya dulu di Outbound.</span></span>
                         </label>
                     @else
-                        <p class="text-sm text-slate-400">Tidak ada pesanan baru di file ini.</p>
+                        <p class="text-sm text-slate-400">Tidak ada pesanan baru di file ini.{{ $resiFills->isNotEmpty() ? ' Resi ' . $resiFills->count() . ' pesanan lama akan diisi otomatis.' : '' }}</p>
                     @endif
                     <button type="submit" class="shrink-0 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-on-accent text-sm font-semibold rounded-lg transition-all">
-                        {{ $ready->isNotEmpty() ? 'Import ' . $ready->count() . ' pesanan' . ($updates->isNotEmpty() ? ' + terapkan yang dicentang' : '') : 'Terapkan yang dicentang' }}
+                        @if ($ready->isNotEmpty())
+                            {{ 'Import ' . $ready->count() . ' pesanan' . ($updates->isNotEmpty() ? ' + terapkan yang dicentang' : '') }}
+                        @elseif ($updates->isNotEmpty())
+                            Terapkan yang dicentang{{ $resiFills->isNotEmpty() ? ' + isi resi' : '' }}
+                        @else
+                            Isi {{ $resiFills->count() }} resi
+                        @endif
                     </button>
                 </div>
             </form>
@@ -184,8 +200,8 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-800">
-                        @foreach (collect($orders)->sortBy(fn ($o) => $o['importable'] ? 2 : (!empty($o['updatable']) ? 1 : 0)) as $order)
-                            @php $ok = $order['importable'] || !empty($order['updatable']); @endphp
+                        @foreach (collect($orders)->sortBy(fn ($o) => $o['importable'] ? 2 : (!empty($o['updatable']) || ($o['action'] ?? null) === 'resi' ? 1 : 0)) as $order)
+                            @php $ok = $order['importable'] || !empty($order['updatable']) || ($order['action'] ?? null) === 'resi'; @endphp
                             <tr class="align-top {{ $ok ? '' : 'bg-red-950/20' }}">
                                 <td class="py-3 px-4 whitespace-nowrap">
                                     <p class="font-mono font-bold {{ $ok ? 'text-cyan-400' : 'text-slate-400' }}">{{ $order['order_number'] }}</p>
@@ -216,10 +232,15 @@
                                             <p class="text-amber-300">Sudah ada, item berubah. Centang di atas untuk mengganti.</p>
                                         @elseif (($order['action'] ?? null) === 'cancel')
                                             <p class="text-amber-300">Sudah ada, dibatalkan di marketplace. Centang di atas untuk membatalkan.</p>
+                                        @elseif (($order['action'] ?? null) === 'resi')
+                                            <p class="text-cyan-300">Sudah ada. Resi {{ $order['resi_fill'] }} diisi otomatis, jadi tidak perlu di-scan lagi saat packing.</p>
                                         @else
                                             <p class="text-emerald-400">Siap diimpor</p>
                                         @endif
                                     @endforelse
+                                    @if (!empty($order['resi_fill']) && ($order['action'] ?? null) !== 'resi')
+                                        <p class="text-cyan-300">Resi {{ $order['resi_fill'] }} diisi otomatis.</p>
+                                    @endif
                                     @foreach ($order['warnings'] as $warning)
                                         <p class="text-amber-400">{{ $warning }}</p>
                                     @endforeach

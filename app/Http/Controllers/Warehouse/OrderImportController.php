@@ -7,6 +7,7 @@ use App\Models\AuditTrail;
 use App\Models\Order;
 use App\Models\MasterSku;
 use App\Models\OrderItem;
+use App\Models\PackingSession;
 use App\Models\SkuAlias;
 use App\Models\UnregisteredSku;
 use App\Http\Controllers\Admin\BlockedSkuController;
@@ -203,9 +204,19 @@ class OrderImportController extends Controller
         $cancelled = [];
         $failed = [];
         $toReturn = 0;
+        $resiFilled = [];
 
-        DB::transaction(function () use ($orders, $confirmNow, $apply, $request, &$created, &$confirmed, &$skipped, &$changed, &$cancelled, &$failed, &$toReturn) {
+        DB::transaction(function () use ($orders, $confirmNow, $apply, $request, &$created, &$confirmed, &$skipped, &$changed, &$cancelled, &$failed, &$toReturn, &$resiFilled) {
             foreach ($orders as $data) {
+                // Resi yang baru keluar di BigSeller langsung diisi ke pesanan lama, tanpa perlu dicentang,
+                // supaya petugas picking/packing tidak perlu scan atau ketik resi lagi
+                if (!empty($data['resi_fill']) && $this->fillResi($data, $request)) {
+                    $resiFilled[] = $data['order_number'];
+                }
+                if (($data['action'] ?? null) === 'resi') {
+                    continue;
+                }
+
                 // Pesanan yang sudah ada: hanya diubah jika dicentang di pratinjau
                 if (!empty($data['updatable'])) {
                     if (!in_array($data['order_number'], $apply, true)) {
@@ -254,7 +265,7 @@ class OrderImportController extends Controller
                     'customer_phone' => $data['customer_phone'],
                     'shipping_address' => $data['shipping_address'],
                     'courier' => $data['courier'],
-                    'tracking_number' => $data['tracking_number'],
+                    'tracking_number' => BigSellerOrderImport::normalizeResi($data['tracking_number']) ?: null,
                     'status' => 'PENDING',
                     'notes' => $this->notes($data),
                     'ship_by' => $this->shipBy($data),
@@ -291,13 +302,14 @@ class OrderImportController extends Controller
                     'orders' => $created,
                     'changed' => $changed,
                     'cancelled' => $cancelled,
+                    'resi_filled' => $resiFilled,
                 ], fn ($value) => $value !== [])),
                 'ip_address' => $request->ip(),
             ]);
         });
 
         $parts = [];
-        if ($created || (!$changed && !$cancelled)) {
+        if ($created || (!$changed && !$cancelled && !$resiFilled)) {
             $message = count($created) . ' pesanan berhasil diimpor';
             if ($confirmNow && $created && $confirmed === count($created)) {
                 $message .= ' dan langsung masuk daftar picking.';
@@ -317,6 +329,9 @@ class OrderImportController extends Controller
         if ($cancelled) {
             $parts[] = count($cancelled) . ' pesanan dibatalkan (' . implode(', ', $cancelled) . ').';
         }
+        if ($resiFilled) {
+            $parts[] = count($resiFilled) . ' resi diisi otomatis (' . implode(', ', $resiFilled) . ').';
+        }
         if ($toReturn) {
             $parts[] = "{$toReturn} pcs barang lama perlu dikeluarkan dari keranjang/paket dan dikembalikan lewat menu Kembalikan ke Rak.";
         }
@@ -325,7 +340,7 @@ class OrderImportController extends Controller
         }
 
         $redirect = redirect()->route('gudang.outbound');
-        if ($created || $changed || $cancelled) {
+        if ($created || $changed || $cancelled || $resiFilled) {
             $redirect = $redirect->with('success', implode(' ', $parts));
             if ($failed) {
                 $redirect = $redirect->with('error', 'Gagal: ' . implode(' ', $failed));
@@ -335,6 +350,44 @@ class OrderImportController extends Controller
         }
 
         return $redirect;
+    }
+
+    /**
+     * Isi resi pesanan lama dari file. Diperiksa ulang saat menyimpan karena resi bisa saja
+     * sudah diisi di meja packing setelah pratinjau dibuat.
+     */
+    private function fillResi(array $data, Request $request): bool
+    {
+        $resi = $data['resi_fill'];
+
+        return DB::transaction(function () use ($data, $resi, $request) {
+            $order = Order::lockForUpdate()->find($data['existing']['id']);
+            if (!$order || filled($order->tracking_number) || in_array($order->status, [...Order::SENT_STATUSES, 'CANCELLED'], true)) {
+                return false;
+            }
+            $usedElsewhere = Order::where('id', '!=', $order->id)
+                ->where('status', '!=', 'CANCELLED')
+                ->whereRaw('UPPER(tracking_number) = ?', [$resi])
+                ->exists();
+            if ($usedElsewhere) {
+                return false;
+            }
+
+            $order->update(['tracking_number' => $resi]);
+            PackingSession::where('order_id', $order->id)->where('status', '!=', 'CANCELLED')
+                ->where(fn ($q) => $q->whereNull('tracking_number')->orWhere('tracking_number', ''))
+                ->update(['tracking_number' => $resi]);
+
+            AuditTrail::create([
+                'user_id' => auth()->id(),
+                'action' => 'SET_RESI',
+                'module' => 'OUTBOUND',
+                'new_values' => json_encode(['order_number' => $order->order_number, 'tracking_number' => $resi, 'source' => 'import ulang BigSeller']),
+                'ip_address' => $request->ip(),
+            ]);
+
+            return true;
+        });
     }
 
     /**

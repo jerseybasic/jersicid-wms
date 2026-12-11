@@ -200,6 +200,15 @@
                 @endif
             </div>
 
+            {{-- PO terlanjur Sudah Diterima karena info penerimaan salah, padahal barangnya belum lengkap --}}
+            @if ($isManager && $po->status === 'RECEIVED')
+                <div class="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center gap-2">
+                    <p class="flex-1 min-w-[12rem] text-sm text-slate-400">Barangnya ternyata belum lengkap? Buka kembali PO ini: betulkan qty yang benar-benar datang dan sisa yang masih ditunggu. Stok yang salah tercatat ikut dikurangi.</p>
+                    <a href="{{ route('po.reopen.form', $po->id) }}"
+                        class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Buka Kembali PO</a>
+                </div>
+            @endif
+
             {{-- Koreksi status: untuk membetulkan status yang terlanjur salah karena miskom --}}
             @if ($isManager && $po->status !== 'RECEIVED')
                 <div x-data="{ open: {{ $errors->has('reason') && old('_correct') ? 'true' : 'false' }} }" class="mt-4 pt-4 border-t border-slate-800">
