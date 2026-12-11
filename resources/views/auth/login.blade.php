@@ -46,7 +46,7 @@
             <div class="w-full max-w-[400px] mx-auto flex-1 md:flex-none flex flex-col">
                 <p class="text-[11px] lg:text-xs font-extrabold tracking-[0.16em] text-cyan-400">LOGIN PENGGUNA</p>
                 <h2 class="mt-1 lg:mt-1.5 text-[22px] lg:text-[28px] font-extrabold text-white">Masuk ke gudang</h2>
-                <p class="mt-1.5 text-[13px] lg:text-sm text-slate-400">Pakai sidik jari/passkey, email dan password, atau kode dari email.</p>
+                <p class="mt-1.5 text-[13px] lg:text-sm text-slate-400">Masuk dengan sidik jari, Google, atau email dan password.</p>
 
                 @if (session('success'))
                     <div class="mt-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-400">{{ session('success') }}</div>
@@ -93,8 +93,10 @@
                             <input type="checkbox" name="remember" value="1" x-model="remember" class="w-[18px] h-[18px] rounded-md border-slate-600 bg-slate-950 text-cyan-600 focus:ring-cyan-500/30">
                             Tetap masuk 30 hari
                         </label>
-                        <a href="{{ route('login.email-code') }}" data-email-code-link class="font-semibold text-cyan-400 hover:text-cyan-300">Lupa password?</a>
+                        <button type="button" @click="forgot = !forgot" class="font-semibold text-cyan-400 hover:text-cyan-300">Lupa password?</button>
                     </div>
+                    <p x-show="forgot" x-cloak x-transition.opacity class="mt-2 text-xs text-slate-400">Masuk dengan sidik jari atau Google, atau hubungi Owner untuk mengatur ulang password Anda.</p>
+                    <p class="mt-2 text-xs text-slate-500">Setelah password benar, kode verifikasi dikirim ke email akun Anda.</p>
 
                     <button type="submit"
                         class="relative mt-5 lg:mt-6 h-[52px] lg:h-[54px] rounded-2xl text-on-accent font-bold text-[15.5px] flex items-center justify-center hover:brightness-110 active:scale-[0.99] transition"
@@ -125,12 +127,7 @@
                         </a>
                     @endif
 
-                    <a href="{{ route('login.email-code') }}" data-email-code-login
-                        class="mt-3 mb-5 md:mb-0 h-[46px] rounded-2xl text-[14px] font-semibold flex items-center justify-center gap-2 text-slate-300 border border-slate-700 hover:border-slate-500 hover:text-white transition">
-                        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" /></svg>
-                        Kirim kode masuk ke email
-                    </a>
-
+                    <div class="h-5 md:h-0 flex-none" aria-hidden="true"></div>
                     <p class="mt-auto md:mt-7 pt-4 border-t border-slate-800 text-center text-xs lg:text-[12.5px] text-slate-400">
                         @if ($googleEnabled ?? false)
                             Belum punya akun? Klik <span class="font-semibold text-cyan-400">Masuk dengan Google</span>, lalu tunggu disetujui Owner.

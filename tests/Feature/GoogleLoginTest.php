@@ -81,8 +81,9 @@ class GoogleLoginTest extends TestCase
 
         // Password lama tetap bisa dipakai
         $this->post(route('logout'));
+        // Password lama tetap diterima (lalu diminta kode verifikasi email)
         $this->post(route('login'), ['email' => 'owner@jersic.id', 'password' => 'password-lama-123'])
-            ->assertRedirect(route('dashboard.owner'));
+            ->assertRedirect(route('login.verify'));
     }
 
     public function test_new_google_user_waits_for_approval_and_cannot_log_in(): void

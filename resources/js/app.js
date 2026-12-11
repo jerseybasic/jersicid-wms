@@ -260,6 +260,7 @@ const passkeyAvailable = () => !!(window.isSecureContext && window.PublicKeyCred
 // Halaman login: "Tetap masuk 30 hari" + tombol sidik jari/passkey
 Alpine.data('loginPage', (urls = {}) => ({
     show: false,
+    forgot: false,
     remember: false,
     passkeyOk: passkeyAvailable(),
     busy: false,

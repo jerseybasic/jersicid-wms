@@ -19,7 +19,7 @@ class LoginCodeMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "{$this->code} adalah kode masuk " . config('app.name', 'JERSIC WMS'));
+        return new Envelope(subject: "{$this->code} adalah kode verifikasi login " . config('app.name', 'JERSIC WMS'));
     }
 
     public function content(): Content

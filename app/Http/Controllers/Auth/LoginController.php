@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\AuditTrail;
 use App\Models\User;
+use App\Services\EmailLoginCode;
 use App\Services\GoogleLogin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,7 +26,7 @@ class LoginController extends Controller
     /**
      * Proses login
      */
-    public function login(Request $request)
+    public function login(Request $request, EmailLoginCode $codes)
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -43,12 +44,19 @@ class LoginController extends Controller
         }
 
         // Hanya user berstatus AKTIF yang boleh login
-        if (Auth::attempt([...$credentials, 'status' => 'AKTIF'], $request->boolean('remember'))) {
+        $remember = $request->boolean('remember');
+        if (Auth::validate([...$credentials, 'status' => 'AKTIF'])) {
             RateLimiter::clear($throttleKey);
-            $request->session()->regenerate();
+            $user = Auth::getLastAttempted();
 
-            $user = Auth::user();
-            AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email, 'tetap_masuk' => $request->boolean('remember')]);
+            // Password benar: kirim kode ke email akun. Akun baru terbuka setelah kodenya diketik.
+            if (EmailLoginCode::enabled()) {
+                return LoginVerificationController::start($request, $user, $remember, $codes);
+            }
+
+            Auth::login($user, $remember);
+            $request->session()->regenerate();
+            AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email, 'tetap_masuk' => $remember]);
 
             return redirect()->intended(self::homeFor($user));
         }

@@ -36,10 +36,10 @@ use App\Http\Controllers\Warehouse\ScanCommandController;
 use App\Http\Controllers\Warehouse\ShipmentClosingController;
 use App\Http\Controllers\Warehouse\RestockController;
 use App\Http\Controllers\Warehouse\ReturnController;
-use App\Http\Controllers\Auth\EmailCodeLoginController;
 use App\Http\Controllers\Auth\GoogleLoginController;
 use App\Http\Controllers\Auth\PasskeyController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LoginVerificationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -69,11 +69,11 @@ Route::middleware('throttle:20,1')->group(function () {
     Route::post('/passkey/masuk', [PasskeyController::class, 'login'])->name('passkey.login');
 });
 
-// Masuk dengan kode 6 digit lewat email (cadangan bila HP ganti / lupa password)
-Route::get('/masuk/kode-email', [EmailCodeLoginController::class, 'create'])->name('login.email-code');
-Route::post('/masuk/kode-email', [EmailCodeLoginController::class, 'send'])->middleware('throttle:10,1')->name('login.email-code.send');
-Route::get('/masuk/kode-email/cek', [EmailCodeLoginController::class, 'verifyForm'])->name('login.email-code.verify');
-Route::post('/masuk/kode-email/cek', [EmailCodeLoginController::class, 'verify'])->middleware('throttle:10,1');
+// Verifikasi login password: kode 6 digit dikirim ke email akun
+Route::get('/masuk/verifikasi', [LoginVerificationController::class, 'show'])->name('login.verify');
+Route::post('/masuk/verifikasi', [LoginVerificationController::class, 'verify'])->middleware('throttle:10,1');
+Route::post('/masuk/verifikasi/kirim-ulang', [LoginVerificationController::class, 'resend'])->middleware('throttle:10,1')->name('login.verify.resend');
+Route::post('/masuk/verifikasi/batal', [LoginVerificationController::class, 'cancel'])->name('login.verify.cancel');
 
 // ==================== DASHBOARD ====================
 Route::middleware(['auth'])->group(function () {

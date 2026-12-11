@@ -117,6 +117,10 @@ return [
     |
     */
 
+    // Login dengan password wajib verifikasi kode 6 digit yang dikirim ke email akun.
+    // Matikan sementara (LOGIN_EMAIL_OTP=false) hanya bila SMTP bermasalah.
+    'login_email_otp' => env('LOGIN_EMAIL_OTP', true),
+
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
 ];

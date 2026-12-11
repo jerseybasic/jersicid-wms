@@ -128,7 +128,7 @@ class PasskeyLoginTest extends TestCase
         $this->get(route('login'))->assertOk()
             ->assertSee('Masuk dengan sidik jari / passkey')
             ->assertSee('Tetap masuk 30 hari')
-            ->assertSee('Kirim kode masuk ke email')
+            ->assertDontSee('Kirim kode masuk ke email')
             ->assertSee('data-passkey-login', false);
     }
 
