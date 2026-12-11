@@ -79,7 +79,7 @@ class PasskeyController extends Controller
 
         if (!$user) {
             [$reason, $message] = match (true) {
-                !$credential || !$owner => ['passkey tidak dikenal', 'Passkey ini tidak terdaftar (mungkin sudah dihapus). Masuk dengan cara lain, lalu daftarkan lagi di Profil.'],
+                !$credential || !$owner => ['passkey tidak dikenal', 'Passkey yang dipilih tidak terdaftar di WMS (sisa pendaftaran lama atau sudah dihapus). Coba lagi dan pilih passkey yang lain. Bila hanya ada satu, masuk dengan cara lain lalu daftarkan lagi di Profil.'],
                 $credential->isDisabled() => ['passkey dinonaktifkan', 'Passkey ini sudah dinonaktifkan. Masuk dengan cara lain.'],
                 $owner->status === 'MENUNGGU' => ['masih menunggu persetujuan', 'Pendaftaran Anda masih menunggu persetujuan Owner.'],
                 $owner->status !== 'AKTIF' => ['akun tidak aktif', 'Akun Anda tidak aktif. Hubungi Owner.'],
@@ -91,7 +91,8 @@ class PasskeyController extends Controller
                 'alasan' => $reason,
             ], null, $owner?->id);
 
-            return response()->json(['message' => $message], 422);
+            // unknown_credential: browser diminta menghapus passkey sisa itu dari HP
+            return response()->json(['message' => $message, 'unknown_credential' => !$credential || !$owner], 422);
         }
 
         $credential->forceFill(['last_used_at' => now()])->save();

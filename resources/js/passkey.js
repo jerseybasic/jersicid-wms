@@ -17,7 +17,12 @@ const toBase64Url = (buffer) => {
 };
 
 /** Pesan yang mudah dipahami untuk pengguna */
-export class PasskeyError extends Error {}
+export class PasskeyError extends Error {
+    constructor(message, data = {}) {
+        super(message);
+        this.data = data;
+    }
+}
 
 async function post(url, body = {}) {
     let response;
@@ -46,7 +51,7 @@ async function post(url, body = {}) {
             throw new PasskeyError(data.message || 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.');
         }
         const firstError = data.errors ? Object.values(data.errors).flat()[0] : null;
-        throw new PasskeyError(data.message && !firstError ? data.message : (firstError || data.message || 'Gagal. Coba lagi.'));
+        throw new PasskeyError(data.message && !firstError ? data.message : (firstError || data.message || 'Gagal. Coba lagi.'), data);
     }
 
     return data;
@@ -110,15 +115,18 @@ export async function registerPasskey(optionsUrl, saveUrl, extra = {}) {
 export async function loginWithPasskey(optionsUrl, loginUrl, extra = {}) {
     if (!passkeySupported()) throw new PasskeyError('Browser atau alamat ini belum mendukung passkey (wajib HTTPS).');
 
+    let credential = null;
+    let rpId = window.location.hostname;
     try {
         const options = await post(optionsUrl);
+        rpId = options.rpId || rpId;
         const publicKey = {
             ...options,
             challenge: toBuffer(options.challenge),
             allowCredentials: (options.allowCredentials || []).map((c) => ({ ...c, id: toBuffer(c.id) })),
         };
 
-        const credential = await navigator.credentials.get({ publicKey });
+        credential = await navigator.credentials.get({ publicKey });
 
         return await post(loginUrl, {
             ...extra,
@@ -133,6 +141,13 @@ export async function loginWithPasskey(optionsUrl, loginUrl, extra = {}) {
             },
         });
     } catch (e) {
+        // Passkey sisa (mis. dari pendaftaran yang gagal atau sudah dihapus di WMS) masih tersimpan di HP:
+        // minta HP/Pengelola Sandi menghapusnya supaya tidak terpilih lagi (Chrome 132+, Safari 26+).
+        if (e?.data?.unknown_credential && credential && window.PublicKeyCredential?.signalUnknownCredential) {
+            try {
+                await PublicKeyCredential.signalUnknownCredential({ rpId, credentialId: credential.id });
+            } catch (ignored) { /* browser lama: abaikan */ }
+        }
         throw browserError(e, false);
     }
 }

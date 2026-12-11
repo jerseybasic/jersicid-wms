@@ -200,7 +200,7 @@ class PasskeyLoginTest extends TestCase
         $this->assertGuest();
 
         WebAuthnCredential::whereKey($id)->delete();
-        $this->passkeyLogin($id, $key, $handle)->assertStatus(422)->assertJsonFragment(['message' => 'Passkey ini tidak terdaftar (mungkin sudah dihapus). Masuk dengan cara lain, lalu daftarkan lagi di Profil.']);
+        $this->passkeyLogin($id, $key, $handle)->assertStatus(422)->assertJson(['unknown_credential' => true]);
         $this->assertGuest();
     }
 
