@@ -20,6 +20,9 @@ class BigSellerOrderImport
     /** Kolom batas kirim dari marketplace (nama berbeda per versi ekspor) */
     public const DEADLINE_COLUMNS = ['Batas Waktu Pengiriman', 'Waktu Kirim Paling Lambat', 'Batas Kirim', 'Ship By Date'];
 
+    /** Kolom waktu pembayaran: batas kirim marketplace dihitung sejak pesanan dibayar */
+    public const PAID_COLUMNS = ['Waktu Pesanan Dibayar', 'Waktu Pembayaran'];
+
     /** Kolom nomor resi (nama berbeda per versi/bahasa ekspor) */
     public const TRACKING_COLUMNS = ['Nomor Resi', 'No. Resi', 'No Resi', 'Resi', 'Nomor Pelacakan', 'Tracking Number', 'No. AWB', 'AWB'];
 
@@ -61,6 +64,7 @@ class BigSellerOrderImport
                 'courier' => $r['Jasa Kirim yang Dipilih Pembeli'] ?? ($r['Nama Jasa Kirim'] ?? null),
                 'tracking_number' => $this->firstOf($r, self::TRACKING_COLUMNS),
                 'ordered_at' => $r['Waktu Pesanan Dibuat'] ?? null,
+                'paid_at' => $this->firstOf($r, self::PAID_COLUMNS),
                 'ship_by' => $this->firstOf($r, self::DEADLINE_COLUMNS),
                 'buyer_message' => $r['Pesan dari Pembeli'] ?? null,
                 'seller_note' => $r['Catatan Penjual'] ?? null,
@@ -93,6 +97,7 @@ class BigSellerOrderImport
         return $this->check(array_values(array_map(function ($order) {
             $order['source_items'] = array_values($order['source_items']);
             unset($order['items']);
+            [$order['deadline'], $order['deadline_note']] = self::deadline($order);
 
             return $order;
         }, $orders)));
@@ -172,6 +177,10 @@ class BigSellerOrderImport
             if ($order['action'] === 'change' && !$order['problems'] && $current->status !== 'PENDING'
                 && $shortages = OrderItemChange::shortages($current, $order['change']['to'])) {
                 $order['problems'][] = 'Stok kurang untuk item baru: ' . StockAvailability::describe($shortages) . '. Item belum bisa diganti.';
+            }
+
+            if ($order['action'] === 'create' && !empty($order['deadline_note'])) {
+                $order['warnings'][] = $order['deadline_note'];
             }
 
             $order['importable'] = $order['action'] === 'create' && empty($order['problems']);
@@ -278,6 +287,27 @@ class BigSellerOrderImport
             ->get(['order_number', 'tracking_number'])
             ->mapWithKeys(fn ($o) => [self::normalizeResi($o->tracking_number) => strtoupper($o->order_number)])
             ->all();
+    }
+
+    /**
+     * Batas kirim pesanan dari file: kolom batas kirim jika ada; jika tidak, dihitung dari waktu
+     * pesanan dibayar (atau dibuat) memakai jam potong. Mengembalikan [Y-m-d H:i:s|null, catatan|null];
+     * null berarti waktu di file tidak terbaca dan batas kirim dihitung dari waktu import.
+     */
+    public static function deadline(array $order): array
+    {
+        if ($deadline = ShipDeadline::parse($order['ship_by'] ?? null)) {
+            return [$deadline->toDateTimeString(), null];
+        }
+        $from = ShipDeadline::parse($order['paid_at'] ?? null) ?? ShipDeadline::parse($order['ordered_at'] ?? null);
+        if ($from) {
+            return [ShipDeadline::forOrderedAt($from)->toDateTimeString(), null];
+        }
+        $raw = collect([$order['ship_by'] ?? null, $order['paid_at'] ?? null, $order['ordered_at'] ?? null])->filter()->first();
+
+        return [null, $raw
+            ? "Waktu \"{$raw}\" di file tidak terbaca, jadi batas kirim dihitung dari waktu import."
+            : 'File tidak berisi waktu pesanan, jadi batas kirim dihitung dari waktu import.'];
     }
 
     /** Sama dengan resi yang di-scan di meja packing: huruf besar, tanpa spasi */

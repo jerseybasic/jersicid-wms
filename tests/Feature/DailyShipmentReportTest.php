@@ -207,7 +207,7 @@ class DailyShipmentReportTest extends TestCase
         Carbon::setTestNow('2026-11-02 17:30:00');
         $this->assertTrue(DailyShipmentReport::due());
 
-        $this->get(route('settings.index'))->assertSee('Aktif · tiap hari 17:30')->assertSee('Grup: Gudang Jersic')
+        $this->get(route('settings.index'))->assertSee('Aktif · Senin–Jumat 17:30 · Sabtu 14:45')->assertSee('Grup: Gudang Jersic')
             ->assertSee('Log pengiriman laporan')->assertSee('6281234567890');
 
         $this->actingAs($this->userWithRole('SUPERVISOR'))->post(route('settings.daily-report.test'))->assertForbidden();

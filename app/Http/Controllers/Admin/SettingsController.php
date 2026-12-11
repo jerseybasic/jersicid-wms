@@ -46,6 +46,8 @@ class SettingsController extends Controller
             'company_address' => SystemSetting::get('company_address', ''),
             'low_stock_threshold' => LowStock::defaultThreshold(),
             'ship_cutoff_hour' => ShipDeadline::cutoffHour(),
+            'ship_cutoff_hour_saturday' => ShipDeadline::saturdayCutoffHour(),
+            'ship_on_sunday' => ShipDeadline::shipsOnSunday(),
             'ship_grace_days' => ShipDeadline::graceDays(),
             'order_auto_complete_days' => OrderAutoComplete::days(),
             'auto_complete_last' => OrderAutoComplete::lastRun(),
@@ -67,6 +69,7 @@ class SettingsController extends Controller
         $report = [
             'enabled' => DailyShipmentReport::enabled(),
             'time' => DailyShipmentReport::time(),
+            'saturday_time' => DailyShipmentReport::saturdayTime(),
             'targets' => DailyShipmentReport::rawTargets(),
             'parsed' => DailyShipmentReport::targets(),
             'log' => DailyShipmentReport::log(),
@@ -91,11 +94,12 @@ class SettingsController extends Controller
             'company_address' => ['nullable', 'string', 'max:255'],
             'low_stock_threshold' => ['required', 'integer', 'min:0', 'max:100000'],
             'ship_cutoff_hour' => ['nullable', 'integer', 'min:0', 'max:23'],
+            'ship_cutoff_hour_saturday' => ['nullable', 'integer', 'min:0', 'max:23'],
             'ship_grace_days' => ['nullable', 'integer', 'min:0', 'max:14'],
             'order_auto_complete_days' => ['nullable', 'integer', 'min:0', 'max:' . OrderAutoComplete::MAX_DAYS],
         ]);
 
-        $keys = array_keys($validated);
+        $keys = [...array_keys($validated), 'ship_on_sunday'];
         $before = collect($keys)->mapWithKeys(fn ($k) => [$k => SystemSetting::get($k)])->all();
 
         SystemSetting::set('company_name', $validated['company_name'], 'COMPANY', 'Nama pengirim di label kirim');
@@ -105,7 +109,16 @@ class SettingsController extends Controller
             'Batas stok menipis untuk SKU yang min stoknya 0 (0 = tidak dipakai)');
         if (isset($validated['ship_cutoff_hour'])) {
             SystemSetting::set('ship_cutoff_hour', (string) $validated['ship_cutoff_hour'], 'ORDER',
-                'Jam potong: order masuk sebelum jam ini harus dikirim hari itu juga');
+                'Jam potong Senin–Jumat: order masuk sebelum jam ini harus dikirim hari itu juga');
+        }
+        if (isset($validated['ship_cutoff_hour_saturday'])) {
+            SystemSetting::set('ship_cutoff_hour_saturday', (string) $validated['ship_cutoff_hour_saturday'], 'ORDER',
+                'Jam potong hari Sabtu: order masuk sebelum jam ini harus dikirim hari itu juga');
+        }
+        if ($request->has('ship_cutoff_hour')) {
+            // Kotak centang hanya ada di form yang sama dengan jam potong
+            SystemSetting::set('ship_on_sunday', $request->boolean('ship_on_sunday') ? '1' : '0', 'ORDER',
+                'Gudang mengirim di hari Minggu (jika tidak, order Sabtu sore dan Minggu jatuh tempo Senin)');
         }
         if (isset($validated['ship_grace_days'])) {
             SystemSetting::set('ship_grace_days', (string) $validated['ship_grace_days'], 'ORDER',
@@ -219,9 +232,11 @@ class SettingsController extends Controller
     {
         $validated = $request->validate([
             'daily_report_time' => ['required', 'date_format:H:i'],
+            'daily_report_time_saturday' => ['nullable', 'date_format:H:i'],
             'daily_report_targets' => ['nullable', 'string', 'max:2000'],
         ], [
-            'daily_report_time.date_format' => 'Jam kirim harus berformat JJ:MM, contoh 17:00.',
+            'daily_report_time.date_format' => 'Jam kirim harus berformat JJ:MM, contoh 16:45.',
+            'daily_report_time_saturday.date_format' => 'Jam kirim Sabtu harus berformat JJ:MM, contoh 14:45.',
         ]);
 
         $targets = DailyShipmentReport::targets($validated['daily_report_targets'] ?? '');
@@ -238,9 +253,9 @@ class SettingsController extends Controller
             return back()->withInput()->withErrors(['daily_report_targets' => 'Isi minimal satu nomor atau nama grup WhatsApp untuk mengaktifkan laporan.']);
         }
 
-        $before = ['aktif' => DailyShipmentReport::enabled() ? 'Ya' : 'Tidak', 'jam' => DailyShipmentReport::time(), 'penerima' => DailyShipmentReport::rawTargets()];
-        DailyShipmentReport::save($enabled, $validated['daily_report_time'], $validated['daily_report_targets'] ?? '');
-        $after = ['aktif' => DailyShipmentReport::enabled() ? 'Ya' : 'Tidak', 'jam' => DailyShipmentReport::time(), 'penerima' => DailyShipmentReport::rawTargets()];
+        $before = ['aktif' => DailyShipmentReport::enabled() ? 'Ya' : 'Tidak', 'jam' => DailyShipmentReport::time(), 'jam_sabtu' => DailyShipmentReport::saturdayTime(), 'penerima' => DailyShipmentReport::rawTargets()];
+        DailyShipmentReport::save($enabled, $validated['daily_report_time'], $validated['daily_report_targets'] ?? '', $validated['daily_report_time_saturday'] ?? null);
+        $after = ['aktif' => DailyShipmentReport::enabled() ? 'Ya' : 'Tidak', 'jam' => DailyShipmentReport::time(), 'jam_sabtu' => DailyShipmentReport::saturdayTime(), 'penerima' => DailyShipmentReport::rawTargets()];
 
         [$old, $new] = AuditTrail::changes($before, $after);
         if ($new) {

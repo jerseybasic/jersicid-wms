@@ -84,11 +84,16 @@
 
                 <div class="pt-4 border-t border-slate-700/50">
                     <p class="text-sm font-medium text-slate-300 mb-2">Batas kirim order</p>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
-                            <label for="ship_cutoff_hour" class="block text-xs text-slate-400 mb-1">Jam potong (0–23)</label>
+                            <label for="ship_cutoff_hour" class="block text-xs text-slate-400 mb-1">Jam potong Senin–Jumat (0–23)</label>
                             <input type="number" id="ship_cutoff_hour" name="ship_cutoff_hour" min="0" max="23"
                                 value="{{ old('ship_cutoff_hour', $company['ship_cutoff_hour']) }}" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all md:w-48"/>
+                        </div>
+                        <div>
+                            <label for="ship_cutoff_hour_saturday" class="block text-xs text-slate-400 mb-1">Jam potong Sabtu (0–23)</label>
+                            <input type="number" id="ship_cutoff_hour_saturday" name="ship_cutoff_hour_saturday" min="0" max="23"
+                                value="{{ old('ship_cutoff_hour_saturday', $company['ship_cutoff_hour_saturday']) }}" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all md:w-48"/>
                         </div>
                         <div>
                             <label for="ship_grace_days" class="block text-xs text-slate-400 mb-1">Tambahan hari</label>
@@ -96,9 +101,14 @@
                                 value="{{ old('ship_grace_days', $company['ship_grace_days']) }}" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all md:w-48"/>
                         </div>
                     </div>
+                    <label class="flex items-start gap-3 text-sm text-slate-300 mt-3">
+                        <input type="checkbox" name="ship_on_sunday" value="1" @checked(old('ship_on_sunday', $company['ship_on_sunday']))
+                            class="mt-0.5 w-4 h-4 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500"/>
+                        <span>Gudang juga mengirim di hari Minggu</span>
+                    </label>
                     <p class="text-xs text-slate-500 mt-1">
-                        Order yang masuk sebelum jam potong harus dikirim hari itu, sesudahnya besok. Batas dari file marketplace (jika ada) tetap dipakai.
-                        Pengingat WhatsApp untuk order yang belum dikirim masuk antrean 2 jam sebelum jam potong.
+                        Order yang masuk sebelum jam potong harus dikirim hari itu, sesudahnya hari kirim berikutnya. Jika hari Minggu tidak dicentang, order Sabtu setelah jam potong dan order hari Minggu harus dikirim Senin.
+                        Batas dari file marketplace (jika ada) tetap dipakai. Pengingat WhatsApp untuk order yang belum dikirim masuk antrean 2 jam sebelum jam potong.
                     </p>
                 </div>
 
@@ -338,7 +348,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <h3 class="text-lg font-semibold text-white">Laporan Kiriman Harian</h3>
                 @if ($report['enabled'])
-                    <span class="px-2 py-1 text-xs font-semibold rounded-lg bg-emerald-500/15 text-emerald-300">Aktif · tiap hari {{ $report['time'] }}</span>
+                    <span class="px-2 py-1 text-xs font-semibold rounded-lg bg-emerald-500/15 text-emerald-300">Aktif · Senin–Jumat {{ $report['time'] }} · Sabtu {{ $report['saturday_time'] }}</span>
                 @else
                     <span class="px-2 py-1 text-xs font-semibold rounded-lg bg-slate-700 text-slate-300">Belum aktif</span>
                 @endif
@@ -362,11 +372,21 @@
                         <span>Kirim laporan otomatis setiap hari</span>
                     </label>
                     <div>
-                        <label for="daily_report_time" class="block text-sm font-medium text-slate-300 mb-2">Jam kirim</label>
-                        <input type="time" id="daily_report_time" name="daily_report_time" value="{{ old('daily_report_time', $report['time']) }}" required
-                            class="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none"/>
-                        <p class="text-xs text-slate-500 mt-1">Sebaiknya setelah kurir terakhir menjemput, misalnya 17:00.</p>
+                        <div class="flex flex-wrap gap-4">
+                            <div>
+                                <label for="daily_report_time" class="block text-sm font-medium text-slate-300 mb-2">Jam kirim Senin–Jumat</label>
+                                <input type="time" id="daily_report_time" name="daily_report_time" value="{{ old('daily_report_time', $report['time']) }}" required
+                                    class="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none"/>
+                            </div>
+                            <div>
+                                <label for="daily_report_time_saturday" class="block text-sm font-medium text-slate-300 mb-2">Jam kirim Sabtu</label>
+                                <input type="time" id="daily_report_time_saturday" name="daily_report_time_saturday" value="{{ old('daily_report_time_saturday', $report['saturday_time']) }}" required
+                                    class="px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none"/>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">Bawaan 16:45 (Sabtu 14:45), 15 menit sebelum jam potong batas kirim. Hari Minggu memakai jam Senin–Jumat.</p>
                         @error('daily_report_time')<p class="text-xs text-red-400 mt-1">{{ $message }}</p>@enderror
+                        @error('daily_report_time_saturday')<p class="text-xs text-red-400 mt-1">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="daily_report_targets" class="block text-sm font-medium text-slate-300 mb-2">Penerima (satu per baris)</label>
