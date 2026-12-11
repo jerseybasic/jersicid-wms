@@ -22,7 +22,8 @@ class PasskeyLoginTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['app.url' => self::ORIGIN]);
+        // Abaikan WEBAUTHN_ID/WEBAUTHN_ORIGINS di .env server: tes ini berperan sebagai browser di localhost
+        config(['app.url' => self::ORIGIN, 'webauthn.relying_party.id' => null, 'webauthn.origins' => null]);
     }
 
     // ==================== "HP" PALSU ====================

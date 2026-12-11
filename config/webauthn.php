@@ -12,11 +12,11 @@ return [
         // Nama yang tampil di jendela sidik jari HP/laptop
         'name' => env('WEBAUTHN_NAME', 'JERSIC WMS'),
         // Kosongkan: otomatis memakai domain dari APP_URL
-        'id' => env('WEBAUTHN_ID'),
+        'id' => env('WEBAUTHN_ID') ?: null,
     ],
 
     // Kosongkan: hanya domain dari APP_URL. Untuk lebih dari satu alamat, pisahkan dengan koma.
-    'origins' => env('WEBAUTHN_ORIGINS'),
+    'origins' => env('WEBAUTHN_ORIGINS') ?: null,
 
     'challenge' => [
         'bytes' => 16,
