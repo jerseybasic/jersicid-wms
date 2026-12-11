@@ -129,6 +129,8 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG'])
         Route::patch('/{id}/koreksi-status', [PurchaseOrderController::class, 'correctStatus'])->name('correct-status');
         Route::get('/{id}/koreksi-sku', [PurchaseOrderController::class, 'skuCorrectionForm'])->name('correct-sku.form');
         Route::put('/{id}/koreksi-sku', [PurchaseOrderController::class, 'correctSku'])->name('correct-sku');
+        Route::get('/{id}/buka-kembali', [PurchaseOrderController::class, 'reopenForm'])->name('reopen.form');
+        Route::put('/{id}/buka-kembali', [PurchaseOrderController::class, 'reopen'])->name('reopen');
         Route::get('/{id}/cetak', [PurchaseOrderController::class, 'print'])->name('print');
     });
 

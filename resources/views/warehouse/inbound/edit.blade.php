@@ -155,7 +155,11 @@
                 <label class="block text-sm font-medium text-slate-300 mb-2">Alasan perubahan <span class="text-red-400">*</span></label>
                 <input type="text" name="reason" required maxlength="500" value="{{ old('reason') }}" placeholder="mis. salah hitung, yang datang ternyata 3 pcs"
                     class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none">
-                <p class="text-xs text-slate-500 mt-2">Isi sebelum dan sesudah perubahan tercatat di Audit Trail. Qty tidak bisa dikurangi jika barangnya sudah dipindah atau dijatah untuk order.</p>
+                <p class="text-xs text-slate-500 mt-2">Isi sebelum dan sesudah perubahan tercatat di Audit Trail. Qty tidak bisa dikurangi jika barangnya sudah dipindah atau diambil untuk order.</p>
+                <label class="mt-3 flex items-start gap-2 text-sm text-slate-300">
+                    <input type="checkbox" name="return_orders" value="1" class="mt-1 rounded" @checked(old('return_orders'))>
+                    <span>Jika barang yang dikurangi sudah dijatah untuk order yang belum diambil, kembalikan order itu ke <b>Menunggu Stok</b>. Order yang sudah mulai picking tidak disentuh.</span>
+                </label>
             </div>
 
             <div class="flex items-center gap-3">

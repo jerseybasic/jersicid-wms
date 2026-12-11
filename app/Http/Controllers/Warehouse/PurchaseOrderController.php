@@ -11,6 +11,7 @@ use App\Models\PurchaseOrderItem;
 use App\Models\Supplier;
 use App\Services\LowStock;
 use App\Services\PoNotifier;
+use App\Services\PoReopen;
 use App\Services\SkuCorrection;
 use App\Services\WhatsApp;
 use App\Services\WaitingStock;
@@ -420,10 +421,23 @@ class PurchaseOrderController extends Controller
         $newStatus = $validated['status'];
 
         if ($oldStatus === 'RECEIVED') {
-            return back()->with('error', 'PO yang sudah diterima lengkap tidak bisa dikoreksi statusnya. Edit qty-nya lewat penerimaan barang.');
+            return back()->with('error', 'PO yang sudah diterima lengkap tidak bisa dikoreksi statusnya. Jika barangnya ternyata belum lengkap, pakai Buka Kembali PO.');
         }
         if (!$po->canCorrectTo($newStatus)) {
             return back()->with('error', "PO {$po->po_number} sudah berstatus " . PurchaseOrder::STATUS_LABELS[$newStatus] . '.');
+        }
+
+        // Sudah ada barang yang diterima: status ikut qty diterimanya (Diterima Sebagian / Sudah Diterima),
+        // bukan status sebelum barang datang. Kembali ke Draft/Menunggu Approval tidak masuk akal lagi.
+        $po->load('items');
+        if ($po->qty_received_total > 0) {
+            if (in_array($newStatus, ['DRAFT', 'PENDING'], true)) {
+                return back()->with('error', "Sebagian barang PO {$po->po_number} sudah diterima, jadi tidak bisa kembali ke " . PurchaseOrder::STATUS_LABELS[$newStatus] . '.');
+            }
+            $newStatus = $po->items->every(fn ($item) => $item->qty_received >= $item->qty_ordered) ? 'RECEIVED' : 'PARTIALLY_RECEIVED';
+            if ($newStatus === $oldStatus) {
+                return back()->with('error', "PO {$po->po_number} sudah berstatus " . PurchaseOrder::STATUS_LABELS[$newStatus] . '.');
+            }
         }
 
         $updateData = ['status' => $newStatus];
@@ -435,6 +449,10 @@ class PurchaseOrderController extends Controller
             $updateData += ['approved_by' => $user->id, 'approved_at' => now()];
         }
         $updateData['ready_at'] = $newStatus === 'READY_FOR_PICKUP' ? ($po->ready_at ?? now()) : null;
+
+        if ($newStatus !== $validated['status']) {
+            $updateData['ready_at'] = $po->ready_at;
+        }
 
         $correction = 'Status dikoreksi oleh ' . $user->name . ' (' . now()->format('d/m/Y H:i') . ') dari '
             . (PurchaseOrder::STATUS_LABELS[$oldStatus] ?? $oldStatus) . ' ke ' . PurchaseOrder::STATUS_LABELS[$newStatus] . ': ' . $validated['reason'];
@@ -499,6 +517,65 @@ class PurchaseOrderController extends Controller
 
         return redirect()->route('po.show', $po->id)
             ->with('success', "SKU PO {$po->po_number} dikoreksi: " . implode('; ', $summary) . '. Stok barang yang sudah diterima ikut dipindah ke SKU yang benar.' . WaitingStock::releasedMessage($released));
+    }
+
+    /**
+     * Buka kembali PO yang terlanjur Sudah Diterima padahal barangnya belum lengkap (info dari bagian
+     * penerimaan salah). Qty diterima yang ternyata belum datang dibalik dari stok, qty dipesan bisa
+     * dinaikkan lagi, dan PO kembali menunggu sisa barangnya.
+     */
+    public function reopenForm($id)
+    {
+        $this->authorizeManager();
+        $po = PurchaseOrder::with(['items.masterSku:sku,product_name,size', 'receipts'])->findOrFail($id);
+        if ($po->status !== 'RECEIVED') {
+            return redirect()->route('po.show', $po->id)->with('error', "PO {$po->po_number} berstatus {$po->status_label}, jadi tidak perlu dibuka kembali.");
+        }
+
+        // Riwayat penerimaan per item (terbaru dulu): kelebihan qty dibalik dari sini
+        $receiptsByItem = $po->receipts->whereNotNull('stock_movement_id')->groupBy('purchase_order_item_id')
+            ->map(fn ($rows) => $rows->map(fn ($r) => ['receipt' => $r->receipt_number, 'bin' => $r->bin_code, 'qty' => (int) $r->qty, 'date' => $r->received_date?->format('d/m/Y')])->values());
+
+        return view('warehouse.po.reopen', compact('po', 'receiptsByItem'));
+    }
+
+    public function reopen(Request $request, $id)
+    {
+        $this->authorizeManager();
+        $po = PurchaseOrder::findOrFail($id);
+
+        $validated = $request->validate([
+            'received' => 'required|array',
+            'received.*' => 'required|integer|min:0',
+            'ordered' => 'required|array',
+            'ordered.*' => 'required|integer|min:1',
+            'reason' => 'required|string|max:500',
+            'return_orders' => 'nullable|boolean',
+            'final_check' => 'accepted',
+        ], [
+            'reason.required' => 'Alasan membuka kembali PO wajib diisi.',
+            'final_check.accepted' => 'Cek ulang ringkasan perubahan, lalu centang konfirmasi sebelum menyimpan.',
+        ]);
+
+        $result = DB::transaction(fn () => PoReopen::reopen(
+            $po->id,
+            collect($validated['received'])->map(fn ($qty) => (int) $qty)->all(),
+            collect($validated['ordered'])->map(fn ($qty) => (int) $qty)->all(),
+            $validated['reason'],
+            (bool) ($validated['return_orders'] ?? false),
+            Auth::id(),
+            Auth::user()->name,
+            $request->ip(),
+        ));
+
+        $po->refresh()->load('items');
+        PoNotifier::statusChanged($po, Auth::user()->name, $validated['reason']);
+
+        return redirect()->route('po.show', $po->id)
+            ->with('success', "PO {$po->po_number} dibuka kembali, status sekarang {$po->status_label} (sisa {$po->qty_remaining_total} pcs ditunggu). "
+                . implode('; ', $result['changes']) . '.'
+                . ($result['receipts'] ? ' Stok dan penerimaan ' . implode(', ', $result['receipts']) . ' ikut dikurangi.' : '')
+                . WaitingStock::returnedMessage($result['returned']));
     }
 
     private function authorizeManager(): void

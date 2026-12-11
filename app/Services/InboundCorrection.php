@@ -15,8 +15,9 @@ use Illuminate\Validation\ValidationException;
  * atau hapus penerimaannya. Stok di rak dan qty diterima di PO ikut disesuaikan, jadi hasilnya sama
  * seperti kalau penerimaannya diinput benar sejak awal. Isi sebelum dan sesudahnya disimpan di audit trail.
  *
- * Mengurangi atau menghapus ditolak jika barangnya sudah dipakai: dipindah, diambil untuk order,
- * atau sudah dijatah untuk order yang dikonfirmasi. Koreksi seperti itu lewat stock opname.
+ * Mengurangi atau menghapus ditolak jika barangnya sudah dipindah atau diambil untuk order (koreksi
+ * lewat stock opname). Barang yang baru dijatah untuk order yang belum mulai diambil boleh dikurangi
+ * jika $returnOrders diaktifkan: order itu dikembalikan ke Menunggu Stok.
  * Method yang mengubah data harus dipanggil di dalam transaksi DB.
  */
 class InboundCorrection
@@ -36,8 +37,10 @@ class InboundCorrection
      * @param  array<string, int>  $poQtys  sku => qty dipesan baru di PO (hanya untuk penerimaan dari PO)
      * @param  string|null  $linkPoId  hubungkan penerimaan lama yang belum terhubung ke PO ini
      * @param  array<int, int|null>  $expected  id baris => qty dipesan (hanya untuk penerimaan tanpa PO; null = dikosongkan)
+     * @param  bool  $returnOrders  order yang belum diambil boleh dikembalikan ke Menunggu Stok jika stoknya kurang
+     * @return Collection<int, \App\Models\Order> order yang dikembalikan ke Menunggu Stok
      */
-    public static function update(string $receiptNo, string $newReceiptNo, ?string $notes, array $qtys, string $reason, string $userId, ?string $ip, array $poQtys = [], ?string $linkPoId = null, array $expected = []): void
+    public static function update(string $receiptNo, string $newReceiptNo, ?string $notes, array $qtys, string $reason, string $userId, ?string $ip, array $poQtys = [], ?string $linkPoId = null, array $expected = [], bool $returnOrders = false): Collection
     {
         $lines = self::lines($receiptNo);
         if ($lines->isEmpty()) {
@@ -63,6 +66,7 @@ class InboundCorrection
             $linked = true;
         }
 
+        $returned = $returnOrders ? self::returnOrders($lines, $changes, $userId, $ip, $reason) : collect();
         self::checkDecrease($lines, $changes);
         $expectedAfter = $po ? [] : self::expectedAfter($lines, $changes, $expected);
         $poChanges = $po ? self::applyPoQty($po, $lines, $changes, $poQtys) : [];
@@ -110,7 +114,8 @@ class InboundCorrection
                 'supplier' => self::supplier($receiptNo),
             ] + ($po ? ['po_number' => $po->po_number, 'po_status' => $poStatus] : [])
               + ($poChanges ? ['po_qty' => $poChanges] : [])
-              + ($linked ? ['linked_po' => $po->po_number] : [])),
+              + ($linked ? ['linked_po' => $po->po_number] : [])
+              + ($returned->isNotEmpty() ? ['returned_orders' => $returned->pluck('order_number')->all()] : [])),
             'ip_address' => $ip,
         ]);
 
@@ -118,6 +123,23 @@ class InboundCorrection
             $po->update(['notes' => trim('Qty diubah lewat edit penerimaan ' . $newReceiptNo . ' (' . now()->format('d/m/Y H:i') . '): '
                 . implode(', ', $poChanges) . '. Alasan: ' . $reason . "\n" . $po->notes)]);
         }
+
+        return $returned;
+    }
+
+    /**
+     * Kembalikan ke Menunggu Stok order yang belum diambil tapi sudah dijatah barang yang akan dikurangi.
+     *
+     * @param  Collection<int, int>  $changes  id baris => selisih qty
+     */
+    public static function returnOrders(Collection $lines, Collection $changes, string $userId, ?string $ip, string $reason): Collection
+    {
+        $needs = $lines->filter(fn ($line) => ($changes[$line->id] ?? 0) < 0)
+            ->groupBy('sku')
+            ->map(fn ($rows) => -$rows->sum(fn ($line) => $changes[$line->id]))
+            ->all();
+
+        return WaitingStock::returnForShortage($needs, $userId, $ip, $reason);
     }
 
     /**
@@ -241,8 +263,12 @@ class InboundCorrection
         return $summary;
     }
 
-    /** Hapus seluruh penerimaan: stok dikurangi lagi dan qty diterima di PO dikembalikan */
-    public static function delete(string $receiptNo, string $reason, string $userId, ?string $ip): ?PurchaseOrder
+    /**
+     * Hapus seluruh penerimaan: stok dikurangi lagi dan qty diterima di PO dikembalikan.
+     *
+     * @return array{0: ?PurchaseOrder, 1: Collection<int, \App\Models\Order>} PO terkait dan order yang dikembalikan ke Menunggu Stok
+     */
+    public static function delete(string $receiptNo, string $reason, string $userId, ?string $ip, bool $returnOrders = false): array
     {
         $lines = self::lines($receiptNo);
         if ($lines->isEmpty()) {
@@ -253,6 +279,7 @@ class InboundCorrection
         $po = self::lockPo($receipts);
         $changes = $lines->mapWithKeys(fn ($line) => [$line->id => -$line->qty]);
 
+        $returned = $returnOrders ? self::returnOrders($lines, $changes, $userId, $ip, $reason) : collect();
         self::checkDecrease($lines, $changes);
 
         $before = self::snapshot($lines, $receiptNo);
@@ -274,11 +301,12 @@ class InboundCorrection
             'module' => 'WAREHOUSE',
             'old_values' => json_encode($before + ['supplier' => self::supplier($receiptNo)]),
             'new_values' => json_encode(['receipt_number' => $receiptNo, 'reason' => $reason]
-                + ($po ? ['po_number' => $po->po_number, 'po_status' => $poStatus] : [])),
+                + ($po ? ['po_number' => $po->po_number, 'po_status' => $poStatus] : [])
+                + ($returned->isNotEmpty() ? ['returned_orders' => $returned->pluck('order_number')->all()] : [])),
             'ip_address' => $ip,
         ]);
 
-        return $po;
+        return [$po, $returned];
     }
 
     private static function lockPo(Collection $receipts): ?PurchaseOrder
@@ -293,7 +321,7 @@ class InboundCorrection
      *
      * @param  Collection<int, int>  $changes  id baris => selisih qty
      */
-    private static function checkDecrease(Collection $lines, Collection $changes): void
+    public static function checkDecrease(Collection $lines, Collection $changes): void
     {
         $decrease = $lines->filter(fn ($line) => ($changes[$line->id] ?? 0) < 0);
         if ($decrease->isEmpty()) {
@@ -313,7 +341,7 @@ class InboundCorrection
 
         $bySku = $decrease->groupBy('sku')->map(fn ($rows) => -$rows->sum(fn ($line) => $changes[$line->id]))->all();
         foreach (StockAvailability::shortagesFor($bySku) as $short) {
-            $problems[] = "{$short['sku']}: hanya {$short['available']} pcs yang belum dijatah untuk order, padahal mau dikurangi {$short['need']} pcs. Batalkan atau selesaikan ordernya dulu, atau koreksi lewat stock opname.";
+            $problems[] = "{$short['sku']}: hanya {$short['available']} pcs yang belum dijatah untuk order, padahal mau dikurangi {$short['need']} pcs. Centang \"kembalikan order ke Menunggu Stok\" untuk order yang belum diambil, selesaikan ordernya dulu, atau koreksi lewat stock opname.";
         }
 
         if ($problems) {
