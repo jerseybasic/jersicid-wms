@@ -158,7 +158,7 @@
         <div class="mt-6 mb-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center gap-4">
             <div class="flex-1 min-w-0">
                 <h3 class="font-semibold text-white">HP hilang atau lupa keluar?</h3>
-                <p class="text-sm text-slate-400 mt-0.5">Keluarkan akun ini dari semua HP dan komputer lain, termasuk yang memakai "Tetap masuk 30 hari". Perangkat ini tetap masuk. Hapus juga passkey perangkat yang hilang di atas.</p>
+                <p class="text-sm text-slate-400 mt-0.5">Keluarkan akun ini dari semua HP dan komputer lain, termasuk yang dicentang "Ingat saya" (perangkat itu akan diminta kode verifikasi lagi). Perangkat ini tetap masuk. Hapus juga passkey perangkat yang hilang di atas.</p>
             </div>
             <form method="POST" action="{{ route('settings.logout-other-devices') }}"
                 onsubmit="return confirm('Keluarkan akun ini dari semua perangkat lain?')">

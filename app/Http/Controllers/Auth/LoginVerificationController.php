@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\AuditTrail;
 use App\Models\User;
+use App\Services\DeviceTrust;
 use App\Services\EmailLoginCode;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -56,7 +57,7 @@ class LoginVerificationController extends Controller
         ]);
     }
 
-    public function verify(Request $request, EmailLoginCode $codes)
+    public function verify(Request $request, EmailLoginCode $codes, DeviceTrust $trust)
     {
         if (!$user = $this->pendingUser($request)) {
             return $this->expired($request);
@@ -74,7 +75,11 @@ class LoginVerificationController extends Controller
 
         Auth::login($user, $remember);
         $request->session()->regenerate();
-        AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email, 'tetap_masuk' => $remember, 'verifikasi' => 'kode email']);
+        // "Ingat saya": login berikutnya di perangkat ini tidak diminta kode lagi
+        if ($remember) {
+            $trust->trust($request, $user);
+        }
+        AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email, 'ingat_saya' => $remember, 'verifikasi' => 'kode email']);
 
         return redirect()->intended(LoginController::homeFor($user));
     }

@@ -99,7 +99,7 @@ class PasskeyController extends Controller
         AuditTrail::record('LOGIN_PASSKEY', 'AUTH', [
             'email' => $user->email,
             'perangkat' => $credential->alias ?? '-',
-            'tetap_masuk' => $remember,
+            'ingat_saya' => $remember,
         ]);
 
         return response()->json(['redirect' => redirect()->intended(LoginController::homeFor($user))->getTargetUrl()]);

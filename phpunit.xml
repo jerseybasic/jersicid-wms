@@ -34,7 +34,7 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <!-- Tes login tidak boleh terpengaruh pengaturan .env server -->
         <env name="LOGIN_EMAIL_OTP" value="true"/>
-        <env name="AUTH_REMEMBER_MINUTES" value="43200"/>
+        <env name="AUTH_REMEMBER_MINUTES" value="576000"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>
 </phpunit>

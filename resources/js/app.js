@@ -257,11 +257,11 @@ Alpine.data('themeSwitch', () => ({
 // Passkey bisa dipakai bila browser mendukung dan alamatnya HTTPS (atau localhost)
 const passkeyAvailable = () => !!(window.isSecureContext && window.PublicKeyCredential);
 
-// Halaman login: "Tetap masuk 30 hari" + tombol sidik jari/passkey
+// Halaman login: "Ingat saya" + tombol sidik jari/passkey
 Alpine.data('loginPage', (urls = {}) => ({
     show: false,
     forgot: false,
-    remember: false,
+    remember: !!urls.remember,
     passkeyOk: passkeyAvailable(),
     busy: false,
     passkeyError: '',

@@ -22,7 +22,7 @@ class GoogleLoginController extends Controller
             return $this->backToLogin('Login dengan Google belum diaktifkan. Gunakan email dan password.');
         }
 
-        // Pilihan "Tetap masuk 30 hari" di halaman login, dipakai lagi saat Google mengembalikan pengguna
+        // Pilihan "Ingat saya" di halaman login, dipakai lagi saat Google mengembalikan pengguna
         $request->session()->put('login_remember', $request->boolean('remember'));
 
         return $this->driver()->with(['prompt' => 'select_account'])->redirect();
@@ -62,7 +62,7 @@ class GoogleLoginController extends Controller
         $remember = (bool) $request->session()->pull('login_remember', false);
         Auth::login($user, $remember);
         $request->session()->regenerate();
-        AuditTrail::record('LOGIN_GOOGLE', 'AUTH', ['email' => $user->email, 'tetap_masuk' => $remember]);
+        AuditTrail::record('LOGIN_GOOGLE', 'AUTH', ['email' => $user->email, 'ingat_saya' => $remember]);
 
         return redirect()->intended(LoginController::homeFor($user));
     }

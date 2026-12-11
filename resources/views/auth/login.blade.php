@@ -62,7 +62,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('login') }}" class="mt-5 lg:mt-7 flex-1 md:flex-none flex flex-col" x-data="loginPage(@js(['options' => route('passkey.login.options'), 'login' => route('passkey.login')]))">
+                <form method="POST" action="{{ route('login') }}" class="mt-5 lg:mt-7 flex-1 md:flex-none flex flex-col" x-data="loginPage(@js(['options' => route('passkey.login.options'), 'login' => route('passkey.login'), 'remember' => $rememberedDevice ?? false]))">
                     @csrf
 
                     <div class="space-y-3 lg:space-y-3.5">
@@ -89,14 +89,14 @@
                     </div>
 
                     <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[13px]">
-                        <label class="flex items-center gap-2 text-slate-400 cursor-pointer" title="Jangan dicentang di HP atau komputer milik bersama">
+                        <label class="flex items-center gap-2 text-slate-400 cursor-pointer" title="Perangkat ini diingat: tidak diminta kode verifikasi lagi. Jangan dicentang di HP atau komputer milik bersama.">
                             <input type="checkbox" name="remember" value="1" x-model="remember" class="w-[18px] h-[18px] rounded-md border-slate-600 bg-slate-950 text-cyan-600 focus:ring-cyan-500/30">
-                            Tetap masuk 30 hari
+                            Ingat saya
                         </label>
                         <button type="button" @click="forgot = !forgot" class="font-semibold text-cyan-400 hover:text-cyan-300">Lupa password?</button>
                     </div>
                     <p x-show="forgot" x-cloak x-transition.opacity class="mt-2 text-xs text-slate-400">Masuk dengan sidik jari atau Google, atau hubungi Owner untuk mengatur ulang password Anda.</p>
-                    <p class="mt-2 text-xs text-slate-500">Setelah password benar, kode verifikasi dikirim ke email akun Anda.</p>
+                    <p class="mt-2 text-xs text-slate-500" x-text="remember ? 'Ingat saya: perangkat ini tidak diminta kode verifikasi lagi. Jangan dicentang di HP/komputer bersama.' : 'Setelah password benar, kode verifikasi dikirim ke email akun Anda.'">Setelah password benar, kode verifikasi dikirim ke email akun Anda.</p>
 
                     <button type="submit"
                         class="relative mt-5 lg:mt-6 h-[52px] lg:h-[54px] rounded-2xl text-on-accent font-bold text-[15.5px] flex items-center justify-center hover:brightness-110 active:scale-[0.99] transition"

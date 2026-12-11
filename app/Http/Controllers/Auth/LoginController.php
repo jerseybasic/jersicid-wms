@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\AuditTrail;
 use App\Models\User;
+use App\Services\DeviceTrust;
 use App\Services\EmailLoginCode;
 use App\Services\GoogleLogin;
 use Illuminate\Http\Request;
@@ -18,15 +19,19 @@ class LoginController extends Controller
     /**
      * Tampilkan halaman login
      */
-    public function showLoginForm()
+    public function showLoginForm(Request $request)
     {
-        return view('auth.login', ['googleEnabled' => GoogleLogin::enabled()]);
+        return view('auth.login', [
+            'googleEnabled' => GoogleLogin::enabled(),
+            // Perangkat yang pernah dicentang "Ingat saya": kotaknya sudah tercentang
+            'rememberedDevice' => $request->hasCookie(DeviceTrust::COOKIE),
+        ]);
     }
 
     /**
      * Proses login
      */
-    public function login(Request $request, EmailLoginCode $codes)
+    public function login(Request $request, EmailLoginCode $codes, DeviceTrust $trust)
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
@@ -49,6 +54,21 @@ class LoginController extends Controller
             RateLimiter::clear($throttleKey);
             $user = Auth::getLastAttempted();
 
+            // "Ingat saya" dicentang di perangkat yang sudah diingat: tanpa kode verifikasi
+            $device = $trust->trusted($request, $user);
+            if ($device && $remember) {
+                $device->forceFill(['last_used_at' => now(), 'ip_address' => $request->ip()])->save();
+                Auth::login($user, true);
+                $request->session()->regenerate();
+                AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email, 'ingat_saya' => true, 'verifikasi' => 'perangkat diingat']);
+
+                return redirect()->intended(self::homeFor($user));
+            }
+            // "Ingat saya" dimatikan: perangkat ini dilupakan, kode diminta lagi
+            if ($device) {
+                $trust->forget($request, $user);
+            }
+
             // Password benar: kirim kode ke email akun. Akun baru terbuka setelah kodenya diketik.
             if (EmailLoginCode::enabled()) {
                 return LoginVerificationController::start($request, $user, $remember, $codes);
@@ -56,7 +76,7 @@ class LoginController extends Controller
 
             Auth::login($user, $remember);
             $request->session()->regenerate();
-            AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email, 'tetap_masuk' => $remember]);
+            AuditTrail::record('LOGIN', 'AUTH', ['email' => $user->email, 'ingat_saya' => $remember]);
 
             return redirect()->intended(self::homeFor($user));
         }
@@ -107,7 +127,10 @@ class LoginController extends Controller
         $user = $request->user();
         $remember = $request->hasCookie(Auth::guard()->getRecallerName());
 
-        // Token baru membuat semua cookie "Tetap masuk" lama tidak berlaku
+        // Perangkat lain yang diingat harus memakai kode verifikasi lagi
+        app(DeviceTrust::class)->forgetOthers($request, $user);
+
+        // Token baru membuat semua cookie "Ingat saya" lama tidak berlaku
         $user->setRememberToken(Str::random(60));
         $user->save();
 

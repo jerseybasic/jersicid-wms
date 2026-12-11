@@ -41,8 +41,9 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
-            // "Tetap masuk": cookie ingat-saya berlaku 30 hari (dalam menit), bukan bawaan Laravel 400 hari
-            'remember' => (int) env('AUTH_REMEMBER_MINUTES', 60 * 24 * 30),
+            // "Ingat saya": tetap masuk dan perangkat diingat (tanpa kode verifikasi) sampai dimatikan.
+            // Dalam menit; 576000 = 400 hari, batas terlama cookie di browser.
+            'remember' => (int) env('AUTH_REMEMBER_MINUTES', 576000),
         ],
     ],
 

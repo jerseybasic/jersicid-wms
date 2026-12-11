@@ -3,8 +3,10 @@
 namespace Tests\Feature;
 
 use App\Mail\LoginCodeMail;
+use App\Services\DeviceTrust;
 use App\Models\AuditTrail;
 use App\Models\LoginOtp;
+use App\Models\TrustedDevice;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -16,7 +18,7 @@ use Mockery;
 use Tests\TestCase;
 
 /**
- * Login dengan password + kode verifikasi ke email akun, "Tetap masuk 30 hari",
+ * Login dengan password + kode verifikasi ke email akun, "Ingat saya" (perangkat diingat, tanpa kode),
  * dan keluar dari perangkat lain.
  */
 class LoginVerificationTest extends TestCase
@@ -174,7 +176,7 @@ class LoginVerificationTest extends TestCase
         Mail::assertNothingSent();
     }
 
-    public function test_remember_choice_survives_verification_and_lasts_30_days(): void
+    public function test_remember_choice_survives_verification_and_lasts_400_days(): void
     {
         User::factory()->create(['email' => 'rina@jersic.id', 'password' => 'rahasia-123']);
 
@@ -186,7 +188,91 @@ class LoginVerificationTest extends TestCase
         $code = $this->passwordLogin('rina@jersic.id', remember: true);
         $cookie = $this->recallerCookie($this->post(route('login.verify'), ['code' => $code]));
         $this->assertNotNull($cookie);
-        $this->assertEqualsWithDelta(now()->addDays(30)->timestamp, $cookie->getExpiresTime(), 120);
+        $this->assertEqualsWithDelta(now()->addDays(400)->timestamp, $cookie->getExpiresTime(), 120);
+    }
+
+    /** Login password di "perangkat" yang membawa cookie perangkat-diingat (bila ada) */
+    private function loginOnDevice(?string $deviceCookie, bool $remember)
+    {
+        // Cookie hanya untuk permintaan ini (test client menyimpannya untuk permintaan berikutnya)
+        $this->unencryptedCookies = $deviceCookie ? [DeviceTrust::COOKIE => $deviceCookie] : [];
+
+        return $this->post(route('login'), ['email' => 'rina@jersic.id', 'password' => 'rahasia-123', 'remember' => $remember ? '1' : null]);
+    }
+
+    private function deviceCookie($response): ?string
+    {
+        return collect($response->headers->getCookies())->first(fn ($c) => $c->getName() === DeviceTrust::COOKIE && $c->getValue())?->getValue();
+    }
+
+    public function test_remember_me_skips_code_on_this_device_until_unchecked(): void
+    {
+        $user = User::factory()->create(['email' => 'rina@jersic.id', 'password' => 'rahasia-123']);
+
+        // Pertama kali: tetap pakai kode, lalu perangkat diingat
+        $code = $this->passwordLogin('rina@jersic.id', remember: true);
+        $device = $this->deviceCookie($this->post(route('login.verify'), ['code' => $code]));
+        $this->assertNotNull($device);
+        $this->assertSame(1, TrustedDevice::where('user_id', $user->id)->count());
+        $this->post(route('logout'));
+        $this->flushSession();
+
+        // Login lagi dengan "Ingat saya": langsung masuk, tanpa email kode
+        $this->loginOnDevice($device, true)->assertRedirect(route('gudang.tugas'));
+        $this->assertAuthenticatedAs($user);
+        Mail::assertSentCount(1);
+        $this->assertSame('perangkat diingat', AuditTrail::where('action', 'LOGIN')->latest('id')->first()->new_values['verifikasi']);
+        $this->post(route('logout'));
+        $this->flushSession();
+
+        // "Ingat saya" dimatikan: perangkat dilupakan dan kode diminta lagi
+        $this->travel(61)->seconds();
+        $this->loginOnDevice($device, false)->assertRedirect(route('login.verify'));
+        $this->assertGuest();
+        $this->assertSame(0, TrustedDevice::count());
+        Mail::assertSentCount(2);
+        $this->flushSession();
+
+        // Dicentang lagi pun tetap butuh kode sekali, karena perangkat sudah dilupakan
+        $this->travel(61)->seconds();
+        $this->loginOnDevice($device, true)->assertRedirect(route('login.verify'));
+        $this->assertGuest();
+    }
+
+    public function test_remembered_device_does_not_help_another_account_or_other_devices(): void
+    {
+        User::factory()->create(['email' => 'rina@jersic.id', 'password' => 'rahasia-123']);
+        $budi = User::factory()->create(['email' => 'budi@jersic.id', 'password' => 'rahasia-123']);
+
+        $code = $this->passwordLogin('rina@jersic.id', remember: true);
+        $device = $this->deviceCookie($this->post(route('login.verify'), ['code' => $code]));
+        $this->post(route('logout'));
+        $this->flushSession();
+
+        // Akun lain di perangkat yang sama tetap diminta kode
+        $this->unencryptedCookies = [DeviceTrust::COOKIE => $device];
+        $this->post(route('login'), ['email' => 'budi@jersic.id', 'password' => 'rahasia-123', 'remember' => '1'])
+            ->assertRedirect(route('login.verify'));
+        $this->assertGuest();
+        $this->flushSession();
+
+        // Perangkat lain (tanpa cookie) tetap diminta kode
+        $this->travel(61)->seconds();
+        $this->loginOnDevice(null, true)->assertRedirect(route('login.verify'));
+        $this->assertGuest();
+    }
+
+    public function test_sign_out_other_devices_forgets_their_remembered_status(): void
+    {
+        $user = User::factory()->create(['email' => 'rina@jersic.id', 'password' => 'rahasia-123']);
+        $code = $this->passwordLogin('rina@jersic.id', remember: true);
+        $this->deviceCookie($this->post(route('login.verify'), ['code' => $code]));
+        TrustedDevice::create(['user_id' => $user->id, 'token_hash' => hash('sha256', 'hp-lain')]);
+        $this->assertSame(2, TrustedDevice::count());
+
+        $this->actingAs($user)->post(route('settings.logout-other-devices'));
+
+        $this->assertSame(0, TrustedDevice::where('token_hash', hash('sha256', 'hp-lain'))->count());
     }
 
     public function test_logout_keeps_other_devices_but_button_signs_them_all_out(): void

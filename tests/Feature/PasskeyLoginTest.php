@@ -128,7 +128,7 @@ class PasskeyLoginTest extends TestCase
     {
         $this->get(route('login'))->assertOk()
             ->assertSee('Masuk dengan sidik jari / passkey')
-            ->assertSee('Tetap masuk 30 hari')
+            ->assertSee('Ingat saya')
             ->assertDontSee('Kirim kode masuk ke email')
             ->assertSee('data-passkey-login', false);
     }
@@ -162,7 +162,7 @@ class PasskeyLoginTest extends TestCase
         $this->assertSame('Chrome di Android', WebAuthnCredential::find($id)->alias);
     }
 
-    public function test_passkey_login_with_remember_keeps_device_signed_in_for_30_days(): void
+    public function test_passkey_login_with_remember_keeps_device_signed_in(): void
     {
         $user = User::factory()->create();
         [$id, $key, $handle] = $this->registerDevice($user);
@@ -171,7 +171,7 @@ class PasskeyLoginTest extends TestCase
 
         $cookie = collect($response->headers->getCookies())->first(fn ($c) => $c->getName() === Auth::guard()->getRecallerName());
         $this->assertNotNull($cookie, 'Cookie "Tetap masuk" harus dipasang');
-        $this->assertEqualsWithDelta(now()->addDays(30)->timestamp, $cookie->getExpiresTime(), 120);
+        $this->assertEqualsWithDelta(now()->addDays(400)->timestamp, $cookie->getExpiresTime(), 120);
     }
 
     public function test_inactive_or_pending_account_cannot_login_with_passkey(): void
