@@ -73,6 +73,15 @@ class WorkQueue
                 'url' => route('gudang.stock-approvals'),
                 'color' => 'amber',
             ];
+
+            $items[] = [
+                'key' => 'account_approve',
+                'label' => 'Pendaftar Google menunggu persetujuan',
+                'hint' => 'Pilih role, lalu setujui atau tolak',
+                'count' => User::where('status', 'MENUNGGU')->count(),
+                'url' => route('account-approvals.index'),
+                'color' => 'amber',
+            ];
         }
 
         $items[] = [

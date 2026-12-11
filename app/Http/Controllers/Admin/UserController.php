@@ -14,9 +14,18 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::orderBy('created_at', 'desc')->paginate(15);
+        // Pendaftar Google yang belum disetujui/ditolak diurus di halaman Persetujuan Akun
+        $users = User::whereIn('status', ['AKTIF', 'NONAKTIF'])->orderBy('created_at', 'desc')->paginate(15);
+        $byStatus = User::query()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+        $stats = [
+            'total' => (int) ($byStatus['AKTIF'] ?? 0) + (int) ($byStatus['NONAKTIF'] ?? 0),
+            'aktif' => (int) ($byStatus['AKTIF'] ?? 0),
+            'nonaktif' => (int) ($byStatus['NONAKTIF'] ?? 0),
+            'owner' => User::where('role', 'OWNER')->whereIn('status', ['AKTIF', 'NONAKTIF'])->count(),
+        ];
+        $pendingCount = (int) ($byStatus['MENUNGGU'] ?? 0);
 
-        return view('admin.users.index', compact('users'));
+        return view('admin.users.index', compact('users', 'stats', 'pendingCount'));
     }
 
     public function create()

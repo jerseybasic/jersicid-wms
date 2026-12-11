@@ -28,23 +28,30 @@
             </div>
         @endif
 
+        @if ($pendingCount > 0)
+            <a href="{{ route('account-approvals.index') }}" class="flex items-center justify-between gap-3 p-4 bg-amber-900/20 border border-amber-500/40 text-amber-300 rounded-xl hover:bg-amber-900/30">
+                <span>{{ $pendingCount }} pendaftar lewat Google menunggu persetujuan.</span>
+                <span class="font-semibold whitespace-nowrap">Periksa →</span>
+            </a>
+        @endif
+
         <!-- Stats Cards -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl p-5">
                 <p class="text-xs text-slate-400 mb-1">Total User</p>
-                <p class="text-2xl font-bold text-white">{{ \App\Models\User::count() }}</p>
+                <p class="text-2xl font-bold text-white">{{ $stats['total'] }}</p>
             </div>
             <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl p-5">
                 <p class="text-xs text-emerald-400 mb-1">Aktif</p>
-                <p class="text-2xl font-bold text-white">{{ \App\Models\User::where('status', 'AKTIF')->count() }}</p>
+                <p class="text-2xl font-bold text-white">{{ $stats['aktif'] }}</p>
             </div>
             <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl p-5">
-                <p class="text-xs text-amber-400 mb-1">Pending</p>
-                <p class="text-2xl font-bold text-white">{{ \App\Models\User::where('status', 'NONAKTIF')->count() }}</p>
+                <p class="text-xs text-amber-400 mb-1">Nonaktif</p>
+                <p class="text-2xl font-bold text-white">{{ $stats['nonaktif'] }}</p>
             </div>
             <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl p-5">
                 <p class="text-xs text-cyan-400 mb-1">Owner</p>
-                <p class="text-2xl font-bold text-white">{{ \App\Models\User::where('role', 'OWNER')->count() }}</p>
+                <p class="text-2xl font-bold text-white">{{ $stats['owner'] }}</p>
             </div>
         </div>
 
