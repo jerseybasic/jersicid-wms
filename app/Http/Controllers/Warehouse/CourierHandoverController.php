@@ -157,9 +157,85 @@ class CourierHandoverController extends Controller
         }
 
         $orders = CourierHandover::readyOrders($handover->courier, $handover->id);
-        $scannedIds = $handover->items()->pluck('order_id')->flip();
+        $items = $handover->items()->get(['order_id', 'is_manual']);
+        $scannedIds = $items->pluck('order_id')->flip();
+        $manualIds = $items->where('is_manual', true)->pluck('order_id')->flip();
 
-        return view('warehouse.handover.show', compact('handover', 'orders', 'scannedIds'));
+        return view('warehouse.handover.show', compact('handover', 'orders', 'scannedIds', 'manualIds'));
+    }
+
+    /** Cara tandai massal dan namanya di Audit Trail */
+    public const MARK_MODES = [
+        'all' => 'Tandai semua sudah scan',
+        'selected' => 'Tandai terpilih',
+        'rest' => 'Tandai sisa yang belum di-scan',
+    ];
+
+    /**
+     * Tandai paket sudah di-scan tanpa scan resi satu per satu (label rusak, scanner tidak terbaca, dsb.):
+     * semua paket, paket yang dicentang, atau sisa yang belum di-scan. Paket yang sudah di-scan dilewati,
+     * paket tanpa resi tetap harus dilengkapi resinya dulu. Paketnya dicatat sebagai "manual".
+     */
+    public function markMany(Request $request, CourierHandover $handover)
+    {
+        $validated = $request->validate([
+            'mode' => ['required', 'in:' . implode(',', array_keys(self::MARK_MODES))],
+            'orders' => ['required_if:mode,selected', 'array'],
+            'orders.*' => ['string', 'max:36'],
+        ], [
+            'orders.required_if' => 'Centang dulu paket yang mau ditandai.',
+        ]);
+        $mode = $validated['mode'];
+
+        try {
+            [$marked, $total] = DB::transaction(function () use ($handover, $validated, $mode, $request) {
+                $handover = CourierHandover::lockForUpdate()->findOrFail($handover->id);
+                if ($handover->status !== 'OPEN') {
+                    throw new \RuntimeException('Serah terima ini sudah selesai.');
+                }
+
+                $ids = CourierHandover::readyOrders($handover->courier, $handover->id)->pluck('id');
+                if ($mode === 'selected') {
+                    $ids = $ids->intersect($validated['orders']);
+                }
+                $orders = Order::whereIn('id', $ids)
+                    ->where('status', 'READY_TO_SHIP')
+                    ->whereDoesntHave('handoverItem')
+                    ->whereNotNull('tracking_number')->where('tracking_number', '!=', '')
+                    ->orderBy('packed_at')
+                    ->lockForUpdate()
+                    ->get();
+                if ($orders->isEmpty()) {
+                    throw new \RuntimeException($mode === 'selected'
+                        ? 'Paket yang dicentang sudah di-scan atau belum punya resi.'
+                        : 'Tidak ada paket yang perlu ditandai.');
+                }
+
+                foreach ($orders as $order) {
+                    CourierHandoverItem::create(['courier_handover_id' => $handover->id, 'order_id' => $order->id, 'is_manual' => true]);
+                }
+
+                AuditTrail::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'TANDAI_SCAN_MANUAL',
+                    'module' => 'EKSPEDISI',
+                    'new_values' => json_encode([
+                        'handover_number' => $handover->handover_number,
+                        'courier' => $handover->courier,
+                        'cara' => self::MARK_MODES[$mode],
+                        'jumlah' => $orders->count(),
+                        'orders' => $orders->pluck('tracking_number', 'order_number'),
+                    ]),
+                    'ip_address' => $request->ip(),
+                ]);
+
+                return [$orders->count(), $handover->items()->count()];
+            });
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "{$marked} paket ditandai sudah di-scan (manual). Total {$total} paket di daftar.");
     }
 
     /**
@@ -188,6 +264,7 @@ class CourierHandoverController extends Controller
                     'ok' => true,
                     'type' => 'order',
                     'message' => "✓ {$order->order_number} · {$order->tracking_number} · " . (int) $order->items_sum_qty_ordered . " pcs. Total {$count} paket.",
+                    'order_id' => $order->id,
                     'items' => [
                         ['id' => 'count', 'qty' => $count],
                         ['id' => 'row-' . $order->id, 'qty' => 'Sudah di-scan'],
@@ -349,6 +426,8 @@ class CourierHandoverController extends Controller
                         'metode' => CourierHandover::METHODS[$method],
                         'tempat_drop' => $dropPoint,
                         'orders' => $orders->pluck('order_number'),
+                        // Paket yang ditandai lewat tombol "Tandai", bukan scan resi
+                        'tanpa_scan' => $orders->whereIn('id', $handover->items()->where('is_manual', true)->pluck('order_id')->all())->pluck('order_number')->values(),
                     ]),
                     'ip_address' => $request->ip(),
                 ]);

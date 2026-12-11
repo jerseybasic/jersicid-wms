@@ -209,6 +209,9 @@
                         });
                     });
 
+                    // Halaman bisa ikut bereaksi atas hasil scan (misalnya mengunci centang paket yang sudah di-scan)
+                    window.dispatchEvent(new CustomEvent('scan-handled', { detail: result }));
+
                     this.basket = result.ok && result.basket && result.type !== 'undo' ? result.basket : null;
                     this.status = result.ok ? (result.warning ? 'warn' : 'ok') : 'error';
                     this.message = result.message;

@@ -235,6 +235,7 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])
         Route::post('/ekspedisi', [CourierHandoverController::class, 'saveCouriers'])->name('.couriers.save');
         Route::get('/{handover}', [CourierHandoverController::class, 'show'])->name('.show');
         Route::post('/{handover}/scan', [CourierHandoverController::class, 'scan'])->name('.scan');
+        Route::post('/{handover}/tandai', [CourierHandoverController::class, 'markMany'])->name('.mark');
         Route::delete('/{handover}/paket/{order}', [CourierHandoverController::class, 'removeItem'])->name('.remove');
         Route::post('/{handover}/serahkan', [CourierHandoverController::class, 'finish'])->name('.finish');
         Route::get('/{handover}/manifest', [CourierHandoverController::class, 'print'])->name('.print');

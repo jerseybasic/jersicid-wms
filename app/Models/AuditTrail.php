@@ -77,6 +77,7 @@ class AuditTrail extends Model
         'REACTIVATE' => 'Aktifkan lagi',
         'CHANGE_ITEMS' => 'Ganti item order',
         'HANDOVER' => 'Serah terima',
+        'TANDAI_SCAN_MANUAL' => 'Tandai sudah scan (manual)',
         'RESI_BIGSELLER' => 'Input resi BigSeller',
         'TRANSFER' => 'Transfer stok',
         'INBOUND' => 'Barang masuk',
