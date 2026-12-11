@@ -20,6 +20,9 @@ class BigSellerOrderImport
     /** Kolom batas kirim dari marketplace (nama berbeda per versi ekspor) */
     public const DEADLINE_COLUMNS = ['Batas Waktu Pengiriman', 'Waktu Kirim Paling Lambat', 'Batas Kirim', 'Ship By Date'];
 
+    /** Kolom nomor resi (nama berbeda per versi/bahasa ekspor) */
+    public const TRACKING_COLUMNS = ['Nomor Resi', 'No. Resi', 'No Resi', 'Resi', 'Nomor Pelacakan', 'Tracking Number', 'No. AWB', 'AWB'];
+
     /**
      * Baca file lalu kembalikan daftar pesanan siap ditinjau:
      * [order_number, marketplace, customer_name, ..., items[], problems[], warnings[]].
@@ -56,7 +59,7 @@ class BigSellerOrderImport
                 'customer_phone' => $r['Nomor Telepon'] ?? null,
                 'shipping_address' => $r['Alamat Lengkap'] ?? null,
                 'courier' => $r['Jasa Kirim yang Dipilih Pembeli'] ?? ($r['Nama Jasa Kirim'] ?? null),
-                'tracking_number' => $r['Nomor Resi'] ?? null,
+                'tracking_number' => $this->firstOf($r, self::TRACKING_COLUMNS),
                 'ordered_at' => $r['Waktu Pesanan Dibuat'] ?? null,
                 'ship_by' => $this->firstOf($r, self::DEADLINE_COLUMNS),
                 'buyer_message' => $r['Pesan dari Pembeli'] ?? null,
@@ -130,6 +133,7 @@ class BigSellerOrderImport
         $existing = Order::withTrashed()->with('items:id,order_id,sku,qty_ordered', 'pickingSession:id,order_id')
             ->whereIn('order_number', array_column($orders, 'order_number'))
             ->get()->keyBy(fn ($order) => strtoupper($order->order_number));
+        $resiUsedBy = $this->resiUsedBy($orders);
 
         foreach ($orders as &$order) {
             $order['problems'] = [];
@@ -138,8 +142,11 @@ class BigSellerOrderImport
             $order['action'] = null;
             $order['existing'] = null;
             $order['change'] = null;
+            // Resi yang akan diisi otomatis ke pesanan lama yang resinya masih kosong
+            $order['resi_fill'] = null;
 
             if ($current = $existing[$order['order_number']] ?? null) {
+                $this->checkResi($order, $current, $resiUsedBy);
                 $this->compareExisting($order, $current);
             } elseif ($order['cancelled']) {
                 $order['problems'][] = 'Pesanan dibatalkan';
@@ -206,7 +213,12 @@ class BigSellerOrderImport
         $from = $current->items->groupBy(fn ($item) => strtoupper($item->sku))->map(fn ($rows) => (int) $rows->sum('qty_ordered'))->all();
         $to = collect($order['items'])->mapWithKeys(fn ($item) => [$item['sku'] => (int) $item['qty']])->all();
         if (OrderItemChange::same($from, $to)) {
-            $order['problems'][] = 'Sudah pernah diimpor. Untuk mengirim ulang, buka order-nya lalu pakai Proses ulang';
+            if ($order['resi_fill']) {
+                // Resi baru keluar setelah pesanan diimpor: cukup isi resinya
+                $order['action'] = 'resi';
+            } else {
+                $order['problems'][] = 'Sudah pernah diimpor. Untuk mengirim ulang, buka order-nya lalu pakai Proses ulang';
+            }
 
             return;
         }
@@ -221,6 +233,57 @@ class BigSellerOrderImport
         if ($order['existing']['in_process']) {
             $order['warnings'][] = "Sudah {$order['existing']['status_label']}: barang lama yang tidak dipakai lagi masuk daftar Kembalikan ke Rak, item baru ditambahkan ke picking, dan paket dikemas ulang.";
         }
+    }
+
+    /**
+     * Resi dari file untuk pesanan yang sudah ada: diisi otomatis jika resi di WMS masih kosong
+     * dan paketnya belum dikirim. Resi yang sudah terisi tidak ditimpa.
+     */
+    private function checkResi(array &$order, Order $current, array $resiUsedBy): void
+    {
+        $resi = self::normalizeResi($order['tracking_number']);
+        if ($resi === '' || $order['cancelled'] || $current->trashed() || in_array($current->status, [...Order::SENT_STATUSES, 'CANCELLED'], true)) {
+            return;
+        }
+
+        if (filled($current->tracking_number)) {
+            if (self::normalizeResi($current->tracking_number) !== $resi) {
+                $order['warnings'][] = "Resi di file ({$resi}) berbeda dengan resi di WMS ({$current->tracking_number}). Resi di WMS tidak diubah; ganti di halaman order jika memang berubah.";
+            }
+
+            return;
+        }
+
+        $other = $resiUsedBy[$resi] ?? null;
+        if ($other && $other !== strtoupper($current->order_number)) {
+            $order['warnings'][] = "Resi {$resi} sudah dipakai order {$other}, jadi tidak diisi otomatis.";
+
+            return;
+        }
+
+        $order['resi_fill'] = $resi;
+    }
+
+    /** Resi di file yang sudah dipakai order lain (bukan yang dibatalkan): [RESI => nomor order] */
+    private function resiUsedBy(array $orders): array
+    {
+        $resis = collect($orders)->map(fn ($order) => self::normalizeResi($order['tracking_number'] ?? null))
+            ->filter()->unique()->values()->all();
+        if (!$resis) {
+            return [];
+        }
+
+        return Order::where('status', '!=', 'CANCELLED')
+            ->whereRaw('UPPER(tracking_number) IN (' . implode(',', array_fill(0, count($resis), '?')) . ')', $resis)
+            ->get(['order_number', 'tracking_number'])
+            ->mapWithKeys(fn ($o) => [self::normalizeResi($o->tracking_number) => strtoupper($o->order_number)])
+            ->all();
+    }
+
+    /** Sama dengan resi yang di-scan di meja packing: huruf besar, tanpa spasi */
+    public static function normalizeResi(?string $resi): string
+    {
+        return strtoupper(preg_replace('/\s+/', '', (string) $resi));
     }
 
     private function firstOf(array $row, array $columns): ?string

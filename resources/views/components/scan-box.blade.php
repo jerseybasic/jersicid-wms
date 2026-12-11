@@ -83,7 +83,8 @@
             } catch (e) {
                 result = { ok: false, message: 'Koneksi gagal. Coba lagi.' };
             }
-            window.dispatchEvent(new CustomEvent('scan-result', { detail: result }));
+            // tap: hasil ketukan di daftar, jadi layar tidak boleh dipindah ke kotak scan di atas
+            window.dispatchEvent(new CustomEvent('scan-result', { detail: { ...result, tap: true } }));
         }
 
         function scanBox(endpoint, storageKey, commandUrl, nextEndpoint, nextHint) {
@@ -118,10 +119,13 @@
                     this.focus();
                 },
 
-                focus() {
+                focus(fromTap = false) {
                     // Saat kamera terbuka, keyboard layar jangan ikut muncul
                     if (this.camera) return;
-                    this.$nextTick(() => this.$refs.input.focus());
+                    // Ketuk +1/-1 di HP (tanpa mode scanner): jangan munculkan keyboard, karena layar ikut bergeser
+                    if (fromTap && !this.scannerMode && window.matchMedia('(pointer: coarse)').matches) return;
+                    // preventScroll: kotak scan tetap siap menerima scan tanpa menggulir halaman ke atas
+                    this.$nextTick(() => this.$refs.input.focus({ preventScroll: true }));
                 },
 
                 /** Kamera HP: setiap kode yang terbaca diproses seperti hasil scanner */
@@ -214,7 +218,7 @@
                     this.message = result.message;
                     this.beep(result.ok);
                     this.camera?.setResult(result.ok, result.message);
-                    this.focus();
+                    this.focus(result.tap);
 
                     if (result.ok && result.redirect) {
                         setTimeout(() => window.location.href = result.redirect, 400);
