@@ -34,34 +34,91 @@
         <x-scan-box :endpoint="route('gudang.handover.scan', $handover)" :with-bin="false"
             hint="Scan resi di label setiap paket yang diserahkan ke kurir." />
 
-        <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-            <h3 class="px-4 py-3 border-b border-slate-800 text-base font-semibold text-white">Paket {{ $handover->courier }}</h3>
-            @if ($orders->isEmpty())
-                <p class="p-6 text-center text-sm text-slate-500">Tidak ada paket Siap Kirim untuk kurir ini.</p>
-            @else
-                <div class="divide-y divide-slate-800">
-                    @foreach ($orders as $order)
-                        @php $scanned = isset($scannedIds[$order->id]); @endphp
-                        <div class="p-4 flex items-center gap-3">
-                            <div class="flex-1 min-w-0">
-                                <p class="font-mono text-sm font-bold text-white break-all">{{ $order->tracking_number ?: 'Belum ada resi' }}</p>
-                                <p class="text-xs text-slate-400 truncate">{{ $order->order_number }} · {{ $order->customer_name }} · {{ (int) $order->items_sum_qty_ordered }} pcs</p>
-                            </div>
-                            <div class="shrink-0 text-right">
-                                <p class="text-xs font-semibold {{ $scanned ? 'text-emerald-400' : 'text-amber-400' }}" data-scan-qty="row-{{ $order->id }}">{{ $scanned ? 'Sudah di-scan' : 'Belum di-scan' }}</p>
-                                @if ($scanned)
-                                    <form method="POST" action="{{ route('gudang.handover.remove', [$handover, $order]) }}">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-xs text-slate-400 hover:text-red-400 underline">keluarkan</button>
-                                    </form>
-                                @endif
-                            </div>
-                        </div>
-                    @endforeach
+        @php
+            // Paket yang bisa ditandai tanpa scan: sudah punya resi (paket tanpa resi harus dilengkapi dulu)
+            $markable = $orders->filter(fn ($order) => filled($order->tracking_number))->pluck('id')->values();
+        @endphp
+        <div x-data="handoverBulk(@js($markable), @js($scannedIds->keys()->values()), @js($handover->courier))"
+             @scan-handled.window="scanned($event.detail)" class="space-y-4" :class="selected.length && 'pb-24'">
+            <form id="bulk-mark" method="POST" action="{{ route('gudang.handover.mark', $handover) }}">@csrf</form>
+
+            {{-- Label tidak bisa di-scan: tandai sekaligus tanpa copy-paste resi satu per satu --}}
+            <div x-show="waiting().length" x-cloak class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                <p class="flex-1 text-sm text-slate-300">
+                    Resi tidak bisa di-scan? <span class="text-slate-400">Tandai sekaligus, paketnya dicatat sebagai <span class="text-amber-300">manual</span>.</span>
+                </p>
+                <button type="submit" form="bulk-mark" name="mode" value="all" x-show="!done.length"
+                        @click="confirmMark($event, waiting().length, 'Tandai SEMUA')"
+                        class="shrink-0 w-full sm:w-auto px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-900 text-sm font-bold rounded-xl">
+                    Tandai Semua Sudah Scan (<span x-text="waiting().length"></span>)
+                </button>
+                <button type="submit" form="bulk-mark" name="mode" value="rest" x-show="done.length" x-cloak
+                        @click="confirmMark($event, waiting().length, 'Tandai SISA')"
+                        class="shrink-0 w-full sm:w-auto px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-900 text-sm font-bold rounded-xl">
+                    Tandai Sisa yang Belum Discan (<span x-text="waiting().length"></span>)
+                </button>
+            </div>
+
+            <section class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-800 flex items-center gap-3">
+                    @if ($markable->isNotEmpty())
+                        <input type="checkbox" aria-label="Pilih semua paket yang belum di-scan" title="Pilih semua yang belum di-scan"
+                               :checked="waiting().length && selected.length === waiting().length" :disabled="!waiting().length"
+                               @change="selected = $event.target.checked ? waiting() : []"
+                               class="w-5 h-5 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500 disabled:opacity-30">
+                    @endif
+                    <h3 class="flex-1 text-base font-semibold text-white">Paket {{ $handover->courier }}</h3>
                 </div>
-            @endif
-        </section>
+                @if ($orders->isEmpty())
+                    <p class="p-6 text-center text-sm text-slate-500">Tidak ada paket Siap Kirim untuk kurir ini.</p>
+                @else
+                    <div class="divide-y divide-slate-800">
+                        @foreach ($orders as $order)
+                            @php
+                                $scanned = isset($scannedIds[$order->id]);
+                                $hasResi = filled($order->tracking_number);
+                            @endphp
+                            <div class="p-4 flex items-center gap-3" :class="selected.includes(@js($order->id)) && 'bg-cyan-500/5'">
+                                {{-- Paket yang sudah di-scan terkunci; paket tanpa resi harus diisi resinya dulu --}}
+                                <input type="checkbox" form="bulk-mark" name="orders[]" value="{{ $order->id }}" x-model="selected"
+                                       aria-label="Pilih {{ $order->order_number }}"
+                                       @if ($hasResi) :disabled="done.includes(@js($order->id))" @else disabled title="Belum ada resi" @endif
+                                       class="shrink-0 w-5 h-5 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500 disabled:opacity-30 disabled:cursor-not-allowed">
+                                <div class="flex-1 min-w-0 {{ $hasResi ? 'cursor-pointer' : '' }}" @if ($hasResi) @click="toggle(@js($order->id))" @endif>
+                                    <p class="font-mono text-sm font-bold text-white break-all">{{ $order->tracking_number ?: 'Belum ada resi' }}</p>
+                                    <p class="text-xs text-slate-400 truncate">{{ $order->order_number }} · {{ $order->customer_name }} · {{ (int) $order->items_sum_qty_ordered }} pcs</p>
+                                </div>
+                                <div class="shrink-0 text-right">
+                                    <p class="text-xs font-semibold {{ $scanned ? 'text-emerald-400' : 'text-amber-400' }}" data-scan-qty="row-{{ $order->id }}">{{ $scanned ? 'Sudah di-scan' : 'Belum di-scan' }}</p>
+                                    @if (isset($manualIds[$order->id]))
+                                        <p class="text-[11px] text-amber-300">ditandai manual</p>
+                                    @endif
+                                    @if ($scanned)
+                                        <form method="POST" action="{{ route('gudang.handover.remove', [$handover, $order]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="text-xs text-slate-400 hover:text-red-400 underline">keluarkan</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+
+            {{-- Bar aksi untuk paket yang dicentang --}}
+            <div x-show="selected.length" x-cloak x-transition
+                 class="fixed bottom-4 inset-x-4 md:inset-x-auto md:right-6 z-40 bg-slate-800 border border-slate-600 rounded-2xl shadow-2xl p-3 flex items-center gap-2">
+                <span class="flex-1 md:flex-none text-sm font-semibold text-white px-1" x-text="selected.length + ' paket dipilih'"></span>
+                <button type="button" @click="selected = []" class="px-3 py-2 text-sm text-slate-300 hover:text-white">Batal</button>
+                <button type="submit" form="bulk-mark" name="mode" value="selected"
+                        @click="confirmMark($event, selected.length, 'Tandai')"
+                        class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-900 text-sm font-bold rounded-xl">
+                    Tandai Terpilih (<span x-text="selected.length"></span>)
+                </button>
+            </div>
+        </div>
 
         @php
             // Paket ekspedisi ini yang masih tertinggal (dihitung ulang dari layar, karena scan tidak memuat ulang halaman)
@@ -132,6 +189,34 @@
     </div>
 
     <script>
+        /** Tandai paket sudah di-scan secara massal (semua, terpilih, atau sisa) */
+        function handoverBulk(markable, scannedIds, courier) {
+            return {
+                markable: markable,
+                done: scannedIds,
+                selected: [],
+                /** Paket beresi yang belum di-scan */
+                waiting() {
+                    return this.markable.filter((id) => !this.done.includes(id));
+                },
+                toggle(id) {
+                    if (this.done.includes(id)) return;
+                    this.selected = this.selected.includes(id) ? this.selected.filter((x) => x !== id) : [...this.selected, id];
+                },
+                /** Paket yang baru di-scan langsung terkunci */
+                scanned(result) {
+                    if (!result.ok || !result.order_id) return;
+                    this.done = [...this.done, result.order_id];
+                    this.selected = this.selected.filter((id) => id !== result.order_id);
+                },
+                confirmMark(event, count, verb) {
+                    if (!confirm(verb + ' ' + count + ' paket ' + courier + ' sebagai sudah di-scan tanpa scan resi?\n\nPaketnya dicatat sebagai manual di Audit Trail.')) {
+                        event.preventDefault();
+                    }
+                },
+            };
+        }
+
         /** Kotak tanda tangan: goresan jari/pena disimpan sebagai PNG di input tersembunyi */
         function signaturePad() {
             return {
