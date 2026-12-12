@@ -3,6 +3,7 @@
 // ============================================
 import Alpine from 'alpinejs';
 import '../css/app.css';
+import { initMotion } from './motion.js';
 
 // ============================================
 // TEMA - Terang / Gelap / Sistem
@@ -302,6 +303,9 @@ Alpine.data('passkeyRegister', (urls = {}) => ({
 
 // Start Alpine
 Alpine.start();
+
+// Animasi pindah menu: tunggu Alpine selesai menata sidebar (judul grup, lebar), lalu jalankan
+requestAnimationFrame(() => initMotion());
 
 // ============================================
 // AUTO-UPPERCASE UNTUK INPUT SKU

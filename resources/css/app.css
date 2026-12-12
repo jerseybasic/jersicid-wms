@@ -198,6 +198,63 @@ html.light {
         }
     }
 
+    /* Penanda menu aktif yang bisa bergeser (dibuat oleh resources/js/motion.js).
+       Bentuk & warnanya sama dengan tab di atas; bila JS belum jalan, tab di atas yang tampil. */
+    .sb-indicator {
+        display: none;
+    }
+
+    @media (min-width: 1024px) {
+        .app-sidebar nav {
+            position: relative;
+        }
+
+        .sb-indicator {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0.75rem;
+            right: 0;
+            height: 2.625rem;
+            border-radius: 1.375rem 0 0 1.375rem;
+            background: rgb(var(--c-slate-950));
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .sb-indicator::before,
+        .sb-indicator::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .sb-indicator::before {
+            top: -1.25rem;
+            background: radial-gradient(circle at 0 0, transparent 1.2rem, rgb(var(--c-slate-950)) 1.25rem);
+        }
+
+        .sb-indicator::after {
+            bottom: -1.25rem;
+            background: radial-gradient(circle at 0 100%, transparent 1.2rem, rgb(var(--c-slate-950)) 1.25rem);
+        }
+
+        html.sb-ind .sb-link.is-active {
+            background: transparent;
+        }
+
+        html.sb-ind .sb-link.is-active::before,
+        html.sb-ind .sb-link.is-active::after {
+            content: none;
+        }
+
+        .sb-link {
+            transition: color 0.2s ease, background-color 0.2s ease;
+        }
+    }
+
     /* Kartu standar: bayangan halus hanya di mode terang */
     .card {
         @apply bg-slate-900 border border-slate-800 rounded-2xl;
@@ -403,4 +460,47 @@ html.light {
             display: none !important; /* menimpa utilitas .block bawaan SVG */
         }
     }
+}
+
+/* ============================================
+   SIDEBAR: MENU AKTIF BERSIH & TANPA KEDIP
+   ============================================ */
+
+/* Desktop: batang gulir menu disembunyikan. Batang gulir 4px ini dulu memotong tab menu aktif
+   sehingga muncul garis biru tipis di antara tab putih dan isi halaman (paling terlihat di mode terang).
+   Menu tetap bisa digulir dengan roda mouse/touchpad. */
+@media (min-width: 1024px) {
+    .app-sidebar nav {
+        scrollbar-width: none;
+    }
+
+    .app-sidebar nav::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+}
+
+/* Sebelum Alpine siap: lebar sidebar & teks menu sudah sesuai pilihan terakhir
+   (diatur <x-motion-script> di <head>), jadi sidebar tidak melompat setiap pindah halaman. */
+html[data-sb="open"] .app-sidebar:not(.sb-ready) {
+    width: 16rem;
+}
+
+html[data-sb="closed"] .app-sidebar:not(.sb-ready) {
+    width: 4.5rem;
+}
+
+html[data-sb="closed"] .app-sidebar:not(.sb-ready) [x-show="sidebarOpen"],
+html[data-sb="open"] .app-sidebar:not(.sb-ready) [x-show="!sidebarOpen"] {
+    display: none;
+}
+
+html[data-sb="closed"] .app-sidebar:not(.sb-ready) .sb-link {
+    justify-content: center;
+}
+
+/* Isi halaman disembunyikan sesaat sampai GSAP memunculkannya (lihat resources/js/motion.js) */
+html.pt-enter #main-content > * {
+    opacity: 0;
 }

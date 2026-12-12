@@ -8,6 +8,7 @@
     <title>{{ config('app.name', 'JERSIC.ID WMS') }}</title>
     <meta name="theme-color" content="#0B3B66">
     <x-theme-script />
+    <x-motion-script />
 
     <!-- Preconnect to font domains -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
@@ -192,7 +193,7 @@
         <aside
             class="app-sidebar app-sidebar-bg app-shell fixed inset-y-0 left-0 z-50 lg:static lg:z-auto flex-shrink-0 flex flex-col overflow-hidden duration-300 ease-in-out -translate-x-full lg:translate-x-0"
             x-data="{ menuQuery: '' }"
-            x-init="$nextTick(() => $el.classList.add('transition-all'))"
+            x-init="$nextTick(() => $el.classList.add('transition-all', 'sb-ready'))"
             :class="sidebarOpen ? 'w-64 !translate-x-0' : 'w-[4.5rem]'">
 
             <!-- Logo & Toggle Button -->
