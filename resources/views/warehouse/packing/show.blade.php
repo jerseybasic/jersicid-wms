@@ -63,18 +63,28 @@
                     @if ($canEditResi && (!$order->tracking_number || $canManual))
                         <form method="POST" action="{{ route('gudang.packing.resi', $session->id) }}"
                             @if ($order->tracking_number) x-show="editResi" x-cloak @endif
+                            x-data="{ saving: false }" @submit="if (saving) { $event.preventDefault() } else { saving = true }"
                             class="p-3 rounded-lg bg-amber-500/10 border border-amber-500/40 space-y-2">
                             @csrf
+                            @unless ($order->tracking_number)
+                                {{-- Resi masih kosong: jangan timpa kalau ternyata sudah diisi orang lain --}}
+                                <input type="hidden" name="expect_empty" value="1">
+                            @endunless
                             <label for="resiInput" class="block text-xs font-semibold text-amber-200">
-                                {{ $order->tracking_number ? 'Ganti nomor resi' : 'Scan barcode resi di label BigSeller, atau ketik nomor resinya' }}
+                                {{ $order->tracking_number ? 'Ganti nomor resi' : 'Scan barcode resi di label BigSeller, atau tempel (paste) nomor resinya, langsung tersimpan' }}
                             </label>
                             <div class="flex flex-col sm:flex-row gap-2">
                                 <input type="text" id="resiInput" name="tracking_number" required autocomplete="off"
-                                    placeholder="Nomor resi"
+                                    placeholder="Nomor resi" :readonly="saving"
+                                    @if (!$order->tracking_number)
+                                        {{-- Resi di-paste ke kolom kosong: langsung tersimpan seperti hasil scan --}}
+                                        @paste="if (!$el.value.trim()) setTimeout(() => { if ($el.value.trim()) $el.form.requestSubmit() }, 0)"
+                                    @endif
                                     class="min-w-0 flex-1 px-3 py-2.5 bg-slate-800 border border-slate-600 rounded-xl text-white font-mono uppercase placeholder-slate-500 focus:border-cyan-400 focus:outline-none">
                                 <div class="grid grid-cols-2 sm:flex gap-2">
                                     <x-camera-button for="resiInput" title="Scan resi pakai kamera" class="!py-2.5" />
-                                    <button type="submit" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold rounded-xl">Simpan</button>
+                                    <button type="submit" :disabled="saving" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-900 font-bold rounded-xl"
+                                        x-text="saving ? 'Menyimpan...' : 'Simpan'">Simpan</button>
                                 </div>
                             </div>
                         </form>
