@@ -28,7 +28,7 @@ class DashboardController extends Controller
 
     public function owner()
     {
-        $stats = Cache::remember('dashboard.owner.stats', self::STATS_CACHE_SECONDS, function () {
+        $stats = Cache::remember('dashboard.owner.stats.v2', self::STATS_CACHE_SECONDS, function () {
             [$todayInbound, $todayOutbound] = $this->movementTotalsBetween(today(), today()->endOfDay());
             [$last7Days, $inboundData, $outboundData] = $this->movementChartLast7Days();
 
@@ -36,11 +36,15 @@ class DashboardController extends Controller
                 // Total Stok (unit)
                 'totalStock' => StockActive::sum('qty'),
 
-                // Nilai Stok (Rp) - SUM(qty * price)
-                'stockValue' => DB::table('stock_actives')
-                    ->join('master_skus', 'stock_actives.sku', '=', 'master_skus.sku')
-                    ->where('master_skus.status', 'AKTIF')
-                    ->sum(DB::raw('stock_actives.qty * master_skus.price')),
+                // Nilai Stok (Rp) memakai harga modal (HPP), sama seperti laporan Nilai Stok
+                'stockValue' => (int) $this->activeStock()->sum(DB::raw('stock_actives.qty * master_skus.cost_price')),
+
+                // SKU yang ada stoknya tapi HPP-nya belum diisi: nilainya belum ikut terhitung
+                'skusWithoutCost' => $this->activeStock()
+                    ->where('stock_actives.qty', '>', 0)
+                    ->where('master_skus.cost_price', 0)
+                    ->distinct()
+                    ->count('stock_actives.sku'),
 
                 'lowStockCount' => $this->lowStockCount(),
 
@@ -99,6 +103,7 @@ class DashboardController extends Controller
         return view('dashboard.owner', compact(
             'totalStock',
             'stockValue',
+            'skusWithoutCost',
             'lowStockCount',
             'todayInbound',
             'todayOutbound',
@@ -136,12 +141,6 @@ class DashboardController extends Controller
                 // 1. Total stok unit
                 'totalStock' => StockActive::sum('qty'),
 
-                // 2. Nilai stok (price × qty)
-                'stockValue' => DB::table('stock_actives')
-                    ->join('master_skus', 'stock_actives.sku', '=', 'master_skus.sku')
-                    ->selectRaw('SUM(master_skus.price * stock_actives.qty) as total_value')
-                    ->value('total_value') ?? 0,
-
                 // 3. Low stock alert count
                 'lowStock' => $this->lowStockCount(),
 
@@ -174,7 +173,6 @@ class DashboardController extends Controller
         
         return view('dashboard.gudang', compact(
             'totalStock',
-            'stockValue',
             'lowStock',
             'inboundToday',
             'outboundToday',
@@ -182,7 +180,7 @@ class DashboardController extends Controller
             'packingPending',
             'inProgress',
             'completedToday',
-            'lowStockProducts',  // ← untuk $lowStockItems di view
+            'lowStockProducts',
             'recentMovements'
         ) + ['workItems' => WorkQueue::for(auth()->user())]);
     }
@@ -199,6 +197,14 @@ class DashboardController extends Controller
 
         return MasterSku::select('master_skus.*', DB::raw('COALESCE(stock_sum.total_qty, 0) as current_stock'))
             ->leftJoinSub($stockPerSku, 'stock_sum', 'stock_sum.sku', '=', 'master_skus.sku')
+            ->where('master_skus.status', 'AKTIF');
+    }
+
+    /** Baris stok milik SKU berstatus AKTIF */
+    private function activeStock()
+    {
+        return DB::table('stock_actives')
+            ->join('master_skus', 'stock_actives.sku', '=', 'master_skus.sku')
             ->where('master_skus.status', 'AKTIF');
     }
 

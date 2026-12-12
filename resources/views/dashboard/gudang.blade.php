@@ -31,7 +31,7 @@
 
         <!-- Angka utama -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-            <x-dashboard.stat label="Total Stok" :value="number_format($totalStock ?? 0)" :sub="'Nilai Rp ' . number_format(($stockValue ?? 0) / 1000000, 1) . 'M'" color="cyan" :icon="$icons['box']" />
+            <x-dashboard.stat label="Total Stok" :value="number_format($totalStock ?? 0)" sub="Unit di semua rak" color="cyan" :icon="$icons['box']" />
             <x-dashboard.stat label="Stok Menipis" :value="number_format($lowStock ?? 0)" sub="SKU di bawah minimum" color="red" :icon="$icons['alert']" />
             <x-dashboard.stat label="Sedang Dikerjakan" :value="number_format($inProgress ?? 0)" sub="Sesi picking/packing" color="blue" :icon="$icons['bolt']" />
             <x-dashboard.stat label="Selesai Hari Ini" :value="number_format($completedToday ?? 0)" sub="Sesi" color="emerald" :icon="$icons['check']" />
