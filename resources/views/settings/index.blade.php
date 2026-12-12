@@ -93,7 +93,7 @@
                         <div>
                             <label for="ship_cutoff_hour_saturday" class="block text-xs text-slate-400 mb-1">Jam potong Sabtu (0–23)</label>
                             <input type="number" id="ship_cutoff_hour_saturday" name="ship_cutoff_hour_saturday" min="0" max="23"
-                                value="{{ old('ship_cutoff_hour_saturday', $company['ship_cutoff_hour_saturday']) }}" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all md:w-48"/>
+                                value="{{ old('ship_cutoff_hour_saturday', $company['ship_cutoff_hour_saturday']) }}" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition md:w-48"/>
                         </div>
                         <div>
                             <label for="ship_grace_days" class="block text-xs text-slate-400 mb-1">Tambahan hari</label>
