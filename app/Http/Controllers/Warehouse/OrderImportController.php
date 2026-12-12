@@ -14,7 +14,6 @@ use App\Http\Controllers\Admin\BlockedSkuController;
 use App\Services\BigSellerOrderImport;
 use App\Services\OrderCancellation;
 use App\Services\OrderItemChange;
-use App\Services\ShipDeadline;
 use App\Services\StockAvailability;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -421,15 +420,12 @@ class OrderImportController extends Controller
         ]);
     }
 
-    /** Batas kirim dari file; jika tidak ada, dihitung dari waktu pesanan dibuat di marketplace */
+    /** Batas kirim dari file (lihat BigSellerOrderImport::deadline); null = dihitung dari waktu import */
     private function shipBy(array $data): ?Carbon
     {
-        if ($deadline = ShipDeadline::parse($data['ship_by'] ?? null)) {
-            return $deadline;
-        }
-        $orderedAt = ShipDeadline::parse($data['ordered_at'] ?? null);
+        $deadline = array_key_exists('deadline', $data) ? $data['deadline'] : BigSellerOrderImport::deadline($data)[0];
 
-        return $orderedAt ? ShipDeadline::forOrderedAt($orderedAt) : null;
+        return $deadline ? Carbon::parse($deadline, config('app.timezone')) : null;
     }
 
     private function notes(array $data): string
@@ -438,6 +434,7 @@ class OrderImportController extends Controller
             'Import BigSeller' . ($data['marketplace'] ? " ({$data['marketplace']})" : ''),
             $data['buyer'] ? "Pembeli: {$data['buyer']}" : null,
             $data['ordered_at'] ? "Dipesan: {$data['ordered_at']}" : null,
+            !empty($data['paid_at']) && $data['paid_at'] !== $data['ordered_at'] ? "Dibayar: {$data['paid_at']}" : null,
             $data['buyer_message'] ? "Pesan pembeli: {$data['buyer_message']}" : null,
             $data['seller_note'] ? "Catatan penjual: {$data['seller_note']}" : null,
         ])->filter()->implode("\n");

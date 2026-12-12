@@ -119,8 +119,10 @@ class WhatsAppScheduleTest extends TestCase
         $this->assertSame([], WhatsAppSchedule::runDue('cron'));
         $this->assertSame(1, WhatsAppMessage::whereNull('topic')->where('body', 'like', '%Stok menipis%')->count());
 
-        // Pengingat batas kirim (jam potong default 15 → 13:00): tidak ada order, tetap tercatat sudah jalan
-        Carbon::setTestNow('2026-11-04 13:00:00');
+        // Pengingat batas kirim (jam potong Senin–Jumat 17 → 15:00): tidak ada order, tetap tercatat sudah jalan
+        Carbon::setTestNow('2026-11-04 14:59:00');
+        $this->assertSame([], WhatsAppSchedule::runDue('cron'));
+        Carbon::setTestNow('2026-11-04 15:00:00');
         $this->assertSame(['ship_reminder' => 'Tidak ada order terlambat atau jatuh tempo hari ini'], WhatsAppSchedule::runDue('cron'));
         $this->assertSame([], WhatsAppSchedule::runDue('agen'));
     }

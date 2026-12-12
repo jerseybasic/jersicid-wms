@@ -25,7 +25,7 @@ Untuk menjalankan berikutnya cukup `./wa-login.sh --wms`. Cara menjalankannya te
 
 ## Laporan kiriman harian (nomor pribadi atau grup)
 
-Di **Pengaturan → Laporan Kiriman Harian**, centang **Kirim laporan otomatis setiap hari**, isi jam kirim (bawaan 17:00), lalu isi penerima satu per baris:
+Di **Pengaturan → Laporan Kiriman Harian**, centang **Kirim laporan otomatis setiap hari**, isi jam kirim Senin–Jumat (bawaan 16:45) dan jam kirim Sabtu (bawaan 14:45, Minggu memakai jam Senin–Jumat), lalu isi penerima satu per baris:
 
 - nomor pribadi, misalnya `081234567890`;
 - nama grup WhatsApp, persis seperti tertulis di aplikasi, misalnya `Gudang Jersic`.
@@ -36,7 +36,7 @@ Tombol **Kirim uji sekarang** langsung mengantrekan laporan hari ini tanpa mengu
 
 ## Jadwal otomatis (tanpa klik)
 
-Laporan kiriman harian (jam di Pengaturan), stok menipis (08:00), dan pengingat batas kirim (2 jam sebelum jam potong) terkirim sendiri pada jamnya, masing-masing **sekali sehari**. Pengecekannya dipicu dua jalur, mana saja yang hidup:
+Laporan kiriman harian (jam di Pengaturan), stok menipis (08:00), dan pengingat batas kirim (2 jam sebelum jam potong: 15:00 Senin–Jumat, 13:00 Sabtu) terkirim sendiri pada jamnya, masing-masing **sekali sehari**. Pengecekannya dipicu dua jalur, mana saja yang hidup:
 
 1. **Agen WhatsApp yang tersambung.** Agen melapor ke WMS tiap ~20 detik; selama statusnya tersambung, WMS sekalian menjalankan jadwal yang sudah waktunya. Jadi laporan tetap terkirim walau cron belum dipasang. Kalau agen baru tersambung setelah jamnya lewat (misal jam 17:10 untuk jadwal 16:50), laporan dikirim saat itu juga.
 2. **Cron server** `* * * * * cd /path/ke/jersicid-wms && php artisan schedule:run >> /dev/null 2>&1` (sama dengan backup harian). Pesan masuk antrean dan terkirim begitu agen tersambung.

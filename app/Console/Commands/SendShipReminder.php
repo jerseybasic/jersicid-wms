@@ -53,10 +53,10 @@ class SendShipReminder extends Command
         return self::SUCCESS;
     }
 
-    /** Jam kirim terjadwal: 2 jam sebelum jam potong (paling pagi jam 0) */
-    public static function hour(): int
+    /** Jam kirim terjadwal hari itu: 2 jam sebelum jam potong hari itu (paling pagi jam 0) */
+    public static function hour(?\Carbon\CarbonInterface $day = null): int
     {
-        return max(0, ShipDeadline::cutoffHour() - 2);
+        return max(0, ShipDeadline::cutoffHour($day) - 2);
     }
 
     /** Isi pesan, atau null jika tidak ada order yang terlambat atau jatuh tempo hari ini. */

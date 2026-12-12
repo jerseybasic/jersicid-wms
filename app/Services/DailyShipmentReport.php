@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\SystemSetting;
 use App\Models\WhatsAppMessage;
 use Carbon\Carbon;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -20,7 +21,9 @@ use Illuminate\Support\Collection;
 class DailyShipmentReport
 {
     public const TOPIC = 'LAPORAN_HARIAN';
-    public const DEFAULT_TIME = '17:00';
+    /** Jam kirim bawaan: Senin–Jumat 16.45, Sabtu 14.45 (15 menit sebelum jam potong batas kirim) */
+    public const DEFAULT_TIME = '16:45';
+    public const DEFAULT_SATURDAY_TIME = '14:45';
     public const MAX_TARGETS = 10;
 
     private const LAST_SENT_KEY = 'daily_report_last_date';
@@ -32,12 +35,20 @@ class DailyShipmentReport
         return SystemSetting::get('daily_report_enabled') === '1';
     }
 
-    /** Jam kirim HH:MM */
-    public static function time(): string
+    /** Jam kirim HH:MM untuk hari itu: Sabtu memakai jam Sabtu, hari lain jam Senin–Jumat */
+    public static function time(?CarbonInterface $day = null): string
     {
-        $time = (string) SystemSetting::get('daily_report_time', self::DEFAULT_TIME);
+        return $day && $day->isSaturday() ? self::saturdayTime() : self::validTime(SystemSetting::get('daily_report_time'), self::DEFAULT_TIME);
+    }
 
-        return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $time) ? $time : self::DEFAULT_TIME;
+    public static function saturdayTime(): string
+    {
+        return self::validTime(SystemSetting::get('daily_report_time_saturday'), self::DEFAULT_SATURDAY_TIME);
+    }
+
+    private static function validTime(mixed $time, string $default): string
+    {
+        return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) $time) ? (string) $time : $default;
     }
 
     /** Penerima apa adanya (satu per baris), untuk ditampilkan di Pengaturan */
@@ -75,12 +86,13 @@ class DailyShipmentReport
         return (bool) preg_match('/^\+?[\d\s-]+$/', trim($value)) && strlen($digits) >= 9 && strlen($digits) <= 15;
     }
 
-    public static function save(bool $enabled, string $time, ?string $targets): void
+    public static function save(bool $enabled, string $time, ?string $targets, ?string $saturdayTime = null): void
     {
         $lines = collect(preg_split('/\r\n|\r|\n/', (string) $targets))->map(fn ($l) => trim($l))->filter()->implode("\n");
 
         SystemSetting::set('daily_report_enabled', $enabled ? '1' : '0', 'NOTIFICATION', 'Laporan kiriman harian ke WhatsApp aktif');
-        SystemSetting::set('daily_report_time', $time, 'NOTIFICATION', 'Jam kirim laporan kiriman harian (HH:MM)');
+        SystemSetting::set('daily_report_time', $time, 'NOTIFICATION', 'Jam kirim laporan kiriman harian Senin–Jumat (HH:MM)');
+        SystemSetting::set('daily_report_time_saturday', $saturdayTime ?? self::saturdayTime(), 'NOTIFICATION', 'Jam kirim laporan kiriman harian hari Sabtu (HH:MM)');
         SystemSetting::set('daily_report_targets', $lines, 'NOTIFICATION', 'Penerima laporan kiriman harian: nomor atau nama grup WhatsApp, satu per baris');
     }
 
@@ -92,7 +104,7 @@ class DailyShipmentReport
         return self::enabled()
             && WhatsApp::hasToken()
             && self::targets() !== []
-            && $now->format('H:i') >= self::time()
+            && $now->format('H:i') >= self::time($now)
             && SystemSetting::get(self::LAST_SENT_KEY) !== $now->toDateString();
     }
 

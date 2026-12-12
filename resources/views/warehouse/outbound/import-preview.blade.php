@@ -209,6 +209,9 @@
                                     @if ($order['tracking_number'])
                                         <p class="text-xs text-slate-500">{{ $order['courier'] }} · {{ $order['tracking_number'] }}</p>
                                     @endif
+                                    @if (($order['action'] ?? null) === 'create' && !empty($order['deadline']))
+                                        <p class="text-xs text-slate-400">Batas kirim: {{ \Carbon\Carbon::parse($order['deadline'])->translatedFormat('D, d M Y') }}</p>
+                                    @endif
                                 </td>
                                 <td class="py-3 px-4 text-slate-300 min-w-[10rem]">
                                     <p>{{ $order['customer_name'] }}</p>

@@ -41,13 +41,16 @@ class ShipDeadlineTest extends TestCase
     {
         Carbon::setTestNow('2026-10-23 10:00:00');
 
+        // Jumat 23 Okt 2026: jam potong 17
         $this->assertSame('2026-10-23 23:59:59', ShipDeadline::forOrderedAt(now())->format('Y-m-d H:i:s'));
-        $this->assertSame('2026-10-24', ShipDeadline::forOrderedAt(Carbon::parse('2026-10-23 15:00'))->toDateString());
+        $this->assertSame('2026-10-23', ShipDeadline::forOrderedAt(Carbon::parse('2026-10-23 16:59'))->toDateString());
+        $this->assertSame('2026-10-24', ShipDeadline::forOrderedAt(Carbon::parse('2026-10-23 17:00'))->toDateString());
 
         SystemSetting::set('ship_cutoff_hour', '12', 'ORDER');
         SystemSetting::set('ship_grace_days', '1', 'ORDER');
         $this->assertSame('2026-10-24', ShipDeadline::forOrderedAt(Carbon::parse('2026-10-23 11:59'))->toDateString());
-        $this->assertSame('2026-10-25', ShipDeadline::forOrderedAt(Carbon::parse('2026-10-23 12:00'))->toDateString());
+        // Jumat lewat jam potong → Sabtu, tambah 1 hari kirim → Senin (Minggu libur)
+        $this->assertSame('2026-10-26', ShipDeadline::forOrderedAt(Carbon::parse('2026-10-23 12:00'))->toDateString());
 
         // Order baru otomatis mendapat batas kirim
         $order = $this->order('ORD-NEW', 'PENDING');
