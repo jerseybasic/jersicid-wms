@@ -371,6 +371,10 @@ class PackingController extends Controller
                 if (in_array($order->status, [...Order::SENT_STATUSES, 'CANCELLED'], true)) {
                     throw new \RuntimeException("Order {$order->order_number} sudah {$order->status_label}, resinya tidak bisa diubah di sini.");
                 }
+                // Form dibuka saat resi masih kosong, tapi sementara itu sudah diisi orang lain: jangan ditimpa
+                if (filled($order->tracking_number) && $request->boolean('expect_empty')) {
+                    throw new \RuntimeException("Resi order {$order->order_number} sudah terisi {$order->tracking_number}. Muat ulang halaman; minta Admin Gudang atau Supervisor kalau resinya perlu diganti.");
+                }
                 if (filled($order->tracking_number) && !in_array(auth()->user()->role, Picking::MANUAL_ROLES, true)) {
                     throw new \RuntimeException('Resi sudah terisi. Minta Admin Gudang atau Supervisor kalau resinya perlu diganti.');
                 }

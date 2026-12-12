@@ -68,4 +68,34 @@ class CameraScanAndResiTest extends TestCase
         $this->assertSame('JNE333', $order->fresh()->tracking_number);
         $this->assertTrue(AuditTrail::where('action', 'CHANGE_RESI')->exists());
     }
+
+    public function test_pasted_resi_saves_right_away_but_never_overwrites_a_filled_one(): void
+    {
+        $session = $this->packingWithoutResi();
+        $show = route('gudang.packing.show', $session->id);
+        $url = route('gudang.packing.resi', $session->id);
+        $staff = $this->userWithRole('STAFF_GUDANG');
+
+        // Resi kosong: kolom resi langsung menyimpan begitu di-paste, dan tidak bisa terkirim dua kali
+        $this->actingAs($staff)->get($show)->assertOk()
+            ->assertSee('@paste=', false)
+            ->assertSee('name="expect_empty"', false)
+            ->assertSee("saving ? 'Menyimpan...' : 'Simpan'", false);
+
+        $this->post($url, ['tracking_number' => 'jne777', 'expect_empty' => 1])->assertSessionHas('success', 'Resi JNE777 tersimpan untuk order ORD-1.');
+        $this->assertSame('JNE777', $session->order->fresh()->tracking_number);
+        $this->assertSame(1, AuditTrail::where('action', 'SET_RESI')->count());
+
+        // Sudah terisi: paste tidak lagi langsung menyimpan
+        $admin = $this->userWithRole('ADMIN_GUDANG');
+        $this->actingAs($admin)->get($show)->assertOk()
+            ->assertDontSee('@paste=', false)
+            ->assertDontSee('name="expect_empty"', false);
+
+        // Form lama yang dibuka saat resi masih kosong tidak menimpa resi yang sudah terisi, juga untuk pengawas
+        $this->post($url, ['tracking_number' => 'JNE888', 'expect_empty' => 1])
+            ->assertSessionHas('error', 'Resi order ORD-1 sudah terisi JNE777. Muat ulang halaman; minta Admin Gudang atau Supervisor kalau resinya perlu diganti.');
+        $this->assertSame('JNE777', $session->order->fresh()->tracking_number);
+        $this->assertSame(0, AuditTrail::where('action', 'CHANGE_RESI')->count());
+    }
 }
