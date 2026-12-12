@@ -400,7 +400,7 @@ class InboundController extends Controller
             }
 
             return redirect()->route('gudang.inbound.show', $firstMovementId)
-                ->with('success', 'Barang berhasil diterima! Stok telah diperbarui.' . $poMessage . ' Cetak label SKU di bawah ini.' . WaitingStock::releasedMessage($released));
+                ->with('success', 'Barang diterima dan stok diperbarui.' . $poMessage . ' Cetak label SKU di bawah ini.' . WaitingStock::releasedMessage($released));
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {

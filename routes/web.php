@@ -436,7 +436,7 @@ Route::middleware(['auth', 'role:OWNER'])->prefix('settings')->name('settings.')
         \Illuminate\Support\Facades\Artisan::call('view:clear');
         \Illuminate\Support\Facades\Artisan::call('config:clear');
         \App\Models\AuditTrail::record('CLEAR_CACHE', 'SETTINGS');
-        return back()->with('success', 'Cache berhasil dibersihkan!');
+        return back()->with('success', 'Cache dibersihkan.');
     })->name('clear-cache');
 });
 

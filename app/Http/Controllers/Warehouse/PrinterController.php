@@ -268,7 +268,7 @@ class PrinterController extends Controller
 
             AuditTrail::record('CREATE', 'PRINTER', ['template' => $template->name, 'type' => $template->type]);
 
-            return back()->with('success', 'Template printer berhasil disimpan!');
+            return back()->with('success', 'Template printer disimpan.');
         } catch (\Exception $e) {
             Log::error('Save Template Error: ' . $e->getMessage());
 
@@ -305,7 +305,7 @@ class PrinterController extends Controller
                 AuditTrail::record('UPDATE', 'PRINTER', ['template' => $template->name] + $new, $old);
             }
 
-            return back()->with('success', 'Template berhasil diupdate!');
+            return back()->with('success', 'Template diperbarui.');
         } catch (\Exception $e) {
             Log::error('Update Template Error: ' . $e->getMessage());
 

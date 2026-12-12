@@ -280,7 +280,7 @@ class OutboundController extends Controller
                 }
             });
 
-            return redirect()->route('gudang.outbound')->with('success', 'Order berhasil dibuat!');
+            return redirect()->route('gudang.outbound')->with('success', 'Order dibuat.');
         } catch (\Exception $e) {
             return back()->withInput()->with('error', 'Gagal membuat order: ' . safe_error_message($e));
         }

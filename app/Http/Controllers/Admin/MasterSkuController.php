@@ -297,7 +297,7 @@ class MasterSkuController extends Controller
             DB::transaction(function () use ($sku, $validated) {
                 $sku->update($validated);
             });
-            return redirect()->route('master-skus.index')->with('success', 'SKU berhasil diupdate!');
+            return redirect()->route('master-skus.index')->with('success', 'SKU diperbarui.');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Gagal mengupdate SKU: ' . safe_error_message($e)])->withInput();
         }

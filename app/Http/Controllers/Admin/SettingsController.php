@@ -298,7 +298,7 @@ class SettingsController extends Controller
             AuditTrail::record('UPDATE_PROFILE', 'USER', $new, $old);
         }
 
-        return back()->with('success', 'Profil sistem berhasil diperbarui!');
+        return back()->with('success', 'Profil sistem diperbarui.');
     }
 
     public function profile()

@@ -128,7 +128,7 @@ class PackingController extends Controller
             'ip_address' => request()->ip(),
         ]);
 
-        return back()->with('success', 'Packing session dimulai!');
+        return back()->with('success', 'Sesi packing dimulai.');
     }
 
     public function packItem(Request $request, $sessionId, $itemId)
@@ -159,7 +159,7 @@ class PackingController extends Controller
                 ]);
             });
 
-            return back()->with('success', 'Item berhasil dipacking!');
+            return back()->with('success', 'Item dikemas.');
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal packing item: ' . safe_error_message($e));
         }
@@ -438,6 +438,6 @@ class PackingController extends Controller
             ]);
         });
 
-        return back()->with('success', 'Packing session dihapus!');
+        return back()->with('success', 'Sesi packing dihapus.');
     }
 }

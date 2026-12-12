@@ -74,11 +74,11 @@ class SupplierController extends Controller
 
         // Return JSON untuk AJAX
         if ($request->wantsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Supplier berhasil ditambahkan!']);
+            return response()->json(['success' => true, 'message' => 'Supplier ditambahkan.']);
         }
 
         return redirect()->route('suppliers.index')
-            ->with('success', 'Supplier berhasil ditambahkan!');
+            ->with('success', 'Supplier ditambahkan.');
     }
 
     public function update(Request $request, $id)
@@ -110,11 +110,11 @@ class SupplierController extends Controller
 
         // Return JSON untuk AJAX
         if ($request->wantsJson() || $request->ajax()) {
-            return response()->json(['success' => true, 'message' => 'Supplier berhasil diperbarui!']);
+            return response()->json(['success' => true, 'message' => 'Supplier diperbarui.']);
         }
 
         return redirect()->route('suppliers.index')
-            ->with('success', 'Supplier berhasil diperbarui!');
+            ->with('success', 'Supplier diperbarui.');
     }
 
     public function destroy($id)
@@ -124,14 +124,14 @@ class SupplierController extends Controller
         // Cek apakah supplier digunakan di PO
         $hasOrders = \App\Models\PurchaseOrder::where('supplier_name', $supplier->name)->exists();
         if ($hasOrders) {
-            return back()->with('error', 'Tidak dapat menghapus supplier yang masih memiliki Purchase Order!');
+            return back()->with('error', 'Supplier yang masih punya Purchase Order tidak bisa dihapus.');
         }
 
         $supplier->delete();
         AuditTrail::record('DELETE', 'SUPPLIER', ['supplier' => $supplier->name, 'supplier_code' => $supplier->supplier_code]);
 
         return redirect()->route('suppliers.index')
-            ->with('success', 'Supplier berhasil dihapus!');
+            ->with('success', 'Supplier dihapus.');
     }
 
     public function toggleStatus($id)
@@ -143,6 +143,6 @@ class SupplierController extends Controller
         ]);
         AuditTrail::record('TOGGLE_STATUS', 'SUPPLIER', ['supplier' => $supplier->name, 'status' => $supplier->status], ['status' => $oldStatus]);
 
-        return back()->with('success', 'Status supplier berhasil diubah!');
+        return back()->with('success', 'Status supplier diubah.');
     }
 }
