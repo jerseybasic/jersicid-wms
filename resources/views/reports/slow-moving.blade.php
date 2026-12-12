@@ -18,7 +18,7 @@
             <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition-all">Tampilkan</button>
         </form>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div data-live-results class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
                 <p class="text-xs text-slate-400 mb-1">SKU lambat laku</p>
                 <p class="text-2xl font-bold text-amber-400">{{ number_format($summary['skus']) }}</p>
@@ -33,7 +33,7 @@
             </div>
         </div>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
+        <div data-live-results class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-sm text-left [&_td]:whitespace-nowrap">
                     <thead class="text-xs text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">

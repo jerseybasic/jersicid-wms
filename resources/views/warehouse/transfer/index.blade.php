@@ -109,7 +109,7 @@
         </form>
 
         {{-- Riwayat Transfer --}}
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+        <div data-live-results class="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
             <form method="GET" class="p-4 border-b border-slate-800 flex flex-wrap items-center gap-3">
                 <h3 class="text-base font-semibold text-white mr-auto">Riwayat perpindahan</h3>
                 <input type="text" name="cari" value="{{ $search }}" placeholder="Cari SKU, bin, atau no. transfer"

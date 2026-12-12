@@ -7,7 +7,7 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
     </button>
 
-    <form method="GET" action="{{ route('search') }}" @submit="submit($event)"
+    <form method="GET" action="{{ route('search') }}" @submit="submit($event)" data-live-off
         :class="mobile ? 'fixed inset-x-0 top-0 z-50 p-3 bg-slate-900 border-b border-slate-800 flex' : 'hidden md:flex'"
         class="items-center gap-2">
         <div class="relative flex-1">

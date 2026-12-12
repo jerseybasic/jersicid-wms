@@ -79,7 +79,7 @@
         @endif
 
         <!-- Filter & Table -->
-        <div class="bg-slate-900 border border-slate-800 rounded-lg shadow-xl overflow-hidden" x-data="bulkOrders(@js($orders->pluck('status', 'id')), @js(array_keys(array_filter($stockReady))))">
+        <div data-live-results class="bg-slate-900 border border-slate-800 rounded-lg shadow-xl overflow-hidden" x-data="bulkOrders(@js($orders->pluck('status', 'id')), @js(array_keys(array_filter($stockReady))))">
             <div class="p-4 border-b border-slate-800 flex flex-wrap gap-3">
                 <form method="GET" class="flex flex-wrap gap-2 flex-1">
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari No. Order / Customer..." class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none flex-1 min-w-[200px]"/>

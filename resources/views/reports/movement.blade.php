@@ -35,7 +35,7 @@
         </div>
 
         <!-- Table -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
+        <div data-live-results class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="[&_td]:whitespace-nowrap w-full text-sm text-left">
                     <thead class="text-xs text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">
