@@ -25,9 +25,11 @@ class MovementReportExport implements FromQuery, WithHeadings, WithMapping, With
     public function query()
     {
         $query = StockMovement::query()
-            ->join('master_skus', 'stock_movements.sku', '=', 'master_skus.sku')
-            ->join('users', 'stock_movements.user_id', '=', 'users.id')
-            ->select('stock_movements.*', 'master_skus.product_name', 'users.name as user_name');
+            // leftJoin: pergerakan milik SKU yang sudah dihapus, atau tanpa user (otomatis), tetap tampil
+            ->leftJoin('master_skus', 'stock_movements.sku', '=', 'master_skus.sku')
+            ->leftJoin('users', 'stock_movements.user_id', '=', 'users.id')
+            ->select('stock_movements.*')
+            ->selectRaw("COALESCE(master_skus.product_name, '(SKU dihapus)') as product_name, COALESCE(users.name, 'Sistem') as user_name");
 
         if ($this->request->filled('start_date')) {
             $query->where('stock_movements.created_at', '>=', $this->request->start_date);
