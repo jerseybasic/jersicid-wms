@@ -1,8 +1,8 @@
 // ============================================
 // ANIMASI PINDAH MENU (GSAP)
 // - Penanda menu aktif di sidebar (desktop) bergeser halus ke menu yang diklik,
-//   langsung saat diklik (tidak menunggu server), lalu melanjutkan dari posisi terakhir
-//   di halaman berikutnya. Tidak ada garis/celah di tepi kanan.
+//   langsung saat diklik (tidak menunggu server). Di halaman berikutnya penanda langsung diam
+//   di menu aktif (tidak digeser ulang), warna teks mengikuti posisi penanda. Tanpa garis di tepi kanan.
 // - Isi halaman muncul halus (pudar + naik sedikit, maks. ~0,4 detik) hanya saat pindah
 //   halaman lewat menu. Muat ulang halaman yang sama (picking/packing, kirim form) tidak dianimasi
 //   supaya scan barcode tetap cepat.
@@ -18,12 +18,12 @@ import { gsap } from 'gsap';
 // Satu gaya gerak untuk seluruh aplikasi (skill GSAP Core: gsap.defaults)
 gsap.defaults({ duration: 0.3, ease: 'power2.out' });
 
-// Lama geseran mengikuti jarak: dekat = cepat, jauh = sedikit lebih lama, tetap di 0,25-0,45 detik
+// Lama geseran mengikuti jarak: dekat = cepat, jauh = sedikit lebih lama, tetap di 0,22-0,36 detik
 // (skill GSAP Utils: fungsi mapRange + clamp yang dipakai ulang)
 const slideDuration = gsap.utils.pipe(
     (px) => Math.abs(px),
-    gsap.utils.mapRange(0, 600, 0.25, 0.45),
-    gsap.utils.clamp(0.25, 0.45),
+    gsap.utils.mapRange(0, 600, 0.22, 0.36),
+    gsap.utils.clamp(0.22, 0.36),
 );
 
 const NAV_FROM_KEY = 'nav-from';
@@ -52,91 +52,110 @@ function isPlainNav(e, link) {
         && (!link.target || link.target === '_self') && link.origin === location.origin;
 }
 
-function sidebarIndicator(nav, from, animate, ctx) {
+function sidebarIndicator(nav, animate, ctx) {
     const indicator = document.createElement('span');
     indicator.className = 'sb-indicator';
     indicator.setAttribute('aria-hidden', 'true');
     nav.prepend(indicator);
-    document.documentElement.classList.add('sb-ind');
 
+    const links = gsap.utils.toArray(nav.querySelectorAll('.sb-link'));
     let active = nav.querySelector('.sb-link.is-active');
     let baseTop = 0;
 
     const visible = (el) => !!(el && el.offsetParent);
+    const offsetY = () => Number(gsap.getProperty(indicator, 'y')) || 0;
 
-    // Letakkan penanda tepat di menu aktif (posisi dasar, tanpa geseran GSAP)
+    // Warna teks mengikuti penanda dengan presisi: menu yang titik tengahnya sedang tertutup
+    // penanda memakai teks gelap, yang lain teks terang. Jadi tidak ada teks terang di atas
+    // penanda putih (atau teks gelap di atas biru) selama penanda bergeser.
+    const paintCover = () => {
+        const top = baseTop + offsetY();
+        const bottom = top + indicator.offsetHeight;
+        const hidden = indicator.style.visibility === 'hidden';
+        links.forEach((link) => {
+            const mid = link.offsetTop + link.offsetHeight / 2;
+            link.classList.toggle('on-ind', !hidden && link.offsetParent !== null && mid > top && mid < bottom);
+        });
+    };
+
+    // Letakkan penanda tepat di menu aktif (posisi dasar, tanpa geseran)
     const place = () => {
         if (!visible(active)) {
             indicator.style.visibility = 'hidden';
-            return;
+        } else {
+            baseTop = active.offsetTop;
+            indicator.style.visibility = '';
+            indicator.style.top = `${baseTop}px`;
+            indicator.style.height = `${active.offsetHeight}px`;
         }
-        baseTop = active.offsetTop;
-        indicator.style.visibility = '';
-        indicator.style.top = `${baseTop}px`;
-        indicator.style.height = `${active.offsetHeight}px`;
+        paintCover();
     };
 
-    const currentTop = () => baseTop + (Number(gsap.getProperty(indicator, 'y')) || 0);
-
+    // Halaman baru: penanda langsung di menu aktif, sama persis dengan posisi tab bawaan,
+    // jadi tidak ada lompatan atau geseran ulang saat halaman selesai dimuat.
     place();
-
-    // Lanjutkan geseran dari posisi di halaman sebelumnya
-    if (animate && from && typeof from.top === 'number' && visible(active)) {
-        const delta = from.top - baseTop;
-        if (Math.abs(delta) > 1) {
-            gsap.fromTo(indicator, { y: delta }, { y: 0, duration: slideDuration(delta), ease: 'power3.out', overwrite: 'auto' });
-        }
-    } else if (animate && visible(active) && from) {
-        gsap.from(indicator, { autoAlpha: 0, x: 14, clearProps: 'opacity,visibility,transform' });
-    }
+    document.documentElement.classList.add('sb-ind');
 
     // Judul grup muncul/hilang saat sidebar dibuka/diringkas atau saat cari menu: posisi ikut menyesuaikan
     const ro = new ResizeObserver(() => {
-        const y = Number(gsap.getProperty(indicator, 'y')) || 0;
-        if (gsap.isTweening(indicator) || Math.abs(y) > 0.5) return;
-        place();
+        if (!gsap.isTweening(indicator)) place();
     });
     nav.querySelectorAll(':scope > div').forEach((g) => ro.observe(g));
 
-    // Tween yang dibuat saat klik didaftarkan ke context matchMedia (ctx.add dengan nama; tanpa nama
-    // fungsinya langsung dijalankan) supaya ikut
-    // dibersihkan otomatis saat layar berubah ke HP atau setelan "kurangi gerakan" dinyalakan.
+    // Tween dari klik didaftarkan ke context matchMedia (ctx.add dengan nama; tanpa nama
+    // fungsinya langsung dijalankan) supaya ikut dibersihkan saat layar berubah ke HP
+    // atau setelan "kurangi gerakan" dinyalakan.
     const onClick = ctx.add('sidebarClick', (e) => {
         const link = e.target.closest('a.sb-link');
-        if (!link || !isPlainNav(e, link) || link === active) return;
+        if (!link || !isPlainNav(e, link)) return;
+        writeNavFrom({});
+        if (link === active) return;
 
-        const startTop = visible(active) ? currentTop() : null;
+        const from = visible(active) ? baseTop + offsetY() : null;
         if (active) active.classList.remove('is-active');
         link.classList.add('is-active');
         active = link;
 
-        if (animate && startTop !== null) {
-            // Geser ke menu baru sambil menunggu halaman berikutnya dimuat
-            gsap.killTweensOf(indicator);
-            place();
-            const delta = startTop - baseTop;
-            gsap.fromTo(indicator, { y: delta }, { y: 0, duration: slideDuration(delta), ease: 'power3.out' });
-        } else {
-            place();
+        gsap.killTweensOf(indicator);
+        gsap.set(indicator, { y: 0 });
+        place();
+        if (animate && from !== null) {
+            // Pindah halaman ditahan sebentar (sampai ~55% geseran, maks. 0,2 detik) supaya geseran
+            // terlihat utuh walau server cepat. Sisa geseran tetap berjalan selama halaman baru dimuat,
+            // dan halaman baru menampilkan penanda tepat di menu aktif, jadi tidak ada lompatan.
+            e.preventDefault();
+            const href = link.href;
+            let gone = false;
+            const go = () => {
+                if (gone) return;
+                gone = true;
+                window.location.assign(href);
+            };
+            const delta = from - baseTop;
+            gsap.fromTo(indicator, { y: delta }, {
+                y: 0,
+                duration: slideDuration(delta),
+                ease: 'power2.out',
+                onUpdate() {
+                    paintCover();
+                    if (this.progress() >= 0.55) go();
+                },
+                onComplete() {
+                    paintCover();
+                    go();
+                },
+            });
+            setTimeout(go, 200); // cadangan bila animasi terhenti
+            paintCover();
         }
-        writeNavFrom({ top: startTop });
     });
 
-    // Simpan posisi penanda saat ini (bisa masih di tengah geseran) untuk halaman berikutnya
-    const onHide = () => {
-        try {
-            const v = JSON.parse(sessionStorage.getItem(NAV_FROM_KEY) || 'null');
-            if (v && v.path === location.pathname) writeNavFrom({ top: visible(active) ? currentTop() : null });
-        } catch (e) {}
-    };
-
     nav.addEventListener('click', onClick);
-    window.addEventListener('pagehide', onHide);
 
     return () => {
         nav.removeEventListener('click', onClick);
-        window.removeEventListener('pagehide', onHide);
         ro.disconnect();
+        links.forEach((link) => link.classList.remove('on-ind'));
         indicator.remove();
         document.documentElement.classList.remove('sb-ind');
     };
@@ -154,19 +173,19 @@ export function initMotion() {
     const html = document.documentElement;
     const nav = document.querySelector('.app-sidebar nav');
     const main = document.getElementById('main-content');
-    const from = readNavFrom();
+    readNavFrom(); // dipakai sekali oleh <x-motion-script>; hapus supaya tidak terbawa ke halaman lain
     const mm = gsap.matchMedia();
 
     mm.add({ desktop: DESKTOP, motion: MOTION_OK }, (ctx) => {
         const { desktop, motion } = ctx.conditions;
         let cleanup = null;
 
-        if (desktop && nav) cleanup = sidebarIndicator(nav, from, motion, ctx);
+        if (desktop && nav) cleanup = sidebarIndicator(nav, motion, ctx);
 
         // Klik menu di HP/tablet: tandai juga supaya isi halaman berikutnya muncul halus
         const onMobileClick = (e) => {
             const link = e.target.closest('a.sb-link');
-            if (link && isPlainNav(e, link)) writeNavFrom({ top: null });
+            if (link && isPlainNav(e, link)) writeNavFrom({});
         };
         if (!desktop && nav) nav.addEventListener('click', onMobileClick);
 

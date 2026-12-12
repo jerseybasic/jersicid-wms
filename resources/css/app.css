@@ -159,8 +159,11 @@ html.light {
             background: radial-gradient(circle at 0 100%, transparent 1.2rem, rgb(var(--c-slate-950)) 1.25rem);
         }
 
+        /* Saat penanda aktif dipakai, tab bawaan di link dimatikan. Tanpa transisi latar
+           supaya tidak ada "bayangan" tab yang memudar saat halaman baru dimuat. */
         html.sb-ind .sb-link.is-active {
             background: transparent;
+            color: #D6ECFA;
         }
 
         html.sb-ind .sb-link.is-active::before,
@@ -168,8 +171,16 @@ html.light {
             content: none;
         }
 
-        .sb-link {
-            transition: color 0.2s ease, background-color 0.2s ease;
+        /* Teks gelap hanya untuk menu yang sedang tertutup penanda (diatur motion.js) */
+        html.sb-ind .sb-link.on-ind,
+        html.sb-ind .sb-link.on-ind:hover {
+            background: transparent;
+            color: rgb(var(--c-slate-100));
+        }
+
+        /* Warna teks berganti tepat saat penanda lewat (tanpa transisi), supaya selalu terbaca */
+        html.sb-ind .sb-link {
+            transition: none;
         }
     }
 
@@ -415,6 +426,29 @@ html[data-sb="open"] .app-sidebar:not(.sb-ready) [x-show="!sidebarOpen"] {
 }
 
 html[data-sb="closed"] .app-sidebar:not(.sb-ready) .sb-link {
+    justify-content: center;
+}
+
+/* Bagian bawah sidebar juga sudah rapi sebelum Alpine siap: pilihan tema yang aktif
+   dan kotak akun, supaya bawah sidebar tidak berkedip/bergeser setiap pindah halaman. */
+.app-sidebar:not(.sb-ready) [data-theme-btn] {
+    color: #D6ECFA;
+}
+
+html[data-tm="light"] .app-sidebar:not(.sb-ready) [data-theme-btn="light"],
+html[data-tm="dark"] .app-sidebar:not(.sb-ready) [data-theme-btn="dark"],
+html[data-tm="system"] .app-sidebar:not(.sb-ready) [data-theme-btn="system"] {
+    background: #FFFFFF;
+    color: #0B3B66;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+html[data-sb="open"] .app-sidebar:not(.sb-ready) [data-sb-account] {
+    padding: 0.5rem;
+    background: rgb(255 255 255 / 0.10);
+}
+
+html[data-sb="closed"] .app-sidebar:not(.sb-ready) [data-sb-account] {
     justify-content: center;
 }
 
