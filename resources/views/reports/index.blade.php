@@ -74,7 +74,7 @@
 
     </div>
 
-    <h3 class="mt-8 mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">Analisis</h3>
+    <h3 class="mt-8 mb-4 text-sm font-semibold text-slate-400">Analisis</h3>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <a href="{{ route('reports.performance') }}" class="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl p-6 shadow-xl hover:border-sky-500/50 transition-all group">
             <div class="w-12 h-12 bg-sky-500/20 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">

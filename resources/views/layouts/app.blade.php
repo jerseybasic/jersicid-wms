@@ -708,7 +708,7 @@
                         <x-avatar :user="$user" />
                         <span x-show="sidebarOpen" class="flex-1 min-w-0">
                             <span class="block text-[13px] font-bold text-on-accent truncate">{{ $user->name }}</span>
-                            <span class="block text-[10.5px] uppercase tracking-wider truncate" style="color:#9CD3F0">{{ str_replace('_', ' ', $user->role) }}</span>
+                            <span class="block text-[11px] truncate" style="color:#9CD3F0">{{ ucwords(strtolower(str_replace('_', ' ', $user->role))) }}</span>
                         </span>
                         <svg x-show="sidebarOpen" class="w-4 h-4 flex-shrink-0 transition-transform" :class="userMenu ? '' : 'rotate-180'" style="color:#D6ECFA" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
                     </button>

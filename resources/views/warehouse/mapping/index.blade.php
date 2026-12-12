@@ -26,7 +26,7 @@
 
             <!-- Warehouse Title -->
             <div class="text-center mb-6">
-                <h3 class="text-sm font-semibold text-slate-400 tracking-widest uppercase">— Dinding Belakang Gudang —
+                <h3 class="text-sm font-semibold text-slate-400">Dinding belakang gudang
                 </h3>
             </div>
 

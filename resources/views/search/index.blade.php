@@ -23,7 +23,7 @@
 
         @foreach ($groups as $group)
             <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-                <h3 class="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 bg-slate-800/50 border-b border-slate-800">{{ $group['label'] }}</h3>
+                <h3 class="px-4 py-3 text-xs font-semibold text-slate-400 bg-slate-800/50 border-b border-slate-800">{{ $group['label'] }}</h3>
                 @foreach ($group['items'] as $item)
                     <a href="{{ $item['url'] }}" class="block px-4 py-3 border-b border-slate-800 last:border-0 hover:bg-slate-800/50">
                         <p class="font-mono font-semibold text-cyan-400">{{ $item['title'] }}</p>

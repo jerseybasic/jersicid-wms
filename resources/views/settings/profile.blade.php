@@ -130,7 +130,7 @@
             <p x-show="error" x-cloak x-text="error" role="alert" class="mt-2 text-sm text-red-400"></p>
 
             <div class="mt-5">
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Perangkat terdaftar ({{ $passkeys->count() }})</p>
+                <p class="text-xs font-semibold text-slate-500">Perangkat terdaftar ({{ $passkeys->count() }})</p>
                 @forelse ($passkeys as $passkey)
                     <div class="mt-2 flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/70" data-passkey-row>
                         <svg class="flex-none w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path stroke-linecap="round" d="M11 18.5h2" /></svg>
