@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center gap-4">
-            <a href="{{ route('gudang.inbound') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+            <a href="{{ route('gudang.inbound') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -69,7 +69,7 @@
                         </label>
                         <input type="text" name="receipt_number" value="{{ old('receipt_number') }}" required
                                placeholder="Contoh: JJ001"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all font-mono"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition font-mono"/>
                     </div>
 
                     <div>
@@ -78,7 +78,7 @@
                         </label>
                         <input type="text" name="supplier_name" x-model="supplierName" required
                                placeholder="Nama supplier"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
 
                     <div>
@@ -86,12 +86,12 @@
                             Tanggal Terima <span class="text-red-400">*</span>
                         </label>
                         <input type="date" name="received_date" value="{{ old('received_date', date('Y-m-d')) }}" required
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">PO Terkait</label>
-                        <select name="po_id" x-model="poId" @change="selectPo()" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                        <select name="po_id" x-model="poId" @change="selectPo()" class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                             <option value="">-- Tidak Ada --</option>
                             @if(isset($purchaseOrders))
                                 @foreach($purchaseOrders as $po)
@@ -115,7 +115,7 @@
                         <label class="block text-sm font-medium text-slate-300 mb-2">
                             Gudang <span class="text-red-400">*</span>
                         </label>
-                        <select name="warehouse_id" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                        <select name="warehouse_id" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                             <option value="">Pilih Gudang</option>
                             @foreach($warehouses as $warehouse)
                                 <option value="{{ $warehouse->id }}" {{ old('warehouse_id') == $warehouse->id ? 'selected' : '' }}>
@@ -137,7 +137,7 @@
                         </svg>
                         Item Barang Diterima
                     </h3>
-                    <button type="button" @click="addItem()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition-all text-sm flex items-center gap-2">
+                    <button type="button" @click="addItem()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition text-sm flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                         </svg>
@@ -189,7 +189,7 @@
                                 <div class="md:col-span-4">
                                     <label class="block text-xs font-medium text-slate-400 mb-2">SKU *</label>
                                     <select x-model="item.sku" @change="onSkuChange(index)" 
-                                            class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                                            class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                                         <option value="">Pilih SKU</option>
                                         <template x-for="sku in skus" :key="sku.sku">
                                             <option :value="sku.sku" x-text="sku.sku + ' - ' + sku.product_name"></option>
@@ -213,14 +213,14 @@
                                     <label class="block text-xs font-medium text-slate-400 mb-2">Lokasi Bin * <span class="text-slate-500 font-normal">(RAK-BARIS-SLOT)</span></label>
                                     <input type="text" x-model="item.bin_code" 
                                            placeholder="A-01-01"
-                                           class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm font-mono placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                           class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm font-mono placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                                 </div>
 
                                 <!-- Qty Expected -->
                                 <div class="md:col-span-2">
                                     <label class="block text-xs font-medium text-slate-400 mb-2" x-text="poId ? 'Sisa PO' : 'Order'">Order</label>
                                     <input type="number" x-model="item.qty_expected" min="0"
-                                           class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                           class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                                 </div>
 
                                 <!-- Qty Received -->
@@ -228,14 +228,14 @@
                                     <label class="block text-xs font-medium text-emerald-400 mb-2">Diterima *</label>
                                     <input type="number" x-model="item.qty_received" required min="0"
                                            :class="overRemaining(item) ? 'border-red-500' : 'border-emerald-500/30'"
-                                           class="w-full px-3 py-2.5 bg-slate-900 border rounded-lg text-white text-sm focus:border-emerald-400 focus:outline-none transition-all"/>
+                                           class="w-full px-3 py-2.5 bg-slate-900 border rounded-lg text-white text-sm focus:border-emerald-400 focus:outline-none transition"/>
                                 </div>
 
                                 <!-- Qty Rejected -->
                                 <div class="md:col-span-2">
                                     <label class="block text-xs font-medium text-red-400 mb-2">Reject</label>
                                     <input type="number" x-model="item.qty_rejected" min="0"
-                                           class="w-full px-3 py-2.5 bg-slate-900 border border-red-500/30 rounded-lg text-white text-sm focus:border-red-400 focus:outline-none transition-all"/>
+                                           class="w-full px-3 py-2.5 bg-slate-900 border border-red-500/30 rounded-lg text-white text-sm focus:border-red-400 focus:outline-none transition"/>
                                 </div>
 
                                 <!-- Progres item PO: dipesan, sudah datang sebelumnya, sisa setelah penerimaan ini -->
@@ -254,7 +254,7 @@
                                     <label class="block text-xs font-medium text-slate-400 mb-2">No. Batch</label>
                                     <input type="text" x-model="item.batch_no" 
                                            placeholder="Opsional"
-                                           class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm font-mono placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                           class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm font-mono placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                                 </div>
                             </div>
                         </div>
@@ -283,18 +283,18 @@
                     Catatan Penerimaan
                 </h3>
                 <textarea name="notes" rows="3" placeholder="Catatan tambahan (opsional)..."
-                          class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all">{{ old('notes') }}</textarea>
+                          class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition">{{ old('notes') }}</textarea>
             </div>
 
             <!-- Action Buttons -->
             <div class="flex items-center gap-3">
-                <a href="{{ route('gudang.inbound') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all flex items-center gap-2">
+                <a href="{{ route('gudang.inbound') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                     Batal
                 </a>
-                <button type="button" @click="openReview()" class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-on-accent font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition-all flex items-center justify-center gap-2">
+                <button type="button" @click="openReview()" class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-on-accent font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition flex items-center justify-center gap-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>

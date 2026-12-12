@@ -293,7 +293,7 @@ class PurchaseOrderController extends Controller
 
             $message = $po->status === 'RECEIVED'
                 ? 'Purchase Order berhasil diupdate. Semua item sudah diterima, jadi PO ditandai Sudah Diterima.'
-                : 'Purchase Order berhasil diupdate!';
+                : 'Purchase Order diperbarui.';
 
             return redirect()->route('po.show', $po->id)->with('success', $message);
         } catch (\Exception $e) {

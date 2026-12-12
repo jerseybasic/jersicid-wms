@@ -36,7 +36,7 @@ class StockOpnameItem extends Model
         return $this->belongsTo(StockOpname::class, 'stock_opname_id');
     }
 
-    // ✅ Relasi ke MasterSku
+    // Relasi ke MasterSku
     public function masterSku()
     {
         return $this->belongsTo(MasterSku::class, 'sku', 'sku');

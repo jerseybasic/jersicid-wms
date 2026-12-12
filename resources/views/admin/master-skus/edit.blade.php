@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center gap-4">
             <a href="{{ route('master-skus.index') }}"
-                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -79,37 +79,37 @@
                         <label class="block text-sm font-medium text-slate-300 mb-2">SKU <span
                                 class="text-red-400">*</span></label>
                         <input type="text" name="sku" value="{{ old('sku', $sku->sku) }}" required
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Article <span
                                 class="text-red-400">*</span></label>
                         <input type="text" name="article" value="{{ old('article', $sku->article) }}" required
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-slate-300 mb-2">Nama Produk <span
                                 class="text-red-400">*</span></label>
                         <input type="text" name="product_name" value="{{ old('product_name', $sku->product_name) }}"
                             required
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Version <span
                                 class="text-red-400">*</span></label>
                         <input type="text" name="version" value="{{ old('version', $sku->version) }}" required
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Sub Version</label>
                         <input type="text" name="sub_version" value="{{ old('sub_version', $sku->sub_version) }}"
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Kategori Size <span
                                 class="text-red-400">*</span></label>
                         <select name="size_category" required
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                             <option value="DEWASA"
                                 {{ old('size_category', $sku->size_category) == 'DEWASA' ? 'selected' : '' }}>Dewasa
                             </option>
@@ -125,24 +125,24 @@
                         <label class="block text-sm font-medium text-slate-300 mb-2">Size <span
                                 class="text-red-400">*</span></label>
                         <input type="text" name="size" value="{{ old('size', $sku->size) }}" required
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Size Token</label>
                         <input type="text" name="size_token" value="{{ old('size_token', $sku->size_token) }}"
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Harga Jual (Rp) <span
                                 class="text-red-400">*</span></label>
                         <input type="number" name="price" value="{{ old('price', $sku->price) }}" required
                             min="0"
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Harga Modal / HPP (Rp)</label>
                         <input type="number" name="cost_price" value="{{ old('cost_price', $sku->cost_price) }}" min="0" placeholder="Opsional"
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition" />
                         <p class="text-xs text-slate-500 mt-1">Harga beli per pcs. Dipakai untuk nilai modal stok dan default harga di PO.</p>
                     </div>
                     <div>
@@ -151,20 +151,20 @@
                         <input type="number" name="standard_weight_gram"
                             value="{{ old('standard_weight_gram', $sku->standard_weight_gram) }}" required
                             min="0"
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Min. Stock <span
                                 class="text-red-400">*</span></label>
                         <input type="number" name="min_stock" value="{{ old('min_stock', $sku->min_stock) }}"
                             required min="0"
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Status <span
                                 class="text-red-400">*</span></label>
                         <select name="status" required
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                             <option value="AKTIF" {{ old('status', $sku->status) == 'AKTIF' ? 'selected' : '' }}>
                                 Aktif</option>
                             <option value="NONAKTIF"
@@ -175,9 +175,9 @@
 
                 <div class="flex items-center gap-3 pt-4 border-t border-slate-800">
                     <a href="{{ route('master-skus.index') }}"
-                        class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all">Batal</a>
+                        class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition">Batal</a>
                     <button type="submit"
-                        class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition-all">
+                        class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition">
                         Simpan Perubahan
                     </button>
                 </div>
@@ -197,7 +197,7 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
                     @foreach ($relatedVariants as $variant)
                         <a href="{{ route('master-skus.edit', $variant->id) }}"
-                            class="p-3 bg-slate-800/50 border border-slate-700 rounded-xl hover:border-cyan-500/50 transition-all group">
+                            class="p-3 bg-slate-800/50 border border-slate-700 rounded-xl hover:border-cyan-500/50 transition group">
                             <p class="text-xs font-mono font-bold text-cyan-400 group-hover:text-cyan-300">
                                 {{ $variant->sku }}</p>
                             <p class="text-[10px] text-slate-400 mt-1">Size: {{ $variant->size }}</p>

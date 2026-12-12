@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-            <a href="{{ route('gudang.outbound.resi') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+            <a href="{{ route('gudang.outbound.resi') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 <span class="hidden sm:inline">Kembali</span>
             </a>
@@ -82,7 +82,7 @@
             </p>
             <a href="{{ route('gudang.outbound.resi') }}" class="px-4 py-2.5 text-center bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-lg border border-slate-700">Ubah daftar</a>
             @if ($toProcess)
-                <button type="submit" :disabled="sending" class="px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition-all disabled:opacity-60">
+                <button type="submit" :disabled="sending" class="px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition disabled:opacity-60">
                     <span x-text="sending ? 'Memproses...' : 'Proses {{ $toProcess }} order'">Proses {{ $toProcess }} order</span>
                 </button>
             @endif

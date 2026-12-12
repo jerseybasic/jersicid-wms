@@ -105,7 +105,7 @@ class TransferController extends Controller
         }
         $request->merge([
             'bin_from' => strtoupper(trim((string) ($request->input('bin_from') ?? $request->input('source_bin')))),
-            'bin_to' => strtoupper(trim((string) ($request->input('bin_to') ?? $request->input('dest_bin')))),
+            'bin_to' => WarehouseRack::normalizeBin($request->input('bin_to') ?? $request->input('dest_bin')),
         ]);
 
         $validated = $request->validate([

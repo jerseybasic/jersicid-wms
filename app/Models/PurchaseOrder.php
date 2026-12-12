@@ -58,13 +58,13 @@ class PurchaseOrder extends Model
         });
     }
 
-    // ✅ Relasi ke Supplier (jika ada)
+    // Relasi ke Supplier (jika ada)
     public function supplier()
     {
         return $this->belongsTo(Supplier::class, 'supplier_id');
     }
 
-    // ✅ Relasi ke User (pembuat PO)
+    // Relasi ke User (pembuat PO)
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -75,7 +75,7 @@ class PurchaseOrder extends Model
         return $this->belongsTo(User::class, 'approved_by');
     }
 
-    // ✅ Relasi ke Items
+    // Relasi ke Items
     public function items()
     {
         return $this->hasMany(PurchaseOrderItem::class, 'purchase_order_id');
@@ -139,7 +139,7 @@ class PurchaseOrder extends Model
         return (int) $this->items->sum(fn ($item) => $item->qty_ordered * $item->price);
     }
 
-    // ✅ Helper: Cek apakah status bisa transisi
+    // Helper: Cek apakah status bisa transisi
     public function canTransitionTo($newStatus)
     {
         $allowedTransitions = [
@@ -171,7 +171,7 @@ class PurchaseOrder extends Model
             && in_array($newStatus, self::CORRECTABLE_STATUSES, true);
     }
 
-    // ✅ Helper: Get status badge color
+    // Helper: Get status badge color
     public function getStatusColorAttribute()
     {
         return match($this->status) {

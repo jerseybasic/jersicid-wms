@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center gap-4">
             <a href="{{ $backUrl }}"
-                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -54,7 +54,7 @@
                         </div>
                     </div>
                     <div class="space-y-2">
-                        <label class="inline-block px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl border border-slate-700 cursor-pointer transition-all">
+                        <label class="inline-block px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl border border-slate-700 cursor-pointer transition">
                             {{ $user->profile_photo_path ? 'Ganti foto' : 'Pilih foto' }}
                             <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="hidden"
                                 @change="const f = $event.target.files[0]; preview = f ? URL.createObjectURL(f) : null; if (f) remove = false">
@@ -73,13 +73,13 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-300 mb-2">Nama Lengkap</label>
                     <input type="text" name="name" value="{{ old('name', $user->name) }}" required
-                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-slate-300 mb-2">Email</label>
                     <input type="email" name="email" value="{{ old('email', $user->email) }}" required
-                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all" />
+                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
                 </div>
 
                 <div>
@@ -90,9 +90,9 @@
 
                 <div class="flex items-center gap-3 pt-4 border-t border-slate-800">
                     <a href="{{ $backUrl }}"
-                        class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all">Batal</a>
+                        class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition">Batal</a>
                     <button type="submit"
-                        class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition-all">
+                        class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition">
                         Simpan Perubahan
                     </button>
                 </div>
@@ -122,7 +122,7 @@
                 <input type="text" x-model="alias" maxlength="60" placeholder="Nama perangkat (opsional), mis. HP Rina"
                     class="flex-1 min-w-0 px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none">
                 <button type="button" data-passkey-register @click="register()" :disabled="busy"
-                    class="px-5 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl disabled:opacity-60 transition-all whitespace-nowrap">
+                    class="px-5 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl disabled:opacity-60 transition whitespace-nowrap">
                     <span x-text="busy ? 'Menunggu sidik jari...' : 'Daftarkan perangkat ini'">Daftarkan perangkat ini</span>
                 </button>
             </div>
@@ -130,7 +130,7 @@
             <p x-show="error" x-cloak x-text="error" role="alert" class="mt-2 text-sm text-red-400"></p>
 
             <div class="mt-5">
-                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Perangkat terdaftar ({{ $passkeys->count() }})</p>
+                <p class="text-xs font-semibold text-slate-500">Perangkat terdaftar ({{ $passkeys->count() }})</p>
                 @forelse ($passkeys as $passkey)
                     <div class="mt-2 flex items-center gap-3 p-3 rounded-xl bg-slate-800/60 border border-slate-700/70" data-passkey-row>
                         <svg class="flex-none w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2" /><path stroke-linecap="round" d="M11 18.5h2" /></svg>

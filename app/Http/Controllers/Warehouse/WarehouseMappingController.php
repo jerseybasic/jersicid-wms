@@ -231,14 +231,14 @@ class WarehouseMappingController extends Controller
         ]);
 
         $rack = WarehouseRack::where('code', $rackCode)->firstOrFail();
-        $targetBin = strtoupper(trim($validated['bin_code'] ?? '')) ?: $rack->code . '-01-01';
+        $targetBin = WarehouseRack::normalizeBin($validated['bin_code'] ?? '') ?: $rack->code . '-01-01';
         if (WarehouseRack::codeFromBin($targetBin) !== $rack->code) {
             return back()->withErrors(['bin_code' => "Lokasi {$targetBin} bukan bagian dari rak {$rack->code}. Contoh: {$rack->code}-01-01."]);
         }
         // Bin per SKU (dari aturan baris), selain itu memakai lokasi umum di atas
         $binsBySku = [];
         foreach ($validated['products'] as $product) {
-            $bin = strtoupper(preg_replace('/\s+/', '', $product['bin_code'] ?? ''));
+            $bin = WarehouseRack::normalizeBin($product['bin_code'] ?? '');
             if ($bin !== '' && WarehouseRack::codeFromBin($bin) !== $rack->code) {
                 return back()->withErrors(['bin_code' => "Lokasi {$bin} untuk {$product['sku']} bukan bagian dari rak {$rack->code}."]);
             }
@@ -355,7 +355,7 @@ class WarehouseMappingController extends Controller
 
         $rackIds = WarehouseRack::pluck('id', 'code');
         $items = collect($validated['items'])->map(function ($item) {
-            $item['bin_code'] = strtoupper(preg_replace('/\s+/', '', $item['bin_code'] ?? ''));
+            $item['bin_code'] = WarehouseRack::normalizeBin($item['bin_code'] ?? '');
 
             return $item;
         });

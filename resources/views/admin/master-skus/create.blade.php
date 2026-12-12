@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center gap-4">
-            <a href="{{ $returnTo ?? route('master-skus.index') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+            <a href="{{ $returnTo ?? route('master-skus.index') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -44,32 +44,32 @@
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">SKU <span class="text-red-400">*</span></label>
                         <input type="text" name="sku" value="{{ old('sku', $prefill['sku'] ?? '') }}" required placeholder="JER-BASIC-L"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all font-mono"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition font-mono"/>
                         <p class="text-xs text-slate-500 mt-1">Format: JER-[ARTIKEL]-[SIZE]</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Artikel <span class="text-red-400">*</span></label>
                         <input type="text" name="article" value="{{ old('article', $prefill['article'] ?? '') }}" required placeholder="BASIC"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-slate-300 mb-2">Nama Produk <span class="text-red-400">*</span></label>
                         <input type="text" name="product_name" value="{{ old('product_name', $prefill['product_name'] ?? '') }}" required placeholder="Jersey Basic Premium"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Versi</label>
                         <input type="text" name="version" value="{{ old('version', '1.0') }}" placeholder="1.0"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Sub Versi</label>
                         <input type="text" name="sub_version" value="{{ old('sub_version') }}" placeholder="A (opsional)"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Kategori Size <span class="text-red-400">*</span></label>
-                        <select name="size_category" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                        <select name="size_category" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                             <option value="">Pilih Kategori</option>
                             <option value="DEWASA" {{ old('size_category') == 'DEWASA' ? 'selected' : '' }}>DEWASA</option>
                             <option value="KIDS" {{ old('size_category') == 'KIDS' ? 'selected' : '' }}>KIDS</option>
@@ -79,37 +79,37 @@
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Size <span class="text-red-400">*</span></label>
                         <input type="text" name="size" value="{{ old('size', $prefill['size'] ?? '') }}" required placeholder="L"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Size Token</label>
                         <input type="text" name="size_token" value="{{ old('size_token') }}" placeholder="L (opsional)"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Harga Jual (Rp) <span class="text-red-400">*</span></label>
                         <input type="number" name="price" value="{{ old('price', 0) }}" required min="0"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Harga Modal / HPP (Rp)</label>
                         <input type="number" name="cost_price" value="{{ old('cost_price', 0) }}" min="0" placeholder="Opsional"
-                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all" />
+                            class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition" />
                         <p class="text-xs text-slate-500 mt-1">Harga beli per pcs. Dipakai untuk nilai modal stok dan default harga di PO.</p>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Berat Standar (gram)</label>
                         <input type="number" name="standard_weight_gram" value="{{ old('standard_weight_gram', 250) }}" min="0"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Min. Stok <span class="text-red-400">*</span></label>
                         <input type="number" name="min_stock" value="{{ old('min_stock', 0) }}" required min="0"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Status <span class="text-red-400">*</span></label>
-                        <select name="status" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                        <select name="status" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                             <option value="AKTIF" {{ old('status', 'AKTIF') == 'AKTIF' ? 'selected' : '' }}>AKTIF</option>
                             <option value="NONAKTIF" {{ old('status') == 'NONAKTIF' ? 'selected' : '' }}>NONAKTIF</option>
                         </select>
@@ -117,9 +117,9 @@
                 </div>
 
                 <div class="flex items-center gap-3 pt-4 border-t border-slate-800">
-                    <a href="{{ $returnTo ?? route('master-skus.index') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all">Batal</a>
-                    <button type="submit" :disabled="sending" class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition-all disabled:opacity-60">
-                        <span x-text="sending ? 'Menyimpan...' : '✨ Simpan SKU'">✨ Simpan SKU</span>
+                    <a href="{{ $returnTo ?? route('master-skus.index') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition">Batal</a>
+                    <button type="submit" :disabled="sending" class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition disabled:opacity-60">
+                        <span x-text="sending ? 'Menyimpan...' : 'Simpan SKU'">Simpan SKU</span>
                     </button>
                 </div>
             </form>

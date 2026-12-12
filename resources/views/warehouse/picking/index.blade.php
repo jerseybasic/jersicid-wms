@@ -53,22 +53,22 @@
                     </svg>
                     <input type="text" name="search" value="{{ request('search') }}" 
                            placeholder="Cari nomor session..." 
-                           class="w-full pl-10 pr-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                           class="w-full pl-10 pr-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                 </div>
 
-                <select name="status" class="px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                <select name="status" class="px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                     <option value="">Semua Status</option>
                     <option value="PENDING" {{ request('status') == 'PENDING' ? 'selected' : '' }}>Belum mulai</option>
                     <option value="IN_PROGRESS" {{ request('status') == 'IN_PROGRESS' ? 'selected' : '' }}>Sedang dikerjakan</option>
                     <option value="COMPLETED" {{ request('status') == 'COMPLETED' ? 'selected' : '' }}>Selesai</option>
                 </select>
 
-                <button type="submit" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-on-accent font-semibold rounded-lg transition-all text-sm">Filter</button>
-                <a href="{{ route('gudang.picking') }}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg border border-slate-700 transition-all text-sm">Reset</a>
-                <a href="{{ route('gudang.picking-batch.create') }}" class="px-4 py-2 ml-auto bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold rounded-xl border border-cyan-500/40 transition-all text-sm">
+                <button type="submit" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-on-accent font-semibold rounded-lg transition text-sm">Filter</button>
+                <a href="{{ route('gudang.picking') }}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg border border-slate-700 transition text-sm">Reset</a>
+                <a href="{{ route('gudang.picking-batch.create') }}" class="px-4 py-2 ml-auto bg-slate-800 hover:bg-slate-700 text-cyan-300 font-semibold rounded-xl border border-cyan-500/40 transition text-sm">
                     Picking Gabungan
                 </a>
-                <a href="{{ route('gudang.picking.create') }}" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition-all text-sm flex items-center gap-2">
+                <a href="{{ route('gudang.picking.create') }}" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition text-sm flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                     </svg>

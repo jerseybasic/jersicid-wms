@@ -96,7 +96,7 @@ class StockOpname extends Model
         return $racksOverlap && $skusOverlap;
     }
 
-    // ✅ Relasi ke Warehouse (meskipun bukan foreign key constraint)
+    // Relasi ke Warehouse (meskipun bukan foreign key constraint)
     public function warehouse()
     {
         return $this->belongsTo(Warehouse::class, 'warehouse_id', 'id');

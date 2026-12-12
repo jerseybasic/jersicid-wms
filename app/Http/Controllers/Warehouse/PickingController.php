@@ -98,7 +98,7 @@ class PickingController extends Controller
             }
 
             return redirect()->route('gudang.picking')
-                ->with('success', 'Picking session berhasil dibuat!');
+                ->with('success', 'Sesi picking dibuat. Mulai scan barang.');
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal membuat picking session: ' . safe_error_message($e));
         }
@@ -134,7 +134,7 @@ class PickingController extends Controller
             'ip_address' => request()->ip(),
         ]);
 
-        return back()->with('success', 'Picking session dimulai!');
+        return back()->with('success', 'Sesi picking dimulai.');
     }
 
     public function pickItem(Request $request, $sessionId, $itemId)
@@ -166,7 +166,7 @@ class PickingController extends Controller
                 ]);
             });
 
-            return back()->with('success', 'Item berhasil dipicking!');
+            return back()->with('success', 'Item diambil.');
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal picking item: ' . safe_error_message($e));
         }
@@ -337,6 +337,6 @@ class PickingController extends Controller
 
         DB::transaction(fn () => Picking::cancel($session, $user->id, request()->ip()));
 
-        return back()->with('success', 'Picking session dihapus!');
+        return back()->with('success', 'Sesi picking dihapus.');
     }
 }

@@ -19,8 +19,8 @@
                     </select>
                 </div>
                 <div class="md:col-span-4 flex justify-end gap-2 mt-2">
-                    <a href="{{ route('reports.stock') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-lg border border-slate-700 transition-all">Reset</a>
-                    <button type="submit" class="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition-all">Terapkan Filter</button>
+                    <a href="{{ route('reports.stock') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium rounded-lg border border-slate-700 transition">Reset</a>
+                    <button type="submit" class="px-6 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition">Terapkan Filter</button>
                 </div>
             </form>
         </div>

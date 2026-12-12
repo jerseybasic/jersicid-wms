@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-            <a href="{{ route('gudang.outbound.import') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+            <a href="{{ route('gudang.outbound.import') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 <span class="hidden sm:inline">Ganti file</span>
             </a>
@@ -110,7 +110,7 @@
                     @else
                         <p class="text-sm text-slate-400">Tidak ada pesanan baru di file ini.{{ $resiFills->isNotEmpty() ? ' Resi ' . $resiFills->count() . ' pesanan lama akan diisi otomatis.' : '' }}</p>
                     @endif
-                    <button type="submit" class="shrink-0 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-on-accent text-sm font-semibold rounded-lg transition-all">
+                    <button type="submit" class="shrink-0 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-on-accent text-sm font-semibold rounded-lg transition">
                         @if ($ready->isNotEmpty())
                             {{ 'Import ' . $ready->count() . ' pesanan' . ($updates->isNotEmpty() ? ' + terapkan yang dicentang' : '') }}
                         @elseif ($updates->isNotEmpty())
@@ -181,7 +181,7 @@
                         </div>
                         <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
                             <p class="text-xs text-slate-500">Yang dikosongkan dilewati. Owner dan Supervisor bisa mengubahnya di Master Data → Pemetaan SKU.</p>
-                            <button type="submit" class="shrink-0 px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition-all">Simpan pemetaan dan periksa ulang</button>
+                            <button type="submit" class="shrink-0 px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition">Simpan pemetaan dan periksa ulang</button>
                         </div>
                     </form>
                 @endif

@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center gap-4">
             <a href="{{ route('gudang.opname') }}"
-                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -32,7 +32,7 @@
                     <label class="block text-sm font-medium text-slate-300 mb-2">Pilih Gudang <span
                             class="text-red-400">*</span></label>
                     <select name="warehouse_id" required
-                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none transition-all">
+                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none transition">
                         <option value="">-- Pilih Gudang --</option>
                         @foreach($warehouses as $wh)
                             <option value="{{ $wh->id }}" @selected(old('warehouse_id', $warehouses->count() === 1 ? $wh->id : null) == $wh->id)>{{ $wh->name }} ({{ $wh->code }})</option>
@@ -121,14 +121,14 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-300 mb-2">Catatan / Periode</label>
                     <textarea name="notes" rows="2" placeholder="Contoh: Cek jersey Gothic yang sering selisih"
-                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none transition-all">{{ old('notes') }}</textarea>
+                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none transition">{{ old('notes') }}</textarea>
                 </div>
 
                 <div class="pt-4 flex items-center gap-3">
                     <a href="{{ route('gudang.opname') }}"
-                        class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all">Batal</a>
+                        class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition">Batal</a>
                     <button type="submit"
-                        class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition-all">
+                        class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition">
                         Buat Daftar Hitung
                     </button>
                 </div>

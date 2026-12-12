@@ -32,8 +32,8 @@
                 <input type="number" name="lead_time_days" class="form-input" value="{{ old('lead_time_days') }}">
             </div>
             <div class="flex justify-end gap-3">
-                <a href="{{ route('suppliers.index') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">Batal</a>
-                <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">Simpan</button>
+                <a href="{{ route('suppliers.index') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">Batal</a>
+                <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">Simpan</button>
             </div>
         </form>
     </div>

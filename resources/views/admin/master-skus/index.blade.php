@@ -7,7 +7,7 @@
             </div>
             <div class="flex items-center gap-2 flex-wrap">
                 <a href="{{ route('master-skus.export') }}"
-                    class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 shadow-lg shadow-emerald-500/25">
+                    class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/25">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -15,7 +15,7 @@
                     Export
                 </a>
                 <button onclick="document.getElementById('importModal').classList.remove('hidden')"
-                    class="px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 shadow-lg shadow-cyan-500/25">
+                    class="px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shadow-lg shadow-cyan-500/25">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
@@ -23,7 +23,7 @@
                     Import
                 </button>
                 <a href="{{ route('master-skus.create') }}"
-                    class="px-3 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-lg shadow-lg shadow-cyan-500/25 transition-all text-xs flex items-center gap-1.5">
+                    class="px-3 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-lg shadow-lg shadow-cyan-500/25 transition text-xs flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -155,16 +155,16 @@
                     </svg>
                     <input type="text" name="search" value="{{ request('search') }}"
                         placeholder="Cari produk, artikel, atau version..."
-                        class="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all" />
+                        class="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition" />
                 </div>
                 <select name="status"
-                    class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                    class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                     <option value="">Semua Status</option>
                     <option value="AKTIF" {{ request('status') == 'AKTIF' ? 'selected' : '' }}>Aktif</option>
                     <option value="NONAKTIF" {{ request('status') == 'NONAKTIF' ? 'selected' : '' }}>Nonaktif</option>
                 </select>
                 <select name="size_category"
-                    class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                    class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                     <option value="">Semua Kategori</option>
                     <option value="DEWASA" {{ request('size_category') == 'DEWASA' ? 'selected' : '' }}>Dewasa
                     </option>
@@ -172,9 +172,9 @@
                     <option value="TEENS" {{ request('size_category') == 'TEENS' ? 'selected' : '' }}>Teens</option>
                 </select>
                 <button type="submit"
-                    class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent font-semibold rounded-lg transition-all text-sm">Filter</button>
+                    class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent font-semibold rounded-lg transition text-sm">Filter</button>
                 <a href="{{ route('master-skus.index') }}"
-                    class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg border border-slate-700 transition-all text-sm">Reset</a>
+                    class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg border border-slate-700 transition text-sm">Reset</a>
             </form>
         </div>
 
@@ -196,7 +196,7 @@
                                 class="flex items-center gap-3 p-3 hover:bg-slate-800/30 transition-colors cursor-pointer group">
 
                                 <!-- Expand Icon -->
-                                <svg class="w-4 h-4 text-slate-500 group-hover:text-cyan-400 transition-all flex-shrink-0"
+                                <svg class="w-4 h-4 text-slate-500 group-hover:text-cyan-400 transition flex-shrink-0"
                                     :class="expanded ? 'rotate-90' : ''" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -258,7 +258,7 @@
                                     </div>
                                     <template x-for="sku in skus" :key="sku.sku">
                                         <div
-                                            class="flex items-center justify-between p-2 bg-slate-900/50 rounded-lg border border-slate-800/50 hover:border-cyan-500/30 transition-all">
+                                            class="flex items-center justify-between p-2 bg-slate-900/50 rounded-lg border border-slate-800/50 hover:border-cyan-500/30 transition">
                                             <div class="flex items-center gap-3 flex-1 min-w-0">
                                                 <span
                                                     class="w-8 h-8 bg-cyan-500/10 text-cyan-400 text-[10px] font-bold rounded flex items-center justify-center flex-shrink-0 font-mono"
@@ -444,9 +444,9 @@
                 </div>
                 <div class="flex gap-3">
                     <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')"
-                        class="flex-1 px-4 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all">Batal</button>
+                        class="flex-1 px-4 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition">Batal</button>
                     <button type="submit"
-                        class="flex-1 px-4 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition-all">Cek perubahan</button>
+                        class="flex-1 px-4 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition">Cek perubahan</button>
                 </div>
             </form>
         </div>

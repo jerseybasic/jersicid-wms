@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center gap-4">
-            <a href="{{ route('gudang.picking') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+            <a href="{{ route('gudang.picking') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -30,7 +30,7 @@
 
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Pilih Order <span class="text-red-400">*</span></label>
-                        <select name="order_id" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                        <select name="order_id" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                             <option value="">-- Pilih Order --</option>
                             @foreach($availableOrders as $order)
                                 <option value="{{ $order->id }}">
@@ -43,12 +43,12 @@
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Catatan</label>
                         <textarea name="notes" rows="3" placeholder="Catatan untuk picker (opsional)"
-                                  class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"></textarea>
+                                  class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"></textarea>
                     </div>
 
                     <div class="flex items-center gap-3 pt-4 border-t border-slate-800">
-                        <a href="{{ route('gudang.picking') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all">Batal</a>
-                        <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-400 hover:to-purple-500 text-on-accent font-bold rounded-xl shadow-lg shadow-purple-500/25 transition-all">
+                        <a href="{{ route('gudang.picking') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition">Batal</a>
+                        <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-400 hover:to-purple-500 text-on-accent font-bold rounded-xl shadow-lg shadow-purple-500/25 transition">
                             Buat Picking Session
                         </button>
                     </div>

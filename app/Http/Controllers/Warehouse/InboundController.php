@@ -140,7 +140,7 @@ class InboundController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'code']);
 
-        // 3. ✅ FIX: warehouse_racks TIDAK punya kolom 'status'
+        // 3. warehouse_racks TIDAK punya kolom 'status'
         //    Ambil semua rack tanpa filter status, urutkan berdasarkan code
         $racks = WarehouseRack::orderBy('code')
             ->get(['id', 'code', 'color', 'rows_count']);
@@ -264,7 +264,7 @@ class InboundController extends Controller
 
                 foreach ($validated['items'] as $item) {
                     $sku = $item['sku'];
-                    $binCode = strtoupper(trim($item['bin_code']));
+                    $binCode = WarehouseRack::normalizeBin($item['bin_code']);
                     $qtyReceived = $item['qty_received'];
                     $qtyRejected = $item['qty_rejected'] ?? 0;
                     $qtyExpected = $item['qty_expected'] ?? $qtyReceived;
@@ -400,7 +400,7 @@ class InboundController extends Controller
             }
 
             return redirect()->route('gudang.inbound.show', $firstMovementId)
-                ->with('success', 'Barang berhasil diterima! Stok telah diperbarui.' . $poMessage . ' Cetak label SKU di bawah ini.' . WaitingStock::releasedMessage($released));
+                ->with('success', 'Barang diterima dan stok diperbarui.' . $poMessage . ' Cetak label SKU di bawah ini.' . WaitingStock::releasedMessage($released));
         } catch (ValidationException $e) {
             throw $e;
         } catch (\Exception $e) {

@@ -43,7 +43,7 @@
         @if(isset($menus))
         <aside 
             x-bind:class="sidebarOpen ? 'w-64' : 'w-20'"
-            class="flex flex-col bg-slate-900 border-r border-slate-800 transition-all duration-300 ease-in-out relative"
+            class="flex flex-col bg-slate-900 border-r border-slate-800 transition duration-300 ease-in-out relative"
         >
             <!-- Logo & Toggle -->
             <div class="flex items-center h-16 px-4 border-b border-slate-800 relative">
@@ -84,7 +84,7 @@
 
                     <a 
                         href="{{ route($menuRoute) }}"
-                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative group {{ $isActive ? $activeClass : $inactiveClass }}"
+                        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition relative group {{ $isActive ? $activeClass : $inactiveClass }}"
                         title="{{ $menuName }}"
                     >
                         <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

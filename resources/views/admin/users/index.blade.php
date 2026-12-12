@@ -59,7 +59,7 @@
         <div class="bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700/50 rounded-2xl shadow-xl">
             <div class="flex items-center justify-between p-6 border-b border-slate-700/50">
                 <h3 class="text-lg font-semibold text-white">Daftar Pengguna</h3>
-                <a href="{{ route('users.create') }}" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transform hover:scale-[1.02] transition-all duration-200 text-sm">
+                <a href="{{ route('users.create') }}" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transform hover:scale-[1.02] transition duration-200 text-sm">
                     + Tambah User
                 </a>
             </div>

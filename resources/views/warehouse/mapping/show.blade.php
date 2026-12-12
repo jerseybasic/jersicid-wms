@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center gap-4">
             <a href="{{ route('gudang.mapping') }}"
-                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -224,7 +224,7 @@
                             @keydown.arrow-down.prevent="highlightNext" @keydown.arrow-up.prevent="highlightPrevious"
                             @keydown.escape="showDropdown = false"
                             placeholder="Ketik SKU atau nama produk untuk mencari..."
-                            class="w-full px-4 py-3 bg-slate-800 border-2 border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all">
+                            class="w-full px-4 py-3 bg-slate-800 border-2 border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition">
 
                         <button x-show="searchQuery" @click="clearSearch" type="button"
                             class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
@@ -316,7 +316,7 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-300 mb-2">Kapasitas Default</label>
                     <input type="number" x-model="defaultCapacity" min="1"
-                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                     <p class="text-xs text-slate-500 mt-1">Akan digunakan untuk semua produk di keranjang</p>
                 </div>
             </div>
@@ -398,7 +398,7 @@
                         </div>
                     </div>
                     <button type="submit"
-                        class="w-full px-6 py-4 border-2 border-slate-700 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-on-accent font-bold rounded-xl shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2">
+                        class="w-full px-6 py-4 border-2 border-slate-700 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-on-accent font-bold rounded-xl shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M5 13l4 4L19 7" />
@@ -477,7 +477,7 @@
                                     class="rounded border-slate-600 bg-slate-900 text-cyan-500 flex-shrink-0" title="Pilih semua size">
 
                                 <!-- Expand Icon -->
-                                <svg class="w-4 h-4 text-slate-500 group-hover:text-cyan-400 transition-all flex-shrink-0"
+                                <svg class="w-4 h-4 text-slate-500 group-hover:text-cyan-400 transition flex-shrink-0"
                                     :class="expanded ? 'rotate-90' : ''" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -524,7 +524,7 @@
                                 <div x-show="skus.length > 0" class="p-2 space-y-1">
                                     <template x-for="sku in skus" :key="sku.sku">
                                         <div
-                                            class="flex items-center justify-between p-2 bg-slate-900/50 rounded-lg border border-slate-800/50 hover:border-cyan-500/30 transition-all">
+                                            class="flex items-center justify-between p-2 bg-slate-900/50 rounded-lg border border-slate-800/50 hover:border-cyan-500/30 transition">
                                             <div class="flex items-center gap-3 flex-1 min-w-0">
                                                 <input type="checkbox" :value="sku.sku" x-model="selected"
                                                     class="rounded border-slate-600 bg-slate-900 text-cyan-500 flex-shrink-0">

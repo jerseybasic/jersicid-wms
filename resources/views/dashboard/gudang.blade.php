@@ -31,7 +31,7 @@
 
         <!-- Angka utama -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-            <x-dashboard.stat label="Total Stok" :value="number_format($totalStock ?? 0)" :sub="'Nilai Rp ' . number_format(($stockValue ?? 0) / 1000000, 1) . 'M'" color="cyan" :icon="$icons['box']" />
+            <x-dashboard.stat label="Total Stok" :value="number_format($totalStock ?? 0)" sub="Unit di semua rak" color="cyan" :icon="$icons['box']" />
             <x-dashboard.stat label="Stok Menipis" :value="number_format($lowStock ?? 0)" sub="SKU di bawah minimum" color="red" :icon="$icons['alert']" />
             <x-dashboard.stat label="Sedang Dikerjakan" :value="number_format($inProgress ?? 0)" sub="Sesi picking/packing" color="blue" :icon="$icons['bolt']" />
             <x-dashboard.stat label="Selesai Hari Ini" :value="number_format($completedToday ?? 0)" sub="Sesi" color="emerald" :icon="$icons['check']" />
@@ -49,7 +49,6 @@
             <div class="card p-5 lg:p-6">
                 <h3 class="text-base font-bold text-white mb-4">Peringatan Stok Menipis</h3>
                 <div class="space-y-2 max-h-72 overflow-y-auto custom-scrollbar">
-                    {{-- ✅ FIX: $lowStockItems → $lowStockProducts --}}
                     @forelse($lowStockProducts ?? [] as $item)
                         <div class="flex items-center justify-between p-3 bg-red-500/10 border border-red-500/25 rounded-xl">
                             <div class="min-w-0 flex-1">
@@ -57,7 +56,6 @@
                                 <p class="text-xs text-slate-400 truncate">{{ $item->product_name }}</p>
                             </div>
                             <div class="text-right ml-2">
-                                {{-- ✅ FIX: current_qty → current_stock (computed column) --}}
                                 <p class="text-sm font-bold text-red-400">{{ $item->current_stock ?? 0 }}</p>
                                 <p class="text-[10px] text-slate-500">Min: {{ $item->limit_qty }}</p>
                             </div>

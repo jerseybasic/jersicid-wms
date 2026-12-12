@@ -81,16 +81,16 @@
             <div class="flex flex-wrap items-center gap-2">
 
                 <a href="{{ route('po.print', $po->id) }}" target="_blank"
-                    class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold rounded-xl transition-all">Cetak PO</a>
+                    class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold rounded-xl transition">Cetak PO</a>
 
                 @if ($isManager && $po->isEditable())
                     <a href="{{ route('po.edit', $po->id) }}"
-                        class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Edit PO</a>
+                        class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-xl transition">Edit PO</a>
                 @endif
 
                 @if ($isManager && $po->status !== 'DRAFT' && ($po->status !== 'CANCELLED' || $po->qty_received_total > 0))
                     <a href="{{ route('po.correct-sku.form', $po->id) }}"
-                        class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-semibold rounded-xl transition-all"
+                        class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-semibold rounded-xl transition"
                         title="Ganti SKU yang salah input, juga untuk PO yang sudah diterima. Stok barang yang sudah datang ikut dipindah ke SKU yang benar.">Koreksi SKU</a>
                 @endif
 
@@ -99,7 +99,7 @@
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="PENDING">
                         <button type="submit"
-                            class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Ajukan untuk Approval</button>
+                            class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-semibold rounded-xl transition">Ajukan untuk Approval</button>
                     </form>
                 @endif
 
@@ -108,7 +108,7 @@
                         onsubmit="return confirm('Yakin hapus PO ini?')">
                         @csrf @method('DELETE')
                         <button type="submit"
-                            class="px-4 py-2 bg-red-600 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Hapus PO</button>
+                            class="px-4 py-2 bg-red-600 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-xl transition">Hapus PO</button>
                     </form>
                 @endif
 
@@ -117,13 +117,13 @@
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="APPROVED">
                         <button type="submit"
-                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent text-sm font-semibold rounded-xl transition-all"
+                            class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent text-sm font-semibold rounded-xl transition"
                             onclick="return confirm('Approve PO ini?')">Approve PO</button>
                     </form>
 
                     <div x-data="{ open: false }" class="contents">
                         <button type="button" @click="open = !open" x-show="!open"
-                            class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Tolak</button>
+                            class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-semibold rounded-xl transition">Tolak</button>
                         <form x-show="open" x-cloak method="POST" action="{{ route('po.update-status', $po->id) }}"
                             class="flex flex-wrap items-center gap-2 w-full">
                             @csrf @method('PATCH')
@@ -131,7 +131,7 @@
                             <input type="text" name="reason" required maxlength="500" placeholder="Alasan ditolak (wajib)"
                                 class="flex-1 min-w-[12rem] px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-amber-400 focus:outline-none">
                             <button type="submit"
-                                class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Kembalikan ke Draft</button>
+                                class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-semibold rounded-xl transition">Kembalikan ke Draft</button>
                             <button type="button" @click="open = false" class="text-sm text-slate-400 hover:text-white">Batal</button>
                         </form>
                     </div>
@@ -142,7 +142,7 @@
                         @csrf @method('PATCH')
                         <input type="hidden" name="status" value="IN_PRODUCTION">
                         <button type="submit"
-                            class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Mulai Produksi</button>
+                            class="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-on-accent text-sm font-semibold rounded-xl transition">Mulai Produksi</button>
                     </form>
                 @endif
 
@@ -155,22 +155,22 @@
                         <input type="number" name="defect_count" min="0" placeholder="Jumlah defect"
                             class="w-36 px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none">
                         <button type="submit"
-                            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Tandai Siap Diambil</button>
+                            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-xl transition">Tandai Siap Diambil</button>
                     </form>
                 @endif
 
                 @if ($po->isReceivable())
                     <a href="{{ route('gudang.inbound.create', ['po_id' => $po->id]) }}"
-                        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent text-sm font-semibold rounded-xl transition-all">{{ $po->status === 'PARTIALLY_RECEIVED' ? 'Terima Sisa Barang (Inbound)' : 'Terima Barang (Inbound)' }}</a>
+                        class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent text-sm font-semibold rounded-xl transition">{{ $po->status === 'PARTIALLY_RECEIVED' ? 'Terima Sisa Barang (Inbound)' : 'Terima Barang (Inbound)' }}</a>
                 @endif
 
                 @if ($reminderText && ($po->qty_received_total > 0 || $po->isOverdue()))
                     @if ($waPhone)
                         <a href="https://wa.me/{{ $waPhone }}?text={{ rawurlencode($reminderText) }}" target="_blank" rel="noopener"
-                            class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Tagih Sisa ke Supplier (WA)</a>
+                            class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-on-accent text-sm font-semibold rounded-xl transition">Tagih Sisa ke Supplier (WA)</a>
                     @else
                         <button type="button" x-data @click="navigator.clipboard.writeText(@js($reminderText)); $el.textContent = 'Teks tagihan tersalin'"
-                            class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-on-accent text-sm font-semibold rounded-xl transition-all"
+                            class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-on-accent text-sm font-semibold rounded-xl transition"
                             title="Nomor WhatsApp supplier belum diisi di data supplier">Salin Teks Tagihan Sisa</button>
                     @endif
                 @endif
@@ -178,7 +178,7 @@
                 @if ($isManager && $po->canTransitionTo('CANCELLED'))
                     <div x-data="{ open: false }" class="contents">
                         <button type="button" @click="open = !open" x-show="!open"
-                            class="px-4 py-2 bg-slate-700 hover:bg-red-600 text-white text-sm font-semibold rounded-xl transition-all">Batalkan PO</button>
+                            class="px-4 py-2 bg-slate-700 hover:bg-red-600 text-white text-sm font-semibold rounded-xl transition">Batalkan PO</button>
                         <form x-show="open" x-cloak method="POST" action="{{ route('po.update-status', $po->id) }}"
                             class="flex flex-wrap items-center gap-2 w-full p-3 rounded-xl border border-red-500/40 bg-red-900/10">
                             @csrf @method('PATCH')
@@ -189,7 +189,7 @@
                             <input type="text" name="reason" maxlength="500" placeholder="Alasan dibatalkan, mis. tidak jadi order"
                                 class="flex-1 min-w-[12rem] px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-red-400 focus:outline-none">
                             <button type="submit" onclick="return confirm('Batalkan PO {{ $po->po_number }}?')"
-                                class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-xl transition-all">Ya, Batalkan</button>
+                                class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-xl transition">Ya, Batalkan</button>
                             <button type="button" @click="open = false" class="text-sm text-slate-400 hover:text-white">Tutup</button>
                         </form>
                     </div>
@@ -205,7 +205,7 @@
                 <div class="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center gap-2">
                     <p class="flex-1 min-w-[12rem] text-sm text-slate-400">Barangnya ternyata belum lengkap? Buka kembali PO ini: betulkan qty yang benar-benar datang dan sisa yang masih ditunggu. Stok yang salah tercatat ikut dikurangi.</p>
                     <a href="{{ route('po.reopen.form', $po->id) }}"
-                        class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-on-accent text-sm font-semibold rounded-xl transition-all">Buka Kembali PO</a>
+                        class="px-4 py-2 bg-orange-600 hover:bg-orange-500 text-on-accent text-sm font-semibold rounded-xl transition">Buka Kembali PO</a>
                 </div>
             @endif
 
@@ -230,7 +230,7 @@
                         <input type="text" name="reason" required maxlength="500" placeholder="Alasan koreksi (wajib), mis. salah klik, produksi belum mulai"
                             class="flex-1 min-w-[12rem] px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none">
                         <button type="submit" onclick="return confirm('Ubah status PO ini?')"
-                            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold rounded-xl transition-all">Simpan Status</button>
+                            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold rounded-xl transition">Simpan Status</button>
                         <p class="w-full text-xs text-slate-500">
                             @if ($po->status === 'CANCELLED')
                                 PO yang dibatalkan bisa diaktifkan lagi dengan memilih statusnya sekarang.

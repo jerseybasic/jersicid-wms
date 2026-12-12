@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class WarehouseRack extends Model
 {
-    // ✅ FIX: Konfigurasi untuk UUID primary key
+    // Konfigurasi untuk UUID primary key
     protected $keyType = 'string';
     public $incrementing = false;
 
@@ -31,7 +31,7 @@ class WarehouseRack extends Model
         'aisle_number' => 'integer',
     ];
 
-    // ✅ FIX: Auto-generate UUID saat create
+    // Auto-generate UUID saat create
     protected static function boot()
     {
         parent::boot();
@@ -45,6 +45,22 @@ class WarehouseRack extends Model
     public function rowRules()
     {
         return $this->hasMany(RackRowRule::class, 'warehouse_rack_id')->orderBy('row_index');
+    }
+
+    /**
+     * Kode bin yang ditulis ulang ke satu bentuk: huruf besar, tanpa spasi, nomor baris dan kolom
+     * dua digit. "a-1-1" dan "A-01-1" menjadi "A-01-01", supaya satu bin tidak tercatat dengan dua kode.
+     * Bentuk lain (RAK-A-01, DEFAULT-01, GUDANG-UTAMA) tidak diubah selain huruf besar dan spasi.
+     */
+    public static function normalizeBin(?string $binCode): string
+    {
+        $bin = strtoupper(preg_replace('/\s+/', '', (string) $binCode));
+
+        if (preg_match('/^([A-Z][A-Z0-9]*)-(\d{1,2})-(\d{1,2})$/', $bin, $m) && $m[1] !== 'RAK') {
+            return sprintf('%s-%02d-%02d', $m[1], $m[2], $m[3]);
+        }
+
+        return $bin;
     }
 
     /**

@@ -32,7 +32,7 @@
         <!-- Angka utama -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
             <x-dashboard.stat label="Total Stok" :value="number_format($totalStock)" sub="Unit di semua rak" color="cyan" :icon="$icons['box']" :href="route('reports.stock')" />
-            <x-dashboard.stat label="Nilai Stok" :value="'Rp ' . number_format($stockValue / 1000000, 1) . 'M'" sub="Harga modal (IDR)" color="emerald" :icon="$icons['money']" />
+            <x-dashboard.stat label="Nilai Stok" :value="'Rp ' . number_format($stockValue / 1000000, 1) . 'M'" :sub="$skusWithoutCost ? 'Harga modal. HPP belum diisi di ' . number_format($skusWithoutCost) . ' SKU' : 'Harga modal (HPP)'" color="emerald" :icon="$icons['money']" />
             <x-dashboard.stat label="Stok Menipis" :value="number_format($lowStockCount)" sub="SKU di bawah minimum" color="red" :icon="$icons['alert']" :href="route('master-skus.index')" />
             <x-dashboard.stat label="Supplier" :value="number_format($activeSuppliers)" sub="Aktif" color="blue" :icon="$icons['building']" :href="route('suppliers.index')" />
         </div>
@@ -165,7 +165,7 @@
                                 </div>
                             </div>
                             <div class="w-full bg-slate-700 rounded-full h-1.5">
-                                <div class="{{ $barColor }} h-1.5 rounded-full transition-all"
+                                <div class="{{ $barColor }} h-1.5 rounded-full transition"
                                     style="width: {{ min($percentage, 100) }}%"></div>
                             </div>
                         </div>

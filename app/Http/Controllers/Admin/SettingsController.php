@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin; // ✅ PENTING: Namespace harus sesuai folder
+namespace App\Http\Controllers\Admin; // PENTING: Namespace harus sesuai folder
 
 use App\Http\Controllers\Controller;
 use App\Models\MasterSku;
@@ -313,7 +313,7 @@ class SettingsController extends Controller
             AuditTrail::record('UPDATE_PROFILE', 'USER', $new, $old);
         }
 
-        return back()->with('success', 'Profil sistem berhasil diperbarui!');
+        return back()->with('success', 'Profil sistem diperbarui.');
     }
 
     public function profile()

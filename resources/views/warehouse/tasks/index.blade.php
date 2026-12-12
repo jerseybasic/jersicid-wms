@@ -9,7 +9,7 @@
     @php
         $pill = 'inline-flex items-center justify-center min-w-[1.75rem] px-2 py-0.5 rounded-full text-xs font-bold';
         $card = 'bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3';
-        $bigButton = 'w-full py-4 rounded-xl text-base font-bold text-center transition-all active:scale-[0.98]';
+        $bigButton = 'w-full py-4 rounded-xl text-base font-bold text-center transition active:scale-[0.98]';
     @endphp
 
     <div class="max-w-3xl mx-auto space-y-8">
@@ -27,7 +27,7 @@
             <form method="POST" action="{{ route('gudang.picking-batch.auto') }}">
                 @csrf
                 <button type="submit" @disabled($toPick->isEmpty())
-                    class="w-full h-full rounded-2xl p-4 text-center bg-amber-500 text-slate-900 disabled:bg-slate-800 disabled:text-slate-500 active:scale-[0.98] transition-all">
+                    class="w-full h-full rounded-2xl p-4 text-center bg-amber-500 text-slate-900 disabled:bg-slate-800 disabled:text-slate-500 active:scale-[0.98] transition">
                     <span class="block text-3xl font-black">{{ $totals['pick'] }}</span>
                     <span class="block text-sm font-bold mt-1">Picking</span>
                     <span class="block text-[11px] opacity-80">{{ $toPick->isEmpty() ? 'tidak ada order' : 'ambil berikutnya' }}</span>
@@ -39,14 +39,14 @@
                 <input type="hidden" name="order_id" value="{{ $nextPack?->id }}">
                 <input type="hidden" name="courier" value="{{ $nextPack?->courier }}">
                 <button type="submit" @disabled(!$nextPack)
-                    class="w-full h-full rounded-2xl p-4 text-center bg-purple-500 text-on-accent disabled:bg-slate-800 disabled:text-slate-500 active:scale-[0.98] transition-all">
+                    class="w-full h-full rounded-2xl p-4 text-center bg-purple-500 text-on-accent disabled:bg-slate-800 disabled:text-slate-500 active:scale-[0.98] transition">
                     <span class="block text-3xl font-black">{{ $totals['pack'] }}</span>
                     <span class="block text-sm font-bold mt-1">Packing</span>
                     <span class="block text-[11px] opacity-80">{{ $packTogether >= 2 ? 'kemas ' . $packTogether . ' sekaligus' : ($nextPack ? 'kemas berikutnya' : 'tidak ada keranjang') }}</span>
                 </button>
             </form>
             <a href="{{ route('gudang.handover') }}"
-                class="rounded-2xl p-4 text-center bg-emerald-500 text-slate-900 active:scale-[0.98] transition-all {{ $toShip->isEmpty() ? '!bg-slate-800 !text-slate-500' : '' }}">
+                class="rounded-2xl p-4 text-center bg-emerald-500 text-slate-900 active:scale-[0.98] transition {{ $toShip->isEmpty() ? '!bg-slate-800 !text-slate-500' : '' }}">
                 <span class="block text-3xl font-black">{{ $totals['ship'] }}</span>
                 <span class="block text-sm font-bold mt-1">Serah Terima</span>
                 <span class="block text-[11px] opacity-80">scan resi ke kurir</span>

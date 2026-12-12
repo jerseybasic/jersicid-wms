@@ -69,7 +69,7 @@ class UserController extends Controller
         AuditTrail::record('CREATE', 'USER', self::auditFields($user));
 
         return redirect()->route('users.index')
-            ->with('success', 'User berhasil ditambahkan!');
+            ->with('success', 'User ditambahkan.');
     }
 
     public function edit($id)
@@ -127,7 +127,7 @@ class UserController extends Controller
         }
 
         return redirect()->route('users.index')
-            ->with('success', 'User berhasil diperbarui!');
+            ->with('success', 'User diperbarui.');
     }
 
     public function destroy($id)
@@ -136,14 +136,14 @@ class UserController extends Controller
 
         // Cegah hapus diri sendiri
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Anda tidak dapat menghapus akun sendiri!');
+            return back()->with('error', 'Akun sendiri tidak bisa dihapus.');
         }
 
         $user->delete();
         AuditTrail::record('DELETE', 'USER', self::auditFields($user));
 
         return redirect()->route('users.index')
-            ->with('success', 'User berhasil dihapus!');
+            ->with('success', 'User dihapus.');
     }
 
     /** Data user yang dicatat di riwayat (tanpa password) */
@@ -165,7 +165,7 @@ class UserController extends Controller
         $user = User::findOrFail($id);
 
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Tidak dapat mengubah status akun sendiri!');
+            return back()->with('error', 'Status akun sendiri tidak bisa diubah.');
         }
 
         $newStatus = $user->status === 'AKTIF' ? 'NONAKTIF' : 'AKTIF';

@@ -9,7 +9,7 @@
     <template x-if="next">
         <div class="space-y-3">
             <div class="flex items-center justify-between gap-3">
-                <p class="text-xs font-bold uppercase tracking-wide text-cyan-300">Ambil sekarang</p>
+                <p class="text-xs font-bold text-cyan-300">Ambil sekarang</p>
                 <p class="text-xs text-slate-400"><span x-text="left"></span> barang lagi</p>
             </div>
             <div class="flex items-stretch gap-3">

@@ -8,7 +8,7 @@
     @endphp
     <x-slot name="header">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-            <a href="{{ $editing ? route('gudang.outbound.show', $order->id) : route('gudang.outbound') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+            <a href="{{ $editing ? route('gudang.outbound.show', $order->id) : route('gudang.outbound') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -56,38 +56,38 @@
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Nama Customer *</label>
                         <input type="text" name="customer_name" required value="{{ $value('customer_name') }}"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">No. HP</label>
                         <input type="text" name="customer_phone" value="{{ $value('customer_phone') }}"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-slate-300 mb-2">Alamat Pengiriman *</label>
                         <textarea name="shipping_address" rows="2" required
-                                  class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all resize-none">{{ $value('shipping_address') }}</textarea>
+                                  class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition resize-none">{{ $value('shipping_address') }}</textarea>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Kurir</label>
                         <input type="text" name="courier" value="{{ $value('courier') }}" placeholder="JNE / J&T / SiCepat"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Catatan</label>
                         <input type="text" name="notes" value="{{ $value('notes') }}"
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     @if ($editing)
                         <div>
                             <label class="block text-sm font-medium text-slate-300 mb-2">No. Resi</label>
                             <input type="text" name="tracking_number" value="{{ $value('tracking_number') }}"
-                                   class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono focus:border-cyan-400 focus:outline-none transition-all"/>
+                                   class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono focus:border-cyan-400 focus:outline-none transition"/>
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-slate-300 mb-2">Batas Kirim</label>
                             <input type="datetime-local" name="ship_by" value="{{ old('ship_by', $order->ship_by?->format('Y-m-d\TH:i')) }}"
-                                   class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all [color-scheme:dark]"/>
+                                   class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition [color-scheme:dark]"/>
                         </div>
                     @endif
                 </div>
@@ -121,7 +121,7 @@
                         </svg>
                         Item Order
                     </h3>
-                    <button type="button" @click="addItem()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition-all text-sm flex items-center gap-2">
+                    <button type="button" @click="addItem()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-semibold rounded-xl shadow-lg shadow-cyan-500/25 transition text-sm flex items-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                         </svg>
@@ -167,7 +167,7 @@
                                 <div class="md:col-span-5">
                                     <label class="block text-xs font-medium text-slate-400 mb-2">SKU *</label>
                                     <select x-model="item.sku" @change="onSkuChange(index)"
-                                            class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                                            class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                                         <option value="">Pilih SKU</option>
                                         <template x-for="s in skus" :key="s.sku">
                                             <option :value="s.sku" :selected="s.sku === item.sku" x-text="s.sku + ' - ' + s.product_name + ' (' + s.size + ')'"></option>
@@ -187,7 +187,7 @@
                                 <div class="md:col-span-3">
                                     <label class="block text-xs font-medium text-slate-400 mb-2">Qty *</label>
                                     <input type="number" x-model="item.qty" min="1" required
-                                           class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                           class="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                                 </div>
                             </div>
                         </div>
@@ -206,13 +206,13 @@
 
             <!-- Action Buttons -->
             <div class="flex items-center gap-3">
-                <a href="{{ $editing ? route('gudang.outbound.show', $order->id) : route('gudang.outbound') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all flex items-center gap-2">
+                <a href="{{ $editing ? route('gudang.outbound.show', $order->id) : route('gudang.outbound') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition flex items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                     Batal
                 </a>
-                <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-on-accent font-bold rounded-xl shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2">
+                <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-on-accent font-bold rounded-xl shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>

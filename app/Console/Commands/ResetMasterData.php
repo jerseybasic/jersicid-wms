@@ -58,7 +58,7 @@ class ResetMasterData extends Command
         $this->newLine();
 
         try {
-            // ✅ Nonaktifkan foreign key checks sementara
+            // Nonaktifkan foreign key checks sementara
             DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
             if ($resetAll) {
@@ -67,7 +67,7 @@ class ResetMasterData extends Command
                 $this->resetMasterDataOnly();
             }
 
-            // ✅ Aktifkan kembali foreign key checks
+            // Aktifkan kembali foreign key checks
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
 
             $this->newLine();
@@ -76,7 +76,7 @@ class ResetMasterData extends Command
 
             return 0;
         } catch (\Exception $e) {
-            // ✅ Pastikan foreign key checks aktif kembali jika error
+            // Pastikan foreign key checks aktif kembali jika error
             DB::statement('SET FOREIGN_KEY_CHECKS=1;');
             $this->error('❌ Gagal: ' . $e->getMessage());
             return 1;

@@ -100,7 +100,6 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR'])
         Route::get('/import/{audit}/batalkan', [MasterSkuController::class, 'undoImportPreview'])->name('import.undo');
         Route::post('/import/{audit}/batalkan', [MasterSkuController::class, 'undoImport'])->name('import.undo.store');
         Route::post('/hapus', [MasterSkuController::class, 'bulkDestroy'])->name('bulk-destroy');
-        // Reset menghapus seluruh Master SKU + stok, jadi hanya OWNER
     });
 
 // ==================== PEMETAAN SKU MARKETPLACE (OWNER & SUPERVISOR) ====================
@@ -437,11 +436,11 @@ Route::middleware(['auth', 'role:OWNER'])->prefix('settings')->name('settings.')
         \Illuminate\Support\Facades\Artisan::call('view:clear');
         \Illuminate\Support\Facades\Artisan::call('config:clear');
         \App\Models\AuditTrail::record('CLEAR_CACHE', 'SETTINGS');
-        return back()->with('success', 'Cache berhasil dibersihkan!');
+        return back()->with('success', 'Cache dibersihkan.');
     })->name('clear-cache');
 });
 
-// Fix: Tambah route toggle-status untuk users
+// ==================== USERS (OWNER) ====================
 Route::middleware(['auth', 'role:OWNER'])->prefix('users')->group(function () {
     Route::get('/', [UserController::class, 'index'])->name('users.index');
     Route::get('/create', [UserController::class, 'create'])->name('users.create');

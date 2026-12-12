@@ -280,7 +280,7 @@ class OutboundController extends Controller
                 }
             });
 
-            return redirect()->route('gudang.outbound')->with('success', 'Order berhasil dibuat!');
+            return redirect()->route('gudang.outbound')->with('success', 'Order dibuat.');
         } catch (\Exception $e) {
             return back()->withInput()->with('error', 'Gagal membuat order: ' . safe_error_message($e));
         }
@@ -619,25 +619,32 @@ class OutboundController extends Controller
             'SHIPPED' => ['COMPLETED'],
         ];
 
-        if (!in_array($newStatus, $allowedTransitions[$order->status] ?? [])) {
-            return "Order {$order->order_number} tidak bisa diubah dari {$order->status_label} ke " . Order::STATUS_LABELS[$newStatus] . '.';
-        }
+        // Order dan stok SKU-nya dikunci selama cek stok dan ubah status: dua admin yang mengonfirmasi
+        // order berbeda di detik yang sama untuk stok terakhir tidak bisa sama-sama lolos
+        $error = DB::transaction(function () use ($order, $newStatus, $request, $allowedTransitions) {
+            $locked = Order::lockForUpdate()->findOrFail($order->id);
+            $order->setRawAttributes($locked->getAttributes(), true);
 
-        // Konfirmasi hanya jika stok cukup, supaya picker tidak berangkat mengambil barang yang tidak ada
-        // Stok kurang: order ditunda sebagai "Menunggu stok" dan dikonfirmasi otomatis saat barangnya masuk
-        if ($newStatus === 'CONFIRMED' && $shortages = StockAvailability::shortages($order)) {
-            WaitingStock::mark($order, auth()->id(), $request->ip(), StockAvailability::describe($shortages));
+            if (!in_array($newStatus, $allowedTransitions[$order->status] ?? [])) {
+                return "Order {$order->order_number} tidak bisa diubah dari {$order->status_label} ke " . Order::STATUS_LABELS[$newStatus] . '.';
+            }
 
-            return "Order {$order->order_number} menunggu stok (" . StockAvailability::describe($shortages) . '). Order otomatis masuk antrean picking saat barangnya diterima.';
-        }
+            // Konfirmasi hanya jika stok cukup, supaya picker tidak berangkat mengambil barang yang tidak ada
+            // Stok kurang: order ditunda sebagai "Menunggu stok" dan dikonfirmasi otomatis saat barangnya masuk
+            if ($newStatus === 'CONFIRMED') {
+                StockActive::whereIn('sku', $order->items()->select('sku'))->orderBy('id')->lockForUpdate()->get(['id']);
+                if ($shortages = StockAvailability::shortages($order)) {
+                    WaitingStock::mark($order, auth()->id(), $request->ip(), StockAvailability::describe($shortages));
 
-        $updateData = ['status' => $newStatus];
-        if ($order->waiting_stock_at) {
-            $order->waiting_stock_at = null;
-        }
+                    return "Order {$order->order_number} menunggu stok (" . StockAvailability::describe($shortages) . '). Order otomatis masuk antrean picking saat barangnya diterima.';
+                }
+            }
 
-        DB::transaction(function () use ($order, $updateData, $request) {
             $oldStatus = $order->status;
+            $updateData = ['status' => $newStatus];
+            if ($order->waiting_stock_at) {
+                $order->waiting_stock_at = null;
+            }
             $order->update($updateData);
 
             AuditTrail::create([
@@ -648,8 +655,10 @@ class OutboundController extends Controller
                 'new_values' => json_encode($updateData + ['order_number' => $order->order_number]),
                 'ip_address' => $request->ip(),
             ]);
+
+            return null;
         });
 
-        return null;
+        return $error;
     }
 }

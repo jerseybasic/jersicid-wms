@@ -26,7 +26,7 @@
 
             <!-- Warehouse Title -->
             <div class="text-center mb-6">
-                <h3 class="text-sm font-semibold text-slate-400 tracking-widest uppercase">— Dinding Belakang Gudang —
+                <h3 class="text-sm font-semibold text-slate-400">Dinding belakang gudang
                 </h3>
             </div>
 
@@ -39,7 +39,7 @@
                         $rackQty = $rack ? $rack->total_qty : 0;
                     @endphp
                     <a href="{{ route('gudang.mapping.show', $rackCode) }}"
-                        class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative">
+                        class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative">
                         <svg class="w-5 h-5 text-cyan-400 mb-1 group-hover:scale-110 transition-transform"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -79,7 +79,7 @@
                         $rackQty = $rack ? $rack->total_qty : 0;
                         @endphp
                         <a href="{{ route('gudang.mapping.show', $rackCode) }}"
-                            class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative {{ in_array($rackCode, ['E', 'Y']) ? 'ring-2 ring-amber-500/30' : '' }}">
+                            class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative {{ in_array($rackCode, ['E', 'Y']) ? 'ring-2 ring-amber-500/30' : '' }}">
                             <svg class="w-5 h-5 text-cyan-400 mb-1 group-hover:scale-110 transition-transform"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -112,7 +112,7 @@
                         $rackQty = $rack ? $rack->total_qty : 0;
                         @endphp
                         <a href="{{ route('gudang.mapping.show', $rackCode) }}"
-                            class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative {{ in_array($rackCode, ['F', 'Z']) ? 'ring-2 ring-amber-500/30' : '' }}">
+                            class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative {{ in_array($rackCode, ['F', 'Z']) ? 'ring-2 ring-amber-500/30' : '' }}">
                             <svg class="w-5 h-5 text-cyan-400 mb-1 group-hover:scale-110 transition-transform"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -145,7 +145,7 @@
                         $rackQty = $rack ? $rack->total_qty : 0;
                         @endphp
                         <a href="{{ route('gudang.mapping.show', $rackCode) }}"
-                            class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative {{ in_array($rackCode, ['G', 'AA']) ? 'ring-2 ring-amber-500/30' : '' }}">
+                            class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative {{ in_array($rackCode, ['G', 'AA']) ? 'ring-2 ring-amber-500/30' : '' }}">
                             <svg class="w-5 h-5 text-cyan-400 mb-1 group-hover:scale-110 transition-transform"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -178,7 +178,7 @@
                         $rackQty = $rack ? $rack->total_qty : 0;
                         @endphp
                         <a href="{{ route('gudang.mapping.show', $rackCode) }}"
-                            class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition-all hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative {{ in_array($rackCode, ['H', 'AB']) ? 'ring-2 ring-amber-500/30' : '' }}">
+                            class="w-20 h-24 bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 hover:border-cyan-500/50 rounded-xl flex flex-col items-center justify-center transition hover:scale-105 hover:shadow-lg hover:shadow-cyan-500/20 group relative {{ in_array($rackCode, ['H', 'AB']) ? 'ring-2 ring-amber-500/30' : '' }}">
                             <svg class="w-5 h-5 text-cyan-400 mb-1 group-hover:scale-110 transition-transform"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
