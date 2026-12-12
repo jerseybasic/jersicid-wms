@@ -170,7 +170,7 @@
         <aside
             class="app-sidebar app-sidebar-bg app-shell fixed inset-y-0 left-0 z-50 lg:static lg:z-auto flex-shrink-0 flex flex-col overflow-hidden duration-300 ease-in-out -translate-x-full lg:translate-x-0"
             x-data="{ menuQuery: '' }"
-            x-init="$nextTick(() => $el.classList.add('transition-all', 'sb-ready'))"
+            x-init="$nextTick(() => $el.classList.add('transition', 'sb-ready'))"
             :class="sidebarOpen ? 'w-64 !translate-x-0' : 'w-[4.5rem]'">
 
             <!-- Logo & Toggle Button -->
@@ -746,7 +746,7 @@
                         <!-- Notifications Dropdown -->
                         <div class="relative" x-data="{ open: false }" @click.away="open = false">
                             <button @click="open = !open"
-                                class="relative p-2.5 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-xl transition-all duration-200 group border border-slate-800 hover:border-cyan-500/50">
+                                class="relative p-2.5 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-xl transition duration-200 group border border-slate-800 hover:border-cyan-500/50">
                                 <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none"
                                     stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

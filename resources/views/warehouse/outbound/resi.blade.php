@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-            <a href="{{ route('gudang.outbound') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+            <a href="{{ route('gudang.outbound') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 <span class="hidden sm:inline">Kembali</span>
             </a>
@@ -43,7 +43,7 @@
                           class="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 font-mono text-sm focus:border-cyan-400 focus:outline-none">{{ old('resi', $text) }}</textarea>
                 <p class="text-xs text-slate-500 mt-1">Satu resi per baris. Bisa langsung ditempel dari kolom resi di BigSeller, atau di-scan satu per satu (scanner otomatis pindah baris). Paling banyak {{ \App\Services\ResiShipment::MAX_CODES }} resi sekali proses.</p>
             </div>
-            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition-all">Cek Resi</button>
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition">Cek Resi</button>
             <p class="text-xs text-slate-500">Belum ada yang disimpan di langkah ini. Anda akan melihat order dan stok yang akan dipotong dulu.</p>
         </form>
 

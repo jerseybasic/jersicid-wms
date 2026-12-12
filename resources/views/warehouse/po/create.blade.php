@@ -10,7 +10,7 @@
     @endphp
     <x-slot name="header">
         <div class="flex items-center gap-4">
-            <a href="{{ route('po.index') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+            <a href="{{ route('po.index') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -72,7 +72,7 @@
                     <!-- Supplier -->
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Supplier *</label>
-                        <select name="supplier_id" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                        <select name="supplier_id" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                             <option value="">-- Pilih Supplier --</option>
                             @foreach($suppliers as $supplier)
                                 <option value="{{ $supplier->id }}" data-type="{{ $supplier->type }}" {{ old('supplier_id', $po->supplier_id) == $supplier->id ? 'selected' : '' }}>
@@ -85,7 +85,7 @@
                     <!-- Tipe Supplier -->
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Tipe Supplier *</label>
-                        <select name="supplier_type" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all">
+                        <select name="supplier_type" required class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
                             <option value="UMUM" {{ old('supplier_type', $po->supplier_type ?? 'UMUM') == 'UMUM' ? 'selected' : '' }}>Umum</option>
                             <option value="SUBLIMASI" {{ old('supplier_type', $po->supplier_type ?? 'UMUM') == 'SUBLIMASI' ? 'selected' : '' }}>Sublimasi</option>
                             <option value="KONVEKSI" {{ old('supplier_type', $po->supplier_type ?? 'UMUM') == 'KONVEKSI' ? 'selected' : '' }}>Konveksi</option>
@@ -97,7 +97,7 @@
                     <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Tanggal Estimasi Tiba *</label>
                         <input type="date" name="expected_date" value="{{ old('expected_date', $po->expected_date?->format('Y-m-d')) }}" required 
-                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition-all"/>
+                               class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                 </div>
 
@@ -105,7 +105,7 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-300 mb-2">Catatan</label>
                     <textarea name="notes" rows="2" placeholder="Catatan tambahan (opsional)"
-                              class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all">{{ old('notes', $po->notes ?? (!empty($prefillRows) ? $prefillNotes : '')) }}</textarea>
+                              class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition">{{ old('notes', $po->notes ?? (!empty($prefillRows) ? $prefillNotes : '')) }}</textarea>
                 </div>
 
                 <!-- Items Section -->
@@ -117,7 +117,7 @@
                             </svg>
                             Item Pesanan
                         </h3>
-                        <button type="button" id="add-item" class="px-4 py-2 mt-1 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition-all flex items-center gap-2">
+                        <button type="button" id="add-item" class="px-4 py-2 mt-1 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                             </svg>
@@ -146,7 +146,7 @@
                                 {{-- Bisa diketik: cari kode SKU, nama produk, atau ukuran --}}
                                 <input type="text" name="items[{{ $index }}][sku]" required list="sku-options" autocomplete="off"
                                        value="{{ $row['sku'] ?? '' }}" placeholder="Ketik SKU atau nama produk..."
-                                       class="sku-input w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm font-mono uppercase focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="sku-input w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm font-mono uppercase focus:border-cyan-400 focus:outline-none transition"/>
                                 <p class="sku-label text-xs text-slate-400 mt-1 truncate"></p>
                                 @isset($row['note'])
                                     <p class="row-note text-xs text-red-400 mt-1">{{ $row['note'] }}</p>
@@ -157,11 +157,11 @@
                             </div>
                             <div class="col-span-6 md:col-span-2">
                                 <input type="number" name="items[{{ $index }}][qty]" placeholder="Qty" required min="{{ max(1, $got) }}" value="{{ $row['qty'] ?? 1 }}"
-                                       class="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div class="col-span-6 md:col-span-3">
                                 <input type="number" name="items[{{ $index }}][price]" placeholder="Harga" required min="0" value="{{ $row['price'] ?? 0 }}"
-                                       class="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div class="col-span-12 md:col-span-1 flex items-center justify-center">
                                 <button type="button" class="text-red-400 hover:text-red-300 hover:bg-red-500/10 p-2 rounded-lg transition-colors remove-btn" style="{{ $loop->first || $got ? 'display:none;' : '' }}">
@@ -183,8 +183,8 @@
 
                 <!-- Action Buttons -->
                 <div class="flex items-center gap-3 pt-4 border-t border-slate-800">
-                    <a href="{{ route('po.index') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all">Batal</a>
-                    <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition-all">
+                    <a href="{{ route('po.index') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition">Batal</a>
+                    <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition">
                         {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Purchase Order' }}
                     </button>
                 </div>

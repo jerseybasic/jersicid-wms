@@ -39,33 +39,33 @@
                     </svg>
                     <input type="text" name="search" value="{{ request('search') }}" 
                            placeholder="Cari kode, nama, atau kontak..." 
-                           class="w-full pl-10 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                           class="w-full pl-10 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                 </div>
 
-                <select name="type" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                <select name="type" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                     <option value="">Semua Tipe</option>
                     <option value="SUBLIMASI" {{ request('type') == 'SUBLIMASI' ? 'selected' : '' }}>Sublimasi</option>
                     <option value="KONVEKSI" {{ request('type') == 'KONVEKSI' ? 'selected' : '' }}>Konveksi</option>
                     <option value="UMUM" {{ request('type') == 'UMUM' ? 'selected' : '' }}>Umum</option>
                 </select>
 
-                <select name="status" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                <select name="status" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                     <option value="">Semua Status</option>
                     <option value="AKTIF" {{ request('status') == 'AKTIF' ? 'selected' : '' }}>Aktif</option>
                     <option value="NONAKTIF" {{ request('status') == 'NONAKTIF' ? 'selected' : '' }}>Nonaktif</option>
                 </select>
 
-                <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent font-semibold rounded-lg transition-all text-sm">
+                <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent font-semibold rounded-lg transition text-sm">
                     Filter
                 </button>
 
-                <a href="{{ route('suppliers.index') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg border border-slate-700 transition-all text-sm">
+                <a href="{{ route('suppliers.index') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-lg border border-slate-700 transition text-sm">
                     Reset
                 </a>
 
                 <button type="button"
                     onclick="openAddModal()" 
-                    class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-semibold rounded-lg shadow-lg shadow-cyan-500/25 transition-all text-sm flex items-center gap-2"
+                    class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-semibold rounded-lg shadow-lg shadow-cyan-500/25 transition text-sm flex items-center gap-2"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
@@ -217,12 +217,12 @@
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Kode Supplier</label>
                                 <input type="text" name="supplier_code" placeholder="Auto-generate"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Nama Supplier <span class="text-red-400">*</span></label>
                                 <input type="text" name="name" required placeholder="Nama lengkap"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                         </div>
 
@@ -231,17 +231,17 @@
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Contact Person</label>
                                 <input type="text" name="contact_person" placeholder="Nama kontak"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Telepon</label>
                                 <input type="text" name="phone" placeholder="08xxx"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Email</label>
                                 <input type="email" name="email" placeholder="email@supplier.com"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                         </div>
 
@@ -249,24 +249,24 @@
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">Alamat Lengkap</label>
                             <textarea name="address" rows="2" placeholder="Alamat lengkap"
-                                      class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all resize-none"></textarea>
+                                      class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition resize-none"></textarea>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2">
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Kota</label>
                                 <input type="text" name="city" placeholder="Kota"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Provinsi</label>
                                 <input type="text" name="province" placeholder="Provinsi"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Kode Pos</label>
                                 <input type="text" name="postal_code" placeholder="Kode pos"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                         </div>
 
@@ -275,11 +275,11 @@
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">NPWP</label>
                                 <input type="text" name="npwp" placeholder="Nomor NPWP"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Tipe <span class="text-red-400">*</span></label>
-                                <select name="type" required class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                                <select name="type" required class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                                     <option value="UMUM">Umum</option>
                                     <option value="SUBLIMASI">Sublimasi</option>
                                     <option value="KONVEKSI">Konveksi</option>
@@ -287,7 +287,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Status <span class="text-red-400">*</span></label>
-                                <select name="status" required class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                                <select name="status" required class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                                     <option value="AKTIF">Aktif</option>
                                     <option value="NONAKTIF">Nonaktif</option>
                                 </select>
@@ -295,7 +295,7 @@
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Catatan</label>
                                 <input type="text" name="notes" placeholder="Catatan"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                         </div>
 
@@ -308,10 +308,10 @@
 
                 <!-- Modal Footer -->
                 <div class="flex items-center justify-end gap-2 px-4 py-2.5 border-t border-slate-800 bg-slate-800/50 flex-shrink-0">
-                    <button type="button" onclick="closeAddModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded transition-all border border-slate-700">
+                    <button type="button" onclick="closeAddModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded transition border border-slate-700">
                         Batal
                     </button>
-                    <button type="submit" form="addSupplierForm" id="submitBtn" class="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-on-accent text-sm font-semibold rounded shadow-lg shadow-emerald-500/25 transition-all border border-slate-700">
+                    <button type="submit" form="addSupplierForm" id="submitBtn" class="px-3 py-1.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-on-accent text-sm font-semibold rounded shadow-lg shadow-emerald-500/25 transition border border-slate-700">
                         Simpan Supplier
                     </button>
                 </div>
@@ -355,12 +355,12 @@
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Kode Supplier</label>
                                 <input type="text" name="supplier_code" id="edit_supplier_code"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Nama Supplier <span class="text-red-400">*</span></label>
                                 <input type="text" name="name" id="edit_supplier_name" required
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                         </div>
 
@@ -369,17 +369,17 @@
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Contact Person</label>
                                 <input type="text" name="contact_person" id="edit_contact_person"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Telepon</label>
                                 <input type="text" name="phone" id="edit_phone"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Email</label>
                                 <input type="email" name="email" id="edit_email"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                         </div>
 
@@ -387,24 +387,24 @@
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">Alamat Lengkap</label>
                             <textarea name="address" id="edit_address" rows="2"
-                                      class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all resize-none"></textarea>
+                                      class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition resize-none"></textarea>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2">
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Kota</label>
                                 <input type="text" name="city" id="edit_city"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Provinsi</label>
                                 <input type="text" name="province" id="edit_province"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Kode Pos</label>
                                 <input type="text" name="postal_code" id="edit_postal_code"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                         </div>
 
@@ -413,11 +413,11 @@
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">NPWP</label>
                                 <input type="text" name="npwp" id="edit_npwp"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Tipe <span class="text-red-400">*</span></label>
-                                <select name="type" id="edit_type" required class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                                <select name="type" id="edit_type" required class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                                     <option value="UMUM">Umum</option>
                                     <option value="SUBLIMASI">Sublimasi</option>
                                     <option value="KONVEKSI">Konveksi</option>
@@ -425,7 +425,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Status <span class="text-red-400">*</span></label>
-                                <select name="status" id="edit_status" required class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all">
+                                <select name="status" id="edit_status" required class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition">
                                     <option value="AKTIF">Aktif</option>
                                     <option value="NONAKTIF">Nonaktif</option>
                                 </select>
@@ -433,7 +433,7 @@
                             <div>
                                 <label class="block text-xs text-slate-400 mb-1">Catatan</label>
                                 <input type="text" name="notes" id="edit_notes"
-                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition-all"/>
+                                       class="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded text-white text-sm focus:border-cyan-400 focus:outline-none transition"/>
                             </div>
                         </div>
 
@@ -446,10 +446,10 @@
 
                 <!-- Modal Footer -->
                 <div class="flex items-center justify-end gap-2 px-4 py-2.5 border-t border-slate-800 bg-slate-800/50 flex-shrink-0">
-                    <button type="button" onclick="closeEditModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded transition-all">
+                    <button type="button" onclick="closeEditModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded transition">
                         Batal
                     </button>
-                    <button type="submit" form="editSupplierForm" id="editSubmitBtn" class="px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-on-accent text-sm font-semibold rounded shadow-lg shadow-cyan-500/25 transition-all">
+                    <button type="submit" form="editSupplierForm" id="editSubmitBtn" class="px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-on-accent text-sm font-semibold rounded shadow-lg shadow-cyan-500/25 transition">
                         Update Supplier
                     </button>
                 </div>

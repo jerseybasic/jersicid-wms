@@ -44,7 +44,7 @@
                     <input id="sku" type="text" name="sku" value="{{ old('sku') }}" required list="sku-options" autocomplete="off" placeholder="Ketik kode atau nama produk"
                            class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:ring-cyan-500">
                 </div>
-                <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition-all">Simpan</button>
+                <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition">Simpan</button>
             </div>
             <p class="text-xs text-slate-500">Jika SKU marketplace sudah dipetakan, pemetaannya diganti.</p>
         </form>
@@ -92,7 +92,7 @@
                                               data-confirm="Hapus pemetaan {{ $alias->alias }}?" onsubmit="return confirm(this.dataset.confirm)">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-red-400 hover:text-white hover:bg-red-600 border border-red-500/40 rounded-lg transition-all">Hapus</button>
+                                            <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-red-400 hover:text-white hover:bg-red-600 border border-red-500/40 rounded-lg transition">Hapus</button>
                                         </form>
                                     </td>
                                 </tr>

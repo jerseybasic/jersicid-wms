@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center gap-4">
-            <a href="{{ route('gudang.inbound.show', $inbound->id) }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all border border-slate-700">← Kembali</a>
+            <a href="{{ route('gudang.inbound.show', $inbound->id) }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition border border-slate-700">← Kembali</a>
             <div>
                 <h2 class="font-semibold text-xl text-white leading-tight">Koreksi SKU: {{ $inbound->reference_no }}</h2>
                 <p class="text-sm text-slate-400 mt-1">Untuk SKU yang salah input, juga pada penerimaan yang sudah Komplit</p>

@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <div class="flex items-center gap-4">
-                <a href="{{ route('gudang.opname') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+                <a href="{{ route('gudang.opname') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                     Kembali
                 </a>
@@ -48,7 +48,7 @@
                 @if($opname->status === 'DRAFT')
                     <form method="POST" action="{{ route('gudang.opname.start', $opname->id) }}">
                         @csrf
-                        <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent font-semibold rounded-lg text-sm transition-all">
+                        <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent font-semibold rounded-lg text-sm transition">
                             ▶ Mulai Opname
                         </button>
                     </form>
@@ -60,7 +60,7 @@
                         <!-- Hidden inputs will be injected by JS if needed, but we use form inside table -->
                     </form>
                     
-                    <button type="submit" form="mainOpnameForm" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent font-semibold rounded-lg text-sm transition-all">
+                    <button type="submit" form="mainOpnameForm" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent font-semibold rounded-lg text-sm transition">
                         Simpan Sementara
                     </button>
 
@@ -68,7 +68,7 @@
                     <form method="POST" action="{{ route('gudang.opname.complete', $opname->id) }}"
                         onsubmit="return confirm('{{ $isManager ? 'Selesaikan opname? Stok sistem akan disesuaikan sesuai selisih.' : 'Kirim opname untuk disetujui? Stok sistem baru berubah setelah Owner/Supervisor menyetujui.' }}')">
                         @csrf
-                        <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent font-bold rounded-lg text-sm shadow-lg shadow-emerald-500/20 transition-all">
+                        <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent font-bold rounded-lg text-sm shadow-lg shadow-emerald-500/20 transition">
                             {{ $isManager ? 'Selesaikan & Sesuaikan Stok' : 'Kirim untuk Disetujui' }}
                         </button>
                     </form>

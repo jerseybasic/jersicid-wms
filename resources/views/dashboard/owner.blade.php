@@ -165,7 +165,7 @@
                                 </div>
                             </div>
                             <div class="w-full bg-slate-700 rounded-full h-1.5">
-                                <div class="{{ $barColor }} h-1.5 rounded-full transition-all"
+                                <div class="{{ $barColor }} h-1.5 rounded-full transition"
                                     style="width: {{ min($percentage, 100) }}%"></div>
                             </div>
                         </div>

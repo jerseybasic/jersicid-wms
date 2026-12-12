@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-            <a href="{{ route('master-skus.index') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition-all flex items-center gap-2 border border-slate-700">
+            <a href="{{ route('master-skus.index') }}" title="Kembali" class="shrink-0 px-3 sm:px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-xl transition flex items-center gap-2 border border-slate-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 <span class="hidden sm:inline">Kembali</span>
             </a>
@@ -50,7 +50,7 @@
                     <p>SKU baru dari import ini dihapus permanen beserta stok dan lokasi raknya, jadi kodenya bisa dipakai lagi. Perubahan stok SKU lain dibalik dengan selisih yang sama.</p>
                     <p class="text-xs text-slate-500">Semua penyesuaian tercatat di Laporan Pergerakan Stok dengan referensi {{ $plan['reference'] }}. Setelah dibatalkan, upload lagi file yang benar lewat Import.</p>
                 </div>
-                <button type="submit" class="shrink-0 px-6 py-2.5 bg-red-600 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-lg transition-all">
+                <button type="submit" class="shrink-0 px-6 py-2.5 bg-red-600 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-lg transition">
                     Batalkan import
                 </button>
             </form>
