@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\MasterSku;
 use App\Models\Order;
 use App\Models\OrderReturn;
 use App\Models\PurchaseOrder;
@@ -66,6 +67,41 @@ class QuickSearchTest extends TestCase
 
         // Kotak cari ada di header setiap halaman
         $this->get(route('dashboard.owner'))->assertSee('Cari order, resi, SKU, rak...');
+    }
+
+    public function test_typing_part_of_words_finds_matches_in_any_order(): void
+    {
+        $this->actingAs($this->userWithRole('STAFF_GUDANG'));
+        MasterSku::create(['sku' => 'JSC-PSJ-HM-XL', 'article' => 'PSJ-26', 'product_name' => 'JERSEY PERSIJA', 'version' => 'HOME', 'size_category' => 'DEWASA', 'size' => 'XL']);
+        MasterSku::create(['sku' => 'JSC-PSJ-AW-XL', 'article' => 'PSJ-26', 'product_name' => 'JERSEY PERSIJA', 'version' => 'AWAY', 'size_category' => 'DEWASA', 'size' => 'XL']);
+        MasterSku::create(['sku' => 'JSC-PSB-HM-L', 'article' => 'PSB-26', 'product_name' => 'JERSEY PERSIB', 'version' => 'HOME', 'size_category' => 'DEWASA', 'size' => 'L']);
+        $this->order('ORD-2612-001', 'Budi Santoso');
+
+        // Sebagian kata, huruf kecil, urutan bebas, kolom berbeda (nama produk + versi + ukuran)
+        $groups = $this->getJson(route('search', ['q' => 'home persija']))->json('groups');
+        $this->assertSame(['JSC-PSJ-HM-XL'], $this->titles($groups, 'SKU'));
+        $this->assertStringContainsString('HOME', collect($groups)->firstWhere('label', 'SKU')['items'][0]['subtitle']);
+
+        $this->assertSame(['JSC-PSB-HM-L', 'JSC-PSJ-AW-XL', 'JSC-PSJ-HM-XL'], $this->titles($this->getJson(route('search', ['q' => 'pers']))->json('groups'), 'SKU'));
+        $this->assertSame(['ORD-2612-001'], $this->titles($this->getJson(route('search', ['q' => 'santoso bud']))->json('groups'), 'Order'));
+
+        // Kode yang diawali kata kunci naik ke atas
+        $this->assertSame('JSC-PSB-HM-L', $this->titles($this->getJson(route('search', ['q' => 'jsc-psb']))->json('groups'), 'SKU')[0]);
+
+        // % dan _ tidak dianggap wildcard
+        $this->assertSame([], $this->getJson(route('search', ['q' => '%%']))->json('groups'));
+        $this->assertSame([], $this->getJson(route('search', ['q' => 'JSC_PSJ']))->json('groups'));
+    }
+
+    public function test_typing_part_of_a_location_lists_bins(): void
+    {
+        $this->actingAs($this->userWithRole('STAFF_GUDANG'));
+        $this->makeSku('JSC-A');
+        $this->putStock('JSC-A', 'B-02-01', 3);
+        $this->putStock('JSC-A', 'B-02-03', 1);
+        $this->putStock('JSC-A', 'B-03-01', 2);
+
+        $this->assertSame(['B-02-01', 'B-02-03'], $this->titles($this->getJson(route('search', ['q' => 'b-02']))->json('groups'), 'Lokasi'));
     }
 
     public function test_staff_does_not_see_purchase_orders(): void
