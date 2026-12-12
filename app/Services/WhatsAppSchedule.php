@@ -106,8 +106,8 @@ class WhatsAppSchedule
             'low_stock' => WhatsApp::configured() && $now->format('H:i') >= self::LOW_STOCK_TIME,
             // Pengingat hanya berguna sebelum jam potong lewat
             'ship_reminder' => WhatsApp::configured()
-                && $now->hour >= SendShipReminder::hour()
-                && $now->hour <= max(SendShipReminder::hour(), ShipDeadline::cutoffHour()),
+                && $now->hour >= SendShipReminder::hour($now)
+                && $now->hour <= max(SendShipReminder::hour($now), ShipDeadline::cutoffHour($now)),
             default => false,
         };
     }
@@ -116,9 +116,9 @@ class WhatsAppSchedule
     public static function time(string $job): string
     {
         return match ($job) {
-            'daily_report' => DailyShipmentReport::time(),
+            'daily_report' => DailyShipmentReport::time() . ' (Sabtu ' . DailyShipmentReport::saturdayTime() . ')',
             'low_stock' => self::LOW_STOCK_TIME,
-            'ship_reminder' => sprintf('%02d:00', SendShipReminder::hour()),
+            'ship_reminder' => sprintf('%02d:00 (Sabtu %02d:00)', SendShipReminder::hour(), max(0, ShipDeadline::saturdayCutoffHour() - 2)),
         };
     }
 

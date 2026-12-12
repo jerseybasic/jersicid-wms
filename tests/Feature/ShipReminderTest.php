@@ -62,7 +62,9 @@ class ShipReminderTest extends TestCase
 
     public function test_reminder_runs_two_hours_before_cutoff(): void
     {
-        $this->assertSame(13, SendShipReminder::hour());
+        // Jam potong bawaan: Senin–Jumat 17 → pengingat 15:00, Sabtu 15 → 13:00
+        $this->assertSame(15, SendShipReminder::hour());
+        $this->assertSame(13, SendShipReminder::hour(Carbon::parse('2026-10-24 09:00')));
         SystemSetting::set('ship_cutoff_hour', '1', 'ORDER');
         $this->assertSame(0, SendShipReminder::hour());
 
