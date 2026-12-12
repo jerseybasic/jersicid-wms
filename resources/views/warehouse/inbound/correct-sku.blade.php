@@ -34,7 +34,7 @@
         unknown() { return this.changes().filter(l => !(this.newSku(l) in this.info)); },
         added(sku) { return this.changes().filter(l => this.newSku(l) === sku).reduce((t, l) => t + l.qty, 0) - this.changes().filter(l => l.sku === sku).reduce((t, l) => t + l.qty, 0); },
         overPo() { return {{ $po ? 'true' : 'false' }} ? [...new Set(this.changes().map(l => this.newSku(l)))].filter(s => this.added(s) > (this.remaining[s] ?? 0)) : []; },
-        review() { if (!this.$refs.form.reportValidity()) return; this.reviewing = true; this.checked = false; this.$nextTick(() => this.$refs.summary.scrollIntoView({ behavior: 'smooth', block: 'start' })); } }">
+        review() { if (!this.$refs.form.reportValidity()) return; this.reviewing = true; this.checked = false; this.$nextTick(() => this.$refs.summary.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })); } }">
 
         @if ($errors->any())
             <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">

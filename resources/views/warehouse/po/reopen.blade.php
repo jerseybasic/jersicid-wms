@@ -37,7 +37,7 @@
         stillComplete() { return this.lines.every(l => this.remaining(l) <= 0); },
         totalRemaining() { return this.lines.reduce((t, l) => t + Math.max(0, this.remaining(l)), 0); },
         reversal(l) { let left = this.excess(l); const out = []; for (const r of l.receipts) { if (left <= 0) break; const take = Math.min(left, r.qty); out.push(r.receipt + ' di ' + r.bin + ' −' + take); left -= take; } return out.join(', ') || '-'; },
-        review() { if (!this.$refs.form.reportValidity()) return; this.reviewing = true; this.checked = false; this.$nextTick(() => this.$refs.summary.scrollIntoView({ behavior: 'smooth', block: 'start' })); } }">
+        review() { if (!this.$refs.form.reportValidity()) return; this.reviewing = true; this.checked = false; this.$nextTick(() => this.$refs.summary.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })); } }">
 
         @if ($errors->any())
             <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">

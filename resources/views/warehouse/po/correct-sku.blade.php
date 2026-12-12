@@ -35,7 +35,7 @@
         mergeInto(l) { return this.lines.some(o => o.id !== l.id && o.sku === this.newSku(l)); },
         conflicts() { const news = this.changes().map(l => this.newSku(l)); const olds = this.changes().map(l => l.sku); return news.filter((s, i) => news.indexOf(s) !== i || olds.includes(s)); },
         binsText(l) { const e = Object.entries(l.bins); return e.length ? e.map(([b, q]) => b + ' (' + q + ')').join(', ') : '-'; },
-        review() { if (!this.$refs.form.reportValidity()) return; this.reviewing = true; this.checked = false; this.$nextTick(() => this.$refs.summary.scrollIntoView({ behavior: 'smooth', block: 'start' })); } }">
+        review() { if (!this.$refs.form.reportValidity()) return; this.reviewing = true; this.checked = false; this.$nextTick(() => this.$refs.summary.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })); } }">
 
         @if ($errors->any())
             <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">

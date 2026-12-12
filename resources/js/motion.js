@@ -7,10 +7,24 @@
 //   halaman lewat menu. Muat ulang halaman yang sama (picking/packing, kirim form) tidak dianimasi
 //   supaya scan barcode tetap cepat.
 // - Hormati "kurangi gerakan" (prefers-reduced-motion): semua animasi dimatikan.
+// - Mengikuti skill resmi GSAP (Core, Utils, Frameworks): gsap.defaults, mapRange/clamp,
+//   gsap.matchMedia + ctx.add untuk tween dari klik. ScrollTrigger & Timeline sengaja tidak dipakai
+//   (tidak ada animasi gulir/berurutan yang dibutuhkan; menambah ukuran file di HP).
 // - Semua tween & listener dibungkus gsap.matchMedia() sehingga otomatis dibersihkan
 //   saat ukuran layar/setelan berubah.
 // ============================================
 import { gsap } from 'gsap';
+
+// Satu gaya gerak untuk seluruh aplikasi (skill GSAP Core: gsap.defaults)
+gsap.defaults({ duration: 0.3, ease: 'power2.out' });
+
+// Lama geseran mengikuti jarak: dekat = cepat, jauh = sedikit lebih lama, tetap di 0,25-0,45 detik
+// (skill GSAP Utils: fungsi mapRange + clamp yang dipakai ulang)
+const slideDuration = gsap.utils.pipe(
+    (px) => Math.abs(px),
+    gsap.utils.mapRange(0, 600, 0.25, 0.45),
+    gsap.utils.clamp(0.25, 0.45),
+);
 
 const NAV_FROM_KEY = 'nav-from';
 const DESKTOP = '(min-width: 1024px)';
@@ -38,7 +52,7 @@ function isPlainNav(e, link) {
         && (!link.target || link.target === '_self') && link.origin === location.origin;
 }
 
-function sidebarIndicator(nav, from, animate) {
+function sidebarIndicator(nav, from, animate, ctx) {
     const indicator = document.createElement('span');
     indicator.className = 'sb-indicator';
     indicator.setAttribute('aria-hidden', 'true');
@@ -70,10 +84,10 @@ function sidebarIndicator(nav, from, animate) {
     if (animate && from && typeof from.top === 'number' && visible(active)) {
         const delta = from.top - baseTop;
         if (Math.abs(delta) > 1) {
-            gsap.fromTo(indicator, { y: delta }, { y: 0, duration: 0.42, ease: 'power3.out', overwrite: 'auto' });
+            gsap.fromTo(indicator, { y: delta }, { y: 0, duration: slideDuration(delta), ease: 'power3.out', overwrite: 'auto' });
         }
     } else if (animate && visible(active) && from) {
-        gsap.from(indicator, { opacity: 0, x: 14, duration: 0.3, ease: 'power2.out', clearProps: 'opacity,transform' });
+        gsap.from(indicator, { autoAlpha: 0, x: 14, clearProps: 'opacity,visibility,transform' });
     }
 
     // Judul grup muncul/hilang saat sidebar dibuka/diringkas atau saat cari menu: posisi ikut menyesuaikan
@@ -84,7 +98,10 @@ function sidebarIndicator(nav, from, animate) {
     });
     nav.querySelectorAll(':scope > div').forEach((g) => ro.observe(g));
 
-    const onClick = (e) => {
+    // Tween yang dibuat saat klik didaftarkan ke context matchMedia (ctx.add dengan nama; tanpa nama
+    // fungsinya langsung dijalankan) supaya ikut
+    // dibersihkan otomatis saat layar berubah ke HP atau setelan "kurangi gerakan" dinyalakan.
+    const onClick = ctx.add('sidebarClick', (e) => {
         const link = e.target.closest('a.sb-link');
         if (!link || !isPlainNav(e, link) || link === active) return;
 
@@ -97,12 +114,13 @@ function sidebarIndicator(nav, from, animate) {
             // Geser ke menu baru sambil menunggu halaman berikutnya dimuat
             gsap.killTweensOf(indicator);
             place();
-            gsap.fromTo(indicator, { y: startTop - baseTop, opacity: 1 }, { y: 0, duration: 0.34, ease: 'power3.out' });
+            const delta = startTop - baseTop;
+            gsap.fromTo(indicator, { y: delta }, { y: 0, duration: slideDuration(delta), ease: 'power3.out' });
         } else {
             place();
         }
         writeNavFrom({ top: startTop });
-    };
+    });
 
     // Simpan posisi penanda saat ini (bisa masih di tengah geseran) untuk halaman berikutnya
     const onHide = () => {
@@ -128,7 +146,7 @@ function sidebarIndicator(nav, from, animate) {
 function pageTargets(main) {
     let el = main;
     for (let i = 0; i < 3 && el.children.length === 1; i++) el = el.children[0];
-    const kids = Array.from(el.children).filter((c) => !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(c.tagName));
+    const kids = gsap.utils.toArray(el.children).filter((c) => !['SCRIPT', 'STYLE', 'TEMPLATE'].includes(c.tagName));
     return kids.length ? kids : [el];
 }
 
@@ -143,7 +161,7 @@ export function initMotion() {
         const { desktop, motion } = ctx.conditions;
         let cleanup = null;
 
-        if (desktop && nav) cleanup = sidebarIndicator(nav, from, motion);
+        if (desktop && nav) cleanup = sidebarIndicator(nav, from, motion, ctx);
 
         // Klik menu di HP/tablet: tandai juga supaya isi halaman berikutnya muncul halus
         const onMobileClick = (e) => {
@@ -158,18 +176,20 @@ export function initMotion() {
         };
     });
 
-    // Isi halaman muncul halus (hanya sekali, saat datang dari menu)
-    if (main && html.classList.contains('pt-enter')) {
-        if (window.matchMedia(MOTION_OK).matches) {
+    // Isi halaman muncul halus (hanya sekali, saat datang dari menu).
+    // Sengaja memakai opacity, bukan autoAlpha: autoAlpha menyetel visibility:hidden yang membuat
+    // kotak scan tidak bisa difokus selama animasi berjalan.
+    const entering = main && html.classList.contains('pt-enter');
+    if (entering) {
+        mm.add(MOTION_OK, () => {
             gsap.fromTo(pageTargets(main), { opacity: 0, y: 10 }, {
                 opacity: 1,
                 y: 0,
                 duration: 0.32,
-                ease: 'power2.out',
                 stagger: { amount: 0.12 },
                 clearProps: 'opacity,transform',
             });
-        }
+        });
         html.classList.remove('pt-enter');
     }
 }

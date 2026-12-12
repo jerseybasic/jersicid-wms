@@ -124,29 +124,6 @@
             }
         }
 
-        /* Notification Badge Pulse */
-        @keyframes pulse-ring {
-            0% {
-                transform: scale(0.8);
-                opacity: 0.8;
-            }
-
-            100% {
-                transform: scale(2.2);
-                opacity: 0;
-            }
-        }
-
-        .notification-badge::before {
-            content: '';
-            position: absolute;
-            inset: -2px;
-            border-radius: 9999px;
-            background: currentColor;
-            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-            z-index: -1;
-            will-change: transform, opacity;
-        }
     </style>
 </head>
 

@@ -22,88 +22,6 @@ select:not([multiple]):not([size]) {
   }
 }
 
-/* Smooth sliding animation */
-.slide-in-left {
-    animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.slide-in-right {
-    animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.slide-out-left {
-    animation: slideOutLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.slide-out-right {
-    animation: slideOutRight 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes slideInLeft {
-    from {
-        opacity: 0;
-        transform: translateX(-100%);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@keyframes slideInRight {
-    from {
-        opacity: 0;
-        transform: translateX(100%);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@keyframes slideOutLeft {
-    from {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    to {
-        opacity: 0;
-        transform: translateX(-100%);
-    }
-}
-
-@keyframes slideOutRight {
-    from {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    to {
-        opacity: 0;
-        transform: translateX(100%);
-    }
-}
-
-/* Fade in animation for notifications */
-.animate-fade-in {
-    animation: fadeIn 0.3s ease-in;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 /* ============================================
    TEMA TERANG / GELAP
    Warna slate & aksen diatur lewat CSS variable (lihat tailwind.config.js).
@@ -503,4 +421,18 @@ html[data-sb="closed"] .app-sidebar:not(.sb-ready) .sb-link {
 /* Isi halaman disembunyikan sesaat sampai GSAP memunculkannya (lihat resources/js/motion.js) */
 html.pt-enter #main-content > * {
     opacity: 0;
+}
+
+/* "Kurangi gerakan" di HP/komputer: efek CSS & Alpine (x-transition, popup, gulir halus)
+   dibuat instan. Animasi GSAP sudah mati sendiri lewat gsap.matchMedia di motion.js.
+   Ikon loading berputar (animate-spin) tetap jalan supaya tetap terlihat sedang memproses. */
+@media (prefers-reduced-motion: reduce) {
+    *:not(.animate-spin),
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
