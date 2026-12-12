@@ -264,7 +264,7 @@ class InboundController extends Controller
 
                 foreach ($validated['items'] as $item) {
                     $sku = $item['sku'];
-                    $binCode = strtoupper(trim($item['bin_code']));
+                    $binCode = WarehouseRack::normalizeBin($item['bin_code']);
                     $qtyReceived = $item['qty_received'];
                     $qtyRejected = $item['qty_rejected'] ?? 0;
                     $qtyExpected = $item['qty_expected'] ?? $qtyReceived;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Warehouse;
 
 use App\Http\Controllers\Controller;
+use App\Models\WarehouseRack;
 use App\Models\AuditTrail;
 use App\Models\Order;
 use App\Models\OrderReturn;
@@ -124,7 +125,7 @@ class ReturnController extends Controller
                 continue;
             }
 
-            $bin = strtoupper(trim((string) ($input['bin_code'] ?? '')));
+            $bin = WarehouseRack::normalizeBin($input['bin_code'] ?? '');
             if ($good > 0 && $bin === '') {
                 $errors["items.{$orderItemId}.bin_code"] = "{$line['sku']}: isi lokasi rak untuk barang yang masih bagus.";
                 continue;
