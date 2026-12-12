@@ -4,7 +4,7 @@ namespace App\Exports;
 
 use App\Models\MasterSku;
 use App\Models\StockActive;
-use Illuminate\Support\Collection; // ✅ PENTING: Import Collection
+use Illuminate\Support\Collection; // PENTING: Import Collection
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
@@ -22,7 +22,7 @@ class TemplateExport implements FromCollection, WithHeadings, WithStyles, WithCo
     }
 
     /**
-     * ✅ PERBAIKAN: Tambahkan return type `: Collection`
+     * PERBAIKAN: Tambahkan return type `: Collection`
      */
     public function collection(): Collection
     {

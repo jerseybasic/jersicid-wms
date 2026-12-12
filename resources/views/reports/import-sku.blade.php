@@ -185,7 +185,7 @@
             </div>
 
             <div class="mt-4 p-4 bg-amber-900/20 border border-amber-500/30 rounded-lg">
-                <p class="text-sm text-amber-400 font-semibold mb-2">⚠️ Catatan Penting:</p>
+                <p class="text-sm text-amber-400 font-semibold mb-2">Catatan penting</p>
                 <ul class="text-xs text-amber-300/80 space-y-1 list-disc list-inside">
                     <li>Setelah upload muncul pratinjau: SKU baru, stok bertambah, stok berkurang, dan data produk yang berubah. Belum ada yang disimpan sebelum Anda menekan Simpan</li>
                     <li>Judul kolom bahasa Indonesia juga dikenali: Artikel, Nama Produk, Versi, Kategori Size, Harga (Rp), Min. Stok, Total Stok Saat Ini</li>
@@ -224,7 +224,7 @@
 
         function updateFileName() {
             if (fileInput.files.length > 0) {
-                fileName.textContent = '📄 ' + fileInput.files[0].name;
+                fileName.textContent = fileInput.files[0].name;
             } else {
                 fileName.textContent = '';
             }

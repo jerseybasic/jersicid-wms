@@ -49,7 +49,6 @@
             <div class="card p-5 lg:p-6">
                 <h3 class="text-base font-bold text-white mb-4">Peringatan Stok Menipis</h3>
                 <div class="space-y-2 max-h-72 overflow-y-auto custom-scrollbar">
-                    {{-- ✅ FIX: $lowStockItems → $lowStockProducts --}}
                     @forelse($lowStockProducts ?? [] as $item)
                         <div class="flex items-center justify-between p-3 bg-red-500/10 border border-red-500/25 rounded-xl">
                             <div class="min-w-0 flex-1">
@@ -57,7 +56,6 @@
                                 <p class="text-xs text-slate-400 truncate">{{ $item->product_name }}</p>
                             </div>
                             <div class="text-right ml-2">
-                                {{-- ✅ FIX: current_qty → current_stock (computed column) --}}
                                 <p class="text-sm font-bold text-red-400">{{ $item->current_stock ?? 0 }}</p>
                                 <p class="text-[10px] text-slate-500">Min: {{ $item->limit_qty }}</p>
                             </div>

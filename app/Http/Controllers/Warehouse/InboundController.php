@@ -140,7 +140,7 @@ class InboundController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'code']);
 
-        // 3. ✅ FIX: warehouse_racks TIDAK punya kolom 'status'
+        // 3. warehouse_racks TIDAK punya kolom 'status'
         //    Ambil semua rack tanpa filter status, urutkan berdasarkan code
         $racks = WarehouseRack::orderBy('code')
             ->get(['id', 'code', 'color', 'rows_count']);

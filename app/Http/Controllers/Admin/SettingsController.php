@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Admin; // ✅ PENTING: Namespace harus sesuai folder
+namespace App\Http\Controllers\Admin; // PENTING: Namespace harus sesuai folder
 
 use App\Http\Controllers\Controller;
 use App\Models\MasterSku;

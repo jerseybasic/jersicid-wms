@@ -61,7 +61,7 @@
                     </form>
                     
                     <button type="submit" form="mainOpnameForm" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent font-semibold rounded-lg text-sm transition-all">
-                        💾 Simpan Sementara
+                        Simpan Sementara
                     </button>
 
                     @php $isManager = in_array(auth()->user()->role, \App\Http\Controllers\Warehouse\StockOpnameController::MANAGER_ROLES, true); @endphp
@@ -69,7 +69,7 @@
                         onsubmit="return confirm('{{ $isManager ? 'Selesaikan opname? Stok sistem akan disesuaikan sesuai selisih.' : 'Kirim opname untuk disetujui? Stok sistem baru berubah setelah Owner/Supervisor menyetujui.' }}')">
                         @csrf
                         <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent font-bold rounded-lg text-sm shadow-lg shadow-emerald-500/20 transition-all">
-                            {{ $isManager ? '✅ Selesaikan & Sesuaikan Stok' : '📨 Kirim untuk Disetujui' }}
+                            {{ $isManager ? 'Selesaikan & Sesuaikan Stok' : 'Kirim untuk Disetujui' }}
                         </button>
                     </form>
                 @endif
@@ -94,7 +94,7 @@
                         <form method="POST" action="{{ route('gudang.opname.approve', $opname->id) }}"
                             onsubmit="return confirm('Setujui opname ini? Stok sistem akan disesuaikan sesuai selisih.')">
                             @csrf
-                            <button type="submit" class="w-full md:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent font-bold rounded-lg text-sm">✅ Setujui & Sesuaikan Stok</button>
+                            <button type="submit" class="w-full md:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-on-accent font-bold rounded-lg text-sm">Setujui & Sesuaikan Stok</button>
                         </form>
                         <form method="POST" action="{{ route('gudang.opname.reject', $opname->id) }}" class="flex-1 flex flex-col sm:flex-row gap-2">
                             @csrf

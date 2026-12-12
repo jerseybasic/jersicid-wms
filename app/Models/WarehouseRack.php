@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class WarehouseRack extends Model
 {
-    // ✅ FIX: Konfigurasi untuk UUID primary key
+    // Konfigurasi untuk UUID primary key
     protected $keyType = 'string';
     public $incrementing = false;
 
@@ -31,7 +31,7 @@ class WarehouseRack extends Model
         'aisle_number' => 'integer',
     ];
 
-    // ✅ FIX: Auto-generate UUID saat create
+    // Auto-generate UUID saat create
     protected static function boot()
     {
         parent::boot();

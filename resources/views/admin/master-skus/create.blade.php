@@ -119,7 +119,7 @@
                 <div class="flex items-center gap-3 pt-4 border-t border-slate-800">
                     <a href="{{ $returnTo ?? route('master-skus.index') }}" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl border border-slate-700 transition-all">Batal</a>
                     <button type="submit" :disabled="sending" class="flex-1 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-slate-900 font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition-all disabled:opacity-60">
-                        <span x-text="sending ? 'Menyimpan...' : '✨ Simpan SKU'">✨ Simpan SKU</span>
+                        <span x-text="sending ? 'Menyimpan...' : 'Simpan SKU'">Simpan SKU</span>
                     </button>
                 </div>
             </form>

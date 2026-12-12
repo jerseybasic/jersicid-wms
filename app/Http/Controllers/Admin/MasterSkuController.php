@@ -80,7 +80,7 @@ class MasterSkuController extends Controller
 
     public function index(Request $request)
     {
-        // ✅ FIX: Group by product_name + version (lebih akurat daripada article)
+        // Group by product_name + version (lebih akurat daripada article)
         $articleQuery = DB::table('master_skus')
             ->select(
                 'master_skus.product_name',

@@ -10,7 +10,7 @@ class Warehouse extends Model
 {
     use HasFactory, SoftDeletes;
 
-    // ✅ WAJIB: Konfigurasi UUID sebagai Primary Key
+    // Konfigurasi UUID sebagai Primary Key
     protected $keyType = 'string';
     public $incrementing = false;
 

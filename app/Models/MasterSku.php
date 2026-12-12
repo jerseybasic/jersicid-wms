@@ -64,7 +64,7 @@ class MasterSku extends Model
 
     /**
      * Relasi ke WarehouseRack melalui pivot table rack_products
-     * ✅ FIX: Gunakan belongsToMany dengan benar
+     * Gunakan belongsToMany dengan benar
      */
     public function racks()
     {
@@ -74,7 +74,7 @@ class MasterSku extends Model
     }
 
     /**
-     * ✅ FIX: Hitung total stok dari stock_actives (bukan dari pivot)
+     * Hitung total stok dari stock_actives (bukan dari pivot)
      */
     public function getTotalStockAttribute()
     {

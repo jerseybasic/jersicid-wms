@@ -22,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // ✅ FIX: Beritahu Laravel lokasi manifest plugin v2
+        // Beritahu Laravel lokasi manifest plugin v2
         Vite::useManifestFilename('.vite/manifest.json');
         
         URL::forceScheme('https');
