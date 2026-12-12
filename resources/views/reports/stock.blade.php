@@ -26,7 +26,7 @@
         </div>
 
         <!-- Stats -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div data-live-results class="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
                 <p class="text-xs text-slate-400 mb-1">Total SKU</p>
                 <p class="text-xl font-bold text-white">{{ $stocks->total() }}</p>
@@ -46,7 +46,7 @@
         </div>
 
         <!-- Table -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
+        <div data-live-results class="bg-slate-900 border border-slate-800 rounded-xl shadow-xl overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="[&_td]:whitespace-nowrap w-full text-sm text-left">
                     <thead class="text-xs text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">

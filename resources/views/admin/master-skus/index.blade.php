@@ -179,7 +179,7 @@
         </div>
 
         <!-- Main Content Grid -->
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+        <div data-live-results class="grid grid-cols-1 xl:grid-cols-3 gap-4">
 
             <!-- Daftar SKU (Grouped by Product Name + Version) -->
             <div class="xl:col-span-2 bg-slate-900 border border-slate-800 rounded-lg shadow-xl overflow-hidden">

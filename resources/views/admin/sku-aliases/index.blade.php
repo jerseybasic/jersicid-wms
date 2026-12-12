@@ -49,7 +49,7 @@
             <p class="text-xs text-slate-500">Jika SKU marketplace sudah dipetakan, pemetaannya diganti.</p>
         </form>
 
-        <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div data-live-results class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
             <form method="GET" action="{{ route('sku-aliases.index') }}" class="p-4 border-b border-slate-800 flex gap-2">
                 <label for="q" class="sr-only">Cari</label>
                 <input id="q" type="text" name="q" value="{{ $search }}" placeholder="Cari SKU marketplace atau SKU gudang..."

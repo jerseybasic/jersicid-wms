@@ -96,7 +96,7 @@
         </div>
 
         <!-- Table -->
-        <div class="bg-slate-900 border border-slate-800 rounded-lg shadow-xl overflow-hidden">
+        <div data-live-results class="bg-slate-900 border border-slate-800 rounded-lg shadow-xl overflow-hidden">
             <div class="p-4 border-b border-slate-800 flex items-center justify-between">
                 <h3 class="text-base font-semibold text-white">Daftar Supplier</h3>
                 <span class="text-xs text-slate-400 bg-slate-800 px-2 py-1 rounded">

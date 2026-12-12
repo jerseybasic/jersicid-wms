@@ -4,6 +4,7 @@
 import Alpine from 'alpinejs';
 import '../css/app.css';
 import { initMotion } from './motion.js';
+import { initLiveSearch } from './live-search.js';
 
 // ============================================
 // TEMA - Terang / Gelap / Sistem
@@ -152,6 +153,7 @@ Alpine.data('passkeyRegister', (urls = {}) => ({
 
 // Start Alpine
 Alpine.start();
+initLiveSearch();
 
 // Animasi pindah menu: tunggu Alpine selesai menata sidebar (judul grup, lebar), lalu jalankan
 requestAnimationFrame(() => initMotion());

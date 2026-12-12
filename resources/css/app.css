@@ -470,3 +470,10 @@ html.pt-enter #main-content > * {
         scroll-behavior: auto !important;
     }
 }
+
+/* Pencarian langsung: daftar sedikit meredup saat memuat (tertunda supaya hasil cepat tidak berkedip) */
+[aria-busy][data-live-results],
+#main-content > [aria-busy] {
+    opacity: 0.55;
+    transition: opacity 0.15s ease 0.2s;
+}
