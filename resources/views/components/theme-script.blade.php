@@ -9,5 +9,6 @@
         html.classList.remove('dark', 'light');
         html.classList.add(dark ? 'dark' : 'light');
         html.style.colorScheme = dark ? 'dark' : 'light';
+        html.setAttribute('data-tm', mode); // tombol Terang/Gelap/Sistem sudah benar sebelum Alpine siap
     })();
 </script>

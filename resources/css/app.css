@@ -22,88 +22,6 @@ select:not([multiple]):not([size]) {
   }
 }
 
-/* Smooth sliding animation */
-.slide-in-left {
-    animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.slide-in-right {
-    animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.slide-out-left {
-    animation: slideOutLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.slide-out-right {
-    animation: slideOutRight 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes slideInLeft {
-    from {
-        opacity: 0;
-        transform: translateX(-100%);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@keyframes slideInRight {
-    from {
-        opacity: 0;
-        transform: translateX(100%);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateX(0);
-    }
-}
-
-@keyframes slideOutLeft {
-    from {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    to {
-        opacity: 0;
-        transform: translateX(-100%);
-    }
-}
-
-@keyframes slideOutRight {
-    from {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
-    to {
-        opacity: 0;
-        transform: translateX(100%);
-    }
-}
-
-/* Fade in animation for notifications */
-.animate-fade-in {
-    animation: fadeIn 0.3s ease-in;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
 /* ============================================
    TEMA TERANG / GELAP
    Warna slate & aksen diatur lewat CSS variable (lihat tailwind.config.js).
@@ -195,6 +113,74 @@ html.light {
         .sb-link.is-active::after {
             bottom: -1.25rem;
             background: radial-gradient(circle at 0 100%, transparent 1.2rem, rgb(var(--c-slate-950)) 1.25rem);
+        }
+    }
+
+    /* Penanda menu aktif yang bisa bergeser (dibuat oleh resources/js/motion.js).
+       Bentuk & warnanya sama dengan tab di atas; bila JS belum jalan, tab di atas yang tampil. */
+    .sb-indicator {
+        display: none;
+    }
+
+    @media (min-width: 1024px) {
+        .app-sidebar nav {
+            position: relative;
+        }
+
+        .sb-indicator {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0.75rem;
+            right: 0;
+            height: 2.625rem;
+            border-radius: 1.375rem 0 0 1.375rem;
+            background: rgb(var(--c-slate-950));
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .sb-indicator::before,
+        .sb-indicator::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .sb-indicator::before {
+            top: -1.25rem;
+            background: radial-gradient(circle at 0 0, transparent 1.2rem, rgb(var(--c-slate-950)) 1.25rem);
+        }
+
+        .sb-indicator::after {
+            bottom: -1.25rem;
+            background: radial-gradient(circle at 0 100%, transparent 1.2rem, rgb(var(--c-slate-950)) 1.25rem);
+        }
+
+        /* Saat penanda aktif dipakai, tab bawaan di link dimatikan. Tanpa transisi latar
+           supaya tidak ada "bayangan" tab yang memudar saat halaman baru dimuat. */
+        html.sb-ind .sb-link.is-active {
+            background: transparent;
+            color: #D6ECFA;
+        }
+
+        html.sb-ind .sb-link.is-active::before,
+        html.sb-ind .sb-link.is-active::after {
+            content: none;
+        }
+
+        /* Teks gelap hanya untuk menu yang sedang tertutup penanda (diatur motion.js) */
+        html.sb-ind .sb-link.on-ind,
+        html.sb-ind .sb-link.on-ind:hover {
+            background: transparent;
+            color: rgb(var(--c-slate-100));
+        }
+
+        /* Warna teks berganti tepat saat penanda lewat (tanpa transisi), supaya selalu terbaca */
+        html.sb-ind .sb-link {
+            transition: none;
         }
     }
 
@@ -402,5 +388,85 @@ html.light {
         .login-scene {
             display: none !important; /* menimpa utilitas .block bawaan SVG */
         }
+    }
+}
+
+/* ============================================
+   SIDEBAR: MENU AKTIF BERSIH & TANPA KEDIP
+   ============================================ */
+
+/* Desktop: batang gulir menu disembunyikan. Batang gulir 4px ini dulu memotong tab menu aktif
+   sehingga muncul garis biru tipis di antara tab putih dan isi halaman (paling terlihat di mode terang).
+   Menu tetap bisa digulir dengan roda mouse/touchpad. */
+@media (min-width: 1024px) {
+    .app-sidebar nav {
+        scrollbar-width: none;
+    }
+
+    .app-sidebar nav::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
+}
+
+/* Sebelum Alpine siap: lebar sidebar & teks menu sudah sesuai pilihan terakhir
+   (diatur <x-motion-script> di <head>), jadi sidebar tidak melompat setiap pindah halaman. */
+html[data-sb="open"] .app-sidebar:not(.sb-ready) {
+    width: 16rem;
+}
+
+html[data-sb="closed"] .app-sidebar:not(.sb-ready) {
+    width: 4.5rem;
+}
+
+html[data-sb="closed"] .app-sidebar:not(.sb-ready) [x-show="sidebarOpen"],
+html[data-sb="open"] .app-sidebar:not(.sb-ready) [x-show="!sidebarOpen"] {
+    display: none;
+}
+
+html[data-sb="closed"] .app-sidebar:not(.sb-ready) .sb-link {
+    justify-content: center;
+}
+
+/* Bagian bawah sidebar juga sudah rapi sebelum Alpine siap: pilihan tema yang aktif
+   dan kotak akun, supaya bawah sidebar tidak berkedip/bergeser setiap pindah halaman. */
+.app-sidebar:not(.sb-ready) [data-theme-btn] {
+    color: #D6ECFA;
+}
+
+html[data-tm="light"] .app-sidebar:not(.sb-ready) [data-theme-btn="light"],
+html[data-tm="dark"] .app-sidebar:not(.sb-ready) [data-theme-btn="dark"],
+html[data-tm="system"] .app-sidebar:not(.sb-ready) [data-theme-btn="system"] {
+    background: #FFFFFF;
+    color: #0B3B66;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+}
+
+html[data-sb="open"] .app-sidebar:not(.sb-ready) [data-sb-account] {
+    padding: 0.5rem;
+    background: rgb(255 255 255 / 0.10);
+}
+
+html[data-sb="closed"] .app-sidebar:not(.sb-ready) [data-sb-account] {
+    justify-content: center;
+}
+
+/* Isi halaman disembunyikan sesaat sampai GSAP memunculkannya (lihat resources/js/motion.js) */
+html.pt-enter #main-content > * {
+    opacity: 0;
+}
+
+/* "Kurangi gerakan" di HP/komputer: efek CSS & Alpine (x-transition, popup, gulir halus)
+   dibuat instan. Animasi GSAP sudah mati sendiri lewat gsap.matchMedia di motion.js.
+   Ikon loading berputar (animate-spin) tetap jalan supaya tetap terlihat sedang memproses. */
+@media (prefers-reduced-motion: reduce) {
+    *:not(.animate-spin),
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

@@ -8,6 +8,7 @@
     <title>{{ config('app.name', 'JERSIC.ID WMS') }}</title>
     <meta name="theme-color" content="#0B3B66">
     <x-theme-script />
+    <x-motion-script />
 
     <!-- Preconnect to font domains -->
     <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
@@ -123,29 +124,6 @@
             }
         }
 
-        /* Notification Badge Pulse */
-        @keyframes pulse-ring {
-            0% {
-                transform: scale(0.8);
-                opacity: 0.8;
-            }
-
-            100% {
-                transform: scale(2.2);
-                opacity: 0;
-            }
-        }
-
-        .notification-badge::before {
-            content: '';
-            position: absolute;
-            inset: -2px;
-            border-radius: 9999px;
-            background: currentColor;
-            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-            z-index: -1;
-            will-change: transform, opacity;
-        }
     </style>
 </head>
 
@@ -192,7 +170,7 @@
         <aside
             class="app-sidebar app-sidebar-bg app-shell fixed inset-y-0 left-0 z-50 lg:static lg:z-auto flex-shrink-0 flex flex-col overflow-hidden duration-300 ease-in-out -translate-x-full lg:translate-x-0"
             x-data="{ menuQuery: '' }"
-            x-init="$nextTick(() => $el.classList.add('transition-all'))"
+            x-init="$nextTick(() => $el.classList.add('transition-all', 'sb-ready'))"
             :class="sidebarOpen ? 'w-64 !translate-x-0' : 'w-[4.5rem]'">
 
             <!-- Logo & Toggle Button -->
@@ -682,7 +660,7 @@
             <div class="px-3 pt-3 pb-4 flex-shrink-0 space-y-3" style="border-top: 1px solid rgb(255 255 255 / 0.12)" x-data="themeSwitch">
                 <div x-show="sidebarOpen" class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-black/20" role="radiogroup" aria-label="Tema tampilan">
                     @foreach (['light' => ['Terang', 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z'], 'dark' => ['Gelap', 'M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z'], 'system' => ['Sistem', 'M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z']] as $themeKey => [$themeLabel, $themeIcon])
-                        <button type="button" role="radio" @click="set('{{ $themeKey }}')" :aria-checked="mode === '{{ $themeKey }}'"
+                        <button type="button" role="radio" data-theme-btn="{{ $themeKey }}" @click="set('{{ $themeKey }}')" :aria-checked="mode === '{{ $themeKey }}'"
                             class="flex items-center justify-center gap-1 h-8 rounded-lg text-[11.5px] font-semibold transition-colors"
                             :class="mode === '{{ $themeKey }}' ? 'bg-white text-[#0B3B66] shadow' : 'text-[#D6ECFA] hover:bg-white/10'">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $themeIcon }}" /></svg>
@@ -724,7 +702,7 @@
 
                     {{-- Saat sidebar diciutkan, klik avatar membuka sidebar sekaligus menu akun --}}
                     <button type="button" @click="if (!sidebarOpen) { sidebarOpen = true; userMenu = true } else { userMenu = !userMenu }"
-                        :aria-expanded="userMenu" aria-haspopup="menu" title="{{ $user->name }}"
+                        :aria-expanded="userMenu" aria-haspopup="menu" title="{{ $user->name }}" data-sb-account
                         class="w-full flex items-center gap-2.5 text-left rounded-xl transition-colors"
                         :class="sidebarOpen ? 'p-2 bg-white/10 hover:bg-white/15' : 'justify-center'">
                         <x-avatar :user="$user" />
