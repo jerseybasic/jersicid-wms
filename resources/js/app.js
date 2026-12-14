@@ -83,6 +83,9 @@ window.openCameraScan = (onCode, options) => import('./camera-scan.js').then((m)
 // ============================================
 // INITIALIZE ALPINE.JS
 // ============================================
+// Grafik dashboard: Chart.js dimuat hanya di halaman yang memakainya
+window.loadCharts = () => import('./charts.js').then((m) => m.Chart);
+
 // Passkey (sidik jari/Face ID): dimuat hanya saat dipakai
 window.passkey = () => import('./passkey.js');
 

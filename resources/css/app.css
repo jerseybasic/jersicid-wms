@@ -668,3 +668,20 @@ button.is-busy::before {
 @keyframes toast-in {
     from { opacity: 0; transform: translateY(-8px); }
 }
+
+/* Kerangka abu-abu selama grafik dimuat (dashboard). Ukuran kotak tetap, jadi tata letak tidak meloncat. */
+.chart-skeleton {
+    border-radius: 0.75rem;
+    background: linear-gradient(90deg, rgb(var(--c-slate-800)) 0%, rgb(var(--c-slate-700) / 0.6) 50%, rgb(var(--c-slate-800)) 100%);
+    background-size: 200% 100%;
+    animation: skeleton-shine 1.4s ease-in-out infinite;
+}
+
+.chart-skeleton canvas {
+    visibility: hidden;
+}
+
+@keyframes skeleton-shine {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
