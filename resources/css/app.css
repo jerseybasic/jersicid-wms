@@ -508,3 +508,66 @@ html.pt-enter #main-content > * {
         animation-duration: 0.18s;
     }
 }
+
+/* ============================================
+   TANDA SEDANG BEKERJA (resources/js/busy.js)
+   Bar progres tipis di atas layar + tombol kirim yang terkunci dengan ikon berputar.
+   Hanya transform/opacity yang dianimasikan, jadi ringan di HP.
+   ============================================ */
+.nav-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 9999;
+    pointer-events: none;
+    background: linear-gradient(90deg, #06b6d4, #38bdf8);
+    box-shadow: 0 0 8px rgb(34 211 238 / 0.7);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    opacity: 0;
+}
+
+.nav-progress.is-active {
+    opacity: 1;
+    transform: scaleX(0.85);
+    /* Cepat di awal, lalu melambat: terasa bergerak walau server lambat */
+    transition: transform 6s cubic-bezier(0.08, 0.8, 0.2, 1), opacity 0.15s;
+}
+
+.nav-progress.is-done {
+    transform: scaleX(1);
+    opacity: 0;
+    transition: transform 0.15s ease-out, opacity 0.2s 0.1s;
+}
+
+.is-busy {
+    pointer-events: none;
+    opacity: 0.75;
+    cursor: progress;
+}
+
+button.is-busy::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.5em;
+    vertical-align: -0.15em;
+    border-radius: 9999px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    animation: busy-spin 0.7s linear infinite;
+}
+
+@keyframes busy-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* "Kurangi gerakan": bar langsung tampil tanpa geser, ikon tetap berputar pelan supaya terbaca sedang memproses */
+@media (prefers-reduced-motion: reduce) {
+    .nav-progress.is-active { transition: none !important; transform: scaleX(0.85); }
+    button.is-busy::before { animation: busy-spin 1.4s linear infinite !important; animation-duration: 1.4s !important; animation-iteration-count: infinite !important; }
+}
