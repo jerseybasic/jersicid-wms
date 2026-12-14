@@ -2,7 +2,8 @@
 // IMPORT ALPINE.JS
 // ============================================
 import Alpine from 'alpinejs';
-import '../css/app.css';
+// CSS dimuat lewat @vite('resources/css/app.css') di <head> setiap layout, tidak diimpor di sini
+// (dulu diimpor juga, sehingga setiap halaman memasang link CSS yang sama dua kali).
 import { initMotion } from './motion.js';
 import { initLiveSearch } from './live-search.js';
 import { initBusy } from './busy.js';
