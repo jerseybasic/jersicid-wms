@@ -240,6 +240,15 @@
                                     </p>
                                     <p class="text-[9px] text-slate-500">Min: {{ $product->min_stock }}</p>
                                 </div>
+
+                                <a href="{{ route('master-skus.product.edit', ['nama' => $product->product_name, 'versi' => (string) $product->version, 'sub' => (string) $product->sub_version, 'kategori' => $product->size_category]) }}"
+                                    @click.stop title="Edit semua size produk ini"
+                                    class="p-2 -m-1 text-slate-400 hover:text-cyan-400 hover:bg-slate-800 rounded-lg transition-colors flex-shrink-0">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </a>
                             </div>
 
                             <!-- Expanded SKU Details -->
@@ -252,7 +261,15 @@
                                 </div>
 
                                 <div x-show="!loading && skus.length > 0" class="p-2 space-y-1">
-                                    <div class="flex justify-end px-1">
+                                    <div class="flex items-center justify-between gap-3 px-1">
+                                        <a href="{{ route('master-skus.product.edit', ['nama' => $product->product_name, 'versi' => (string) $product->version, 'sub' => (string) $product->sub_version, 'kategori' => $product->size_category]) }}"
+                                            class="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400 hover:text-cyan-300">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                            </svg>
+                                            Edit semua size sekaligus
+                                        </a>
                                         <button type="button" @click="deleteSkus(skus.map(s => s.sku), '{{ addslashes($product->product_name) }} (' + skus.length + ' size)')"
                                             class="text-[11px] text-red-400 hover:text-red-300">Hapus semua size produk ini</button>
                                     </div>
