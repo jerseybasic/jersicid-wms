@@ -23,9 +23,6 @@
     @endphp
 
     <div class="max-w-5xl mx-auto space-y-6">
-        @if (session('error'))
-            <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ session('error') }}</div>
-        @endif
 
         <div class="p-4 rounded-2xl border border-cyan-500/30 bg-cyan-900/20 text-sm text-slate-300 space-y-1">
             <p class="font-semibold text-cyan-300">Cara cetak ke printer thermal</p>

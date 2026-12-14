@@ -7,12 +7,6 @@
     </x-slot>
 
     <div class="max-w-3xl mx-auto space-y-6">
-        @if (session('success'))
-            <div class="p-3 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-lg text-sm">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ session('error') }}</div>
-        @endif
 
         @if ($closing)
             <div class="p-4 rounded-2xl border border-emerald-500/50 bg-emerald-900/30">

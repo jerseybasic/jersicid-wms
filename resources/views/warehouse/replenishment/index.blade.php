@@ -7,9 +7,6 @@
     </x-slot>
 
     <div class="max-w-4xl mx-auto space-y-6">
-        @if (session('success'))
-            <div class="p-3 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-lg text-sm">{{ session('success') }}</div>
-        @endif
         <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm text-slate-400 mr-1">Tampilkan rak yang terisi</span>
             @foreach (\App\Http\Controllers\Warehouse\ReplenishmentController::LEVELS as $option)

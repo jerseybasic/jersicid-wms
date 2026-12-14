@@ -7,12 +7,6 @@
     </x-slot>
 
     <div class="space-y-6">
-        @if (session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">{{ session('error') }}</div>
-        @endif
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row gap-3">
             <form method="GET" action="{{ route('gudang.opname') }}" class="flex-1 flex flex-wrap gap-2">

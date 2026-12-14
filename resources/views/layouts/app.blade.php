@@ -826,6 +826,7 @@
             </main>
         </div>
     </div>
+    <x-toasts />
     <x-sidebar-scroll />
     <x-page-scroll />
     <!-- Load JS dengan defer di footer -->

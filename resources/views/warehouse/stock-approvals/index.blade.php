@@ -7,12 +7,6 @@
     </x-slot>
 
     <div class="space-y-6">
-        @if (session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">{{ session('error') }}</div>
-        @endif
         @if ($errors->any())
             <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">{{ $errors->first() }}</div>
         @endif

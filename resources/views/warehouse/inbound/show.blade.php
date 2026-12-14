@@ -15,9 +15,6 @@
     </x-slot>
 
     <div class="max-w-6xl mx-auto space-y-6">
-        @if(session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl">{{ session('success') }}</div>
-        @endif
 
         @if ($errors->any())
             <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">

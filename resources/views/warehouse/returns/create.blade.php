@@ -18,9 +18,6 @@
     @endphp
 
     <div class="max-w-4xl mx-auto space-y-6">
-        @if (session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">{{ session('error') }}</div>
-        @endif
         @if ($errors->any())
             <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">
                 <ul class="space-y-1 text-sm">

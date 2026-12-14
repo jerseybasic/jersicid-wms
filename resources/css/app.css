@@ -571,3 +571,100 @@ button.is-busy::before {
     .nav-progress.is-active { transition: none !important; transform: scaleX(0.85); }
     button.is-busy::before { animation: busy-spin 1.4s linear infinite !important; animation-duration: 1.4s !important; animation-iteration-count: infinite !important; }
 }
+
+/* ============================================
+   TOAST (resources/views/components/toasts.blade.php)
+   Warna dari CSS variable tema, jadi ikut mode terang/gelap.
+   ============================================ */
+.toast-stack {
+    position: fixed;
+    z-index: 9000;
+    top: 4.25rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    pointer-events: none;
+}
+
+@media (min-width: 640px) {
+    .toast-stack {
+        left: auto;
+        right: 1.25rem;
+        width: 24rem;
+    }
+}
+
+.toast {
+    --toast-accent: var(--c-cyan-500);
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0.75rem 0.75rem 0.875rem;
+    border-radius: 0.875rem;
+    border: 1px solid rgb(var(--b-slate-700));
+    border-left: 4px solid rgb(var(--toast-accent));
+    background: rgb(var(--c-slate-900));
+    color: rgb(var(--c-slate-100));
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
+    animation: toast-in 0.22s ease-out;
+}
+
+.toast-success { --toast-accent: var(--c-emerald-500); }
+.toast-error { --toast-accent: var(--c-red-500); }
+.toast-warning { --toast-accent: var(--c-amber-500); }
+
+.toast-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0.05rem;
+    border-radius: 9999px;
+    background: rgb(var(--toast-accent));
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.toast-icon::before { content: "i"; }
+.toast-success .toast-icon::before { content: "\2713"; }
+.toast-error .toast-icon::before { content: "\00D7"; font-size: 1rem; }
+.toast-warning .toast-icon::before { content: "!"; }
+
+.toast-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.toast-close {
+    flex: none;
+    margin: -0.25rem -0.25rem 0 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: rgb(var(--c-slate-400));
+}
+
+.toast-close:hover { background: rgb(var(--c-slate-800)); color: rgb(var(--c-slate-100)); }
+
+.toast.is-leaving {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(-8px); }
+}

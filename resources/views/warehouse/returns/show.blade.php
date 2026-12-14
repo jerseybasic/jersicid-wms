@@ -16,13 +16,7 @@
     @php $good = $return->items->sum('qty_good'); @endphp
 
     <div class="max-w-4xl mx-auto space-y-6">
-        @if (session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl">{{ session('success') }}</div>
-        @endif
 
-        @if (session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">{{ session('error') }}</div>
-        @endif
 
         @if (in_array(auth()->user()->role, ['OWNER', 'SUPERVISOR', 'ADMIN_GUDANG'], true))
             {{-- Perbaiki retur yang salah: ubah alasan/catatan, atau hapus lalu buat ulang jika jumlahnya salah --}}
