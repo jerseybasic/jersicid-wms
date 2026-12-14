@@ -85,6 +85,13 @@ class CourierHandoverTest extends TestCase
 
         // Kurir menolak satu paket: keluarkan dari daftar
         $this->postJson($scan, ['code' => 'SPXID003'])->assertOk();
+        $this->delete(route('gudang.handover.remove', [$handover, $c]))->assertSessionHas('success')
+            ->assertSessionHas('undo.url', route('gudang.handover.restore', [$handover, $c]));
+
+        // Salah keluarkan? Tombol "Batalkan" di notifikasi mengembalikannya, lalu dikeluarkan lagi
+        $this->post(route('gudang.handover.restore', [$handover, $c]), ['is_manual' => 0])->assertSessionHas('success', 'SP-3 dikembalikan ke daftar.');
+        $this->assertFalse($c->fresh()->handoverItem->is_manual);
+        $this->post(route('gudang.handover.restore', [$handover, $c]))->assertSessionHas('error');
         $this->delete(route('gudang.handover.remove', [$handover, $c]))->assertSessionHas('success');
 
         $this->post(route('gudang.handover.finish', $handover), ['driver_name' => 'Pak Andi'])

@@ -655,6 +655,18 @@ button.is-busy::before {
 
 .toast-close:hover { background: rgb(var(--c-slate-800)); color: rgb(var(--c-slate-100)); }
 
+.toast-undo-form { flex: none; margin: -0.25rem 0; }
+.toast-undo {
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: rgb(var(--c-cyan-300));
+    border: 1px solid rgb(var(--c-cyan-500) / 0.5);
+}
+.toast-undo:hover { background: rgb(var(--c-cyan-500) / 0.12); }
+
 .toast.is-leaving {
     opacity: 0;
     transform: translateY(-6px);
