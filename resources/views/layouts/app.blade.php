@@ -10,22 +10,11 @@
     <x-theme-script />
     <x-motion-script />
 
-    <!-- Preconnect to font domains -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {{-- Font Inter cukup dari satu sumber. Dulu dimuat dua kali (Google Fonts + Bunny), jadi HP mengunduh font ganda.
+         Bunny dipilih karena sudah dipakai halaman login dan punya ketebalan 800 (font-extrabold). Tidak memblokir tampilan. --}}
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-
-    <!-- Load Google Fonts with display=swap (non-blocking) -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
-
-    <!-- Bunny.net fonts (non-blocking) -->
-    <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800">
-    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800" media="print" onload="this.media='all'">
-    <noscript>
-        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800">
-    </noscript>
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap"></noscript>
 
     @vite(['resources/css/app.css'])
     <!-- Preload critical scripts -->
