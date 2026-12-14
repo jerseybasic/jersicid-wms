@@ -98,6 +98,11 @@ class AuditTrail extends Model
         'DELETE_INBOUND' => 'Hapus penerimaan barang',
         'CORRECT_INBOUND_SKU' => 'Koreksi SKU penerimaan',
         'CORRECT_PO_SKU' => 'Koreksi SKU PO',
+        'ADD_SKU' => 'Tambah SKU ke daftar opname',
+        'REPLACE_SKU' => 'Ganti SKU di daftar opname',
+        'REMOVE_SKU' => 'Hapus SKU dari daftar opname',
+        'ADD_ITEM' => 'Tambah barang ke daftar opname',
+        'REMOVE_ITEM' => 'Hapus baris daftar opname',
     ];
 
     public function user()

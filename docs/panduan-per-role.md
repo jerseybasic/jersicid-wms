@@ -109,6 +109,13 @@ Buka **Transfer Stok**, isi SKU, rak asal, rak tujuan, dan jumlahnya, lalu simpa
 3. Jika ada barang yang tidak ada di daftar, form **Tambah barang** otomatis terisi saat barangnya di-scan.
 4. Klik **Simpan Sementara** sesering mungkin. Setelah semua lokasi dihitung, klik **Kirim untuk Disetujui**. Stok sistem belum berubah sampai Owner/Supervisor menyetujui.
 5. Jika opname dikembalikan, alasannya tampil di atas daftar. Hitung ulang bagian itu, lalu kirim lagi.
+6. **Daftar salah atau ada yang terlupa?** Selama opname belum dikirim untuk disetujui (masih Draft atau Sedang dihitung), daftar bisa dikoreksi:
+   - Opname satu/beberapa produk menampilkan kotak **Produk yang dihitung**. Ketik atau scan SKU/nama produk lalu klik **Tambah produk** untuk SKU yang terlupa. Stok sistemnya diambil saat itu juga, hanya untuk rak opname tersebut.
+   - Klik **Ganti** pada SKU yang salah pilih, lalu pilih SKU yang benar. Lokasi SKU lama dihapus dan lokasi SKU yang benar ditambahkan.
+   - Klik **Hapus** pada SKU yang tidak seharusnya ikut dihitung. Produk terakhir tidak bisa dihapus; ganti saja, atau batalkan opname-nya.
+   - Satu baris lokasi yang keliru (mis. salah ketik saat **Tambah barang**) dihapus dengan tombol **Hapus** di ujung barisnya.
+   - Baris yang sudah diisi stok fisiknya tidak hilang diam-diam: harus dicentang/dikonfirmasi dulu, dan hitungan yang dibuang tercatat di Riwayat Aktivitas. Klik **Simpan Sementara** sebelum mengoreksi.
+   - Siapa saja yang bisa membuka opname boleh menambah produk. Mengganti dan menghapus hanya untuk pembuat opname, Admin Gudang, Supervisor, atau Owner.
 
 ### Menata barang ke rak (Denah Gudang)
 1. Buka **Denah Gudang**. Jika ada tulisan "stok belum punya lokasi rak", artinya stok hasil import atau form SKU masih tercatat di DEFAULT-01 atau GUDANG-UTAMA.

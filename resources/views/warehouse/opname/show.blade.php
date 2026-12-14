@@ -113,6 +113,92 @@
             <p class="text-xs text-slate-400">Disetujui {{ $opname->approver->name }} pada {{ $opname->completed_at?->format('d M Y H:i') }}.</p>
         @endif
 
+        @if ($editable && $scopeSkus->isNotEmpty())
+            @php $productLabel = fn ($p) => "{$p->sku} — " . trim("{$p->product_name} {$p->size}"); @endphp
+            <datalist id="opname-fix-products">
+                @foreach ($products as $p)
+                    <option value="{{ $productLabel($p) }}">stok {{ (int) $p->stock }}</option>
+                @endforeach
+            </datalist>
+            <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3" aria-labelledby="fix-list-title">
+                <div>
+                    <h3 id="fix-list-title" class="text-sm font-semibold text-white">Produk yang dihitung ({{ $scopeSkus->count() }})</h3>
+                    <p class="text-xs text-slate-400">Ada yang terlupa atau salah pilih? Tambah, ganti, atau hapus di sini selama opname belum dikirim. Stok sistem SKU baru diambil saat ditambahkan.@if ($opname->status === 'IN_PROGRESS') Klik Simpan Sementara dulu supaya hitungan yang belum disimpan tidak hilang.@endif</p>
+                </div>
+
+                <ul class="divide-y divide-slate-800 border border-slate-800 rounded-lg">
+                    @foreach ($scopeSkus as $row)
+                        <li class="p-3" x-data="{ mode: null }">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-mono text-sm text-cyan-300 break-all">{{ $row['sku'] }}</p>
+                                    <p class="text-xs text-slate-400">
+                                        {{ $row['name'] }} · {{ $row['rows'] }} lokasi
+                                        @if ($row['counted']) · <span class="text-amber-300">{{ $row['counted'] }} sudah dihitung</span>@endif
+                                    </p>
+                                </div>
+                                @if ($canRemove)
+                                    <div class="flex gap-2 shrink-0">
+                                        <button type="button" @click="mode = mode === 'replace' ? null : 'replace'" :aria-expanded="mode === 'replace'"
+                                            class="px-3 py-1.5 text-xs font-semibold text-slate-200 border border-slate-700 rounded-lg hover:bg-slate-800">Ganti</button>
+                                        @if ($scopeSkus->count() > 1)
+                                            <button type="button" @click="mode = mode === 'remove' ? null : 'remove'" :aria-expanded="mode === 'remove'"
+                                                class="px-3 py-1.5 text-xs font-semibold text-slate-300 border border-slate-700 rounded-lg hover:text-red-400">Hapus</button>
+                                        @endif
+                                    </div>
+                                @endif
+                            </div>
+
+                            @if ($canRemove)
+                                <form x-show="mode === 'replace'" x-cloak method="POST" action="{{ route('gudang.opname.replace-sku', $opname->id) }}" class="mt-3 space-y-2">
+                                    @csrf
+                                    <input type="hidden" name="old_sku" value="{{ $row['sku'] }}">
+                                    <label for="replace-{{ $loop->index }}" class="block text-xs text-slate-400">Ganti {{ $row['sku'] }} dengan SKU yang benar</label>
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <input id="replace-{{ $loop->index }}" type="text" name="new_sku" list="opname-fix-products" required autocomplete="off"
+                                            placeholder="Ketik atau scan SKU / nama produk"
+                                            class="flex-1 min-w-0 px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none">
+                                        <button type="submit" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg">Ganti SKU</button>
+                                    </div>
+                                    @if ($row['counted'])
+                                        <label class="flex items-start gap-2 text-xs text-amber-300">
+                                            <input type="checkbox" name="discard_counted" value="1" required class="mt-0.5">
+                                            Buang hitungan {{ $row['sku'] }} yang sudah diisi ({{ $row['counted'] }} lokasi, fisik {{ $row['counted_qty'] }} pcs). Lokasi SKU yang benar perlu dihitung lagi.
+                                        </label>
+                                    @endif
+                                </form>
+
+                                <form x-show="mode === 'remove'" x-cloak method="POST" action="{{ route('gudang.opname.remove-sku', $opname->id) }}" class="mt-3 space-y-2">
+                                    @csrf
+                                    <input type="hidden" name="sku" value="{{ $row['sku'] }}">
+                                    <p class="text-xs text-slate-300">Hapus {{ $row['sku'] }} dan {{ $row['rows'] }} lokasinya dari daftar?</p>
+                                    @if ($row['counted'])
+                                        <label class="flex items-start gap-2 text-xs text-amber-300">
+                                            <input type="checkbox" name="discard_counted" value="1" required class="mt-0.5">
+                                            Buang hitungan yang sudah diisi ({{ $row['counted'] }} lokasi, fisik {{ $row['counted_qty'] }} pcs).
+                                        </label>
+                                    @endif
+                                    <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-lg">Hapus dari daftar</button>
+                                </form>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+
+                <form method="POST" action="{{ route('gudang.opname.add-sku', $opname->id) }}" class="flex flex-col sm:flex-row gap-2">
+                    @csrf
+                    <label for="add-sku-input" class="sr-only">Tambah produk yang terlupa</label>
+                    <input id="add-sku-input" type="text" name="sku" list="opname-fix-products" required autocomplete="off"
+                        placeholder="Produk terlupa: ketik/scan SKU atau nama"
+                        class="flex-1 min-w-0 px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none">
+                    <button type="submit" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold rounded-lg">Tambah produk</button>
+                </form>
+                @unless ($canRemove)
+                    <p class="text-xs text-slate-500">Mengganti atau menghapus produk hanya bisa oleh pembuat opname, Admin Gudang, Supervisor, atau Owner.</p>
+                @endunless
+            </section>
+        @endif
+
         @if($opname->status === 'IN_PROGRESS')
             <x-scan-box storage-key="opname-bin-{{ $opname->id }}"
                 hint="Scan lokasi bin, lalu scan setiap barang yang ada di bin itu. Setiap scan menambah 1 stok fisik. Klik Simpan Sementara secara berkala." />
@@ -145,6 +231,9 @@
                                 <th class="py-3 px-4 text-center w-32">Stok Fisik</th>
                                 <th class="py-3 px-4 text-center">Selisih</th>
                                 <th class="py-3 px-4">Keterangan</th>
+                                @if ($canRemove)
+                                    <th class="py-3 px-4"><span class="sr-only">Aksi</span></th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-800">
@@ -185,10 +274,18 @@
                                                placeholder="Catatan..." 
                                                class="w-full px-2 py-1 bg-slate-800 border border-slate-700 rounded text-xs text-white focus:border-cyan-400 focus:outline-none">
                                     </td>
+                                    @if ($canRemove)
+                                        <td class="py-3 px-4 text-right">
+                                            {{-- Form hapus ada di luar tabel (form tidak boleh bersarang) --}}
+                                            <button type="submit" form="remove-item-{{ $item->id }}"
+                                                class="px-2 py-1 text-xs text-slate-400 hover:text-red-400 border border-slate-700 rounded"
+                                                aria-label="Hapus {{ $item->sku }} di {{ $item->bin_code }} dari daftar">Hapus</button>
+                                        </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center py-8 text-slate-500">Tidak ada item dalam opname ini.</td>
+                                    <td colspan="{{ $canRemove ? 7 : 6 }}" class="text-center py-8 text-slate-500">Tidak ada item dalam opname ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -202,6 +299,24 @@
                 @endif
             </div>
         </form>
+
+        @if ($canRemove)
+            @foreach ($items as $item)
+                @php
+                    $question = $item->physical_qty !== null
+                        ? "{$item->sku} di {$item->bin_code} sudah dihitung (fisik {$item->physical_qty}). Hapus barisnya dan buang hitungan itu?"
+                        : "Hapus {$item->sku} di {$item->bin_code} dari daftar?";
+                @endphp
+                <form id="remove-item-{{ $item->id }}" method="POST" action="{{ route('gudang.opname.remove-item', [$opname->id, $item->id]) }}"
+                    class="hidden" onsubmit="return confirm(@js($question))">
+                    @csrf
+                    @method('DELETE')
+                    @if ($item->physical_qty !== null)
+                        <input type="hidden" name="discard_counted" value="1">
+                    @endif
+                </form>
+            @endforeach
+        @endif
 
         @if ($opname->status === 'IN_PROGRESS')
             <form method="POST" action="{{ route('gudang.opname.add-item', $opname->id) }}" id="addItemForm"
