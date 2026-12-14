@@ -124,7 +124,7 @@
                         <button type="button" @click="clearAll()"
                             class="px-3 py-2 text-sm font-semibold rounded-lg bg-slate-700 text-red-300">Kosongkan semua</button>
                         <button type="submit"
-                            class="ml-auto px-4 py-2 text-sm font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">Simpan Aturan</button>
+                            class="ml-auto px-4 py-2 text-sm font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-on-accent">Simpan Aturan</button>
                     </div>
                     <p class="text-xs text-slate-500">Kata kunci dicari di nama produk, artikel, versi, dan kode SKU di Master SKU. Semua kata harus ada, urutan dan tanda baca bebas (JUJUTSU KAISEN cocok dengan Jujutsu-Kaisen Gojo). Size harus sama persis. Baris yang dikosongkan tidak punya aturan. Menyimpan aturan tidak memindahkan stok.</p>
                 </form>
@@ -170,7 +170,7 @@
                     <div class="flex flex-wrap items-center gap-2 mb-2">
                         <p class="text-sm font-semibold text-white mr-auto">Isi sesuai aturan baris</p>
                         <button type="button" @click="addRuleRows(null)" :disabled="!ruleSkus(null).length"
-                            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-40">
+                            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-600 hover:bg-cyan-500 text-on-accent disabled:opacity-40">
                             Masukkan semua (<span x-text="ruleSkus(null).length"></span> SKU)
                         </button>
                     </div>
@@ -284,7 +284,7 @@
                         @if (in_array(auth()->user()->role, \App\Http\Controllers\Admin\BlockedSkuController::CREATE_SKU_ROLES, true))
                             <p class="text-xs text-slate-500 mt-1">Produknya belum terdaftar?</p>
                             <a :href="@js(route('master-skus.create')) + '?' + new URLSearchParams({ kode: searchQuery.trim(), kembali: @js(route('gudang.mapping.show', $rack->code, false)) })"
-                               class="inline-block mt-3 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold rounded-lg">
+                               class="inline-block mt-3 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg">
                                 Buat SKU baru "<span x-text="searchQuery.trim().toUpperCase()"></span>"
                             </a>
                         @else

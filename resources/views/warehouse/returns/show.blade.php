@@ -40,7 +40,7 @@
                     onsubmit="return confirm(@js('Hapus retur ' . $return->return_number . '? ' . ($good ? $good . ' pcs barang bagus yang masuk rak akan dikeluarkan lagi dari stok.' : '')))">
                     @csrf @method('DELETE')
                     <p class="text-xs text-slate-400 mb-2">Jumlah atau raknya salah? Hapus retur ini (stoknya dikoreksi), lalu buat retur baru.</p>
-                    <button type="submit" class="px-4 py-2 bg-red-600/80 hover:bg-red-500 text-white text-sm font-semibold rounded-lg">Hapus retur</button>
+                    <button type="submit" class="px-4 py-2 bg-red-600/80 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-lg">Hapus retur</button>
                 </form>
             </details>
         @endif

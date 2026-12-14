@@ -228,7 +228,7 @@
                     </button>
                     <button name="status" value="CANCELLED" x-show="count('PENDING', 'CONFIRMED')"
                         @click="confirm('Batalkan ' + count('PENDING', 'CONFIRMED') + ' order?') || $event.preventDefault()"
-                        class="px-3 py-2 bg-red-600/80 hover:bg-red-500 text-white text-xs rounded-lg font-semibold">
+                        class="px-3 py-2 bg-red-600/80 hover:bg-red-500 text-on-accent text-xs rounded-lg font-semibold">
                         Batalkan (<span x-text="count('PENDING', 'CONFIRMED')"></span>)
                     </button>
                     @if (in_array(auth()->user()->role, \App\Services\OrderCancellation::ROLES))
@@ -242,7 +242,7 @@
                 <form method="POST" action="{{ route('gudang.packing-batch.store') }}" x-show="count('PACKING')">
                     @csrf
                     <template x-for="id in selected" :key="id"><input type="hidden" name="order_ids[]" :value="id"></template>
-                    <button class="px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs rounded-lg font-semibold">
+                    <button class="px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-xs rounded-lg font-semibold">
                         Packing gabungan (<span x-text="count('PACKING')"></span>)
                     </button>
                 </form>

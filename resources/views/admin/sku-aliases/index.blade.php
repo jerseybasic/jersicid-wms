@@ -86,7 +86,7 @@
                                               data-confirm="Hapus pemetaan {{ $alias->alias }}?" onsubmit="return confirm(this.dataset.confirm)">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-red-400 hover:text-white hover:bg-red-600 border border-red-500/40 rounded-lg transition">Hapus</button>
+                                            <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-red-400 hover:text-on-accent hover:bg-red-600 border border-red-500/40 rounded-lg transition">Hapus</button>
                                         </form>
                                     </td>
                                 </tr>

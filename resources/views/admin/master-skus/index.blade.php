@@ -437,7 +437,7 @@
                 <div>
                     <label class="block text-sm font-medium text-slate-300 mb-2">Pilih File Excel</label>
                     <input type="file" name="file" accept=".xlsx,.xls,.csv" required
-                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-cyan-600 file:text-white hover:file:bg-cyan-500" />
+                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-cyan-600 file:text-on-accent hover:file:bg-cyan-500" />
                 </div>
                 <div class="flex gap-3">
                     <button type="button" onclick="document.getElementById('importModal').classList.add('hidden')"

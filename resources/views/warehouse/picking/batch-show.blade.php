@@ -47,7 +47,7 @@
                     {{-- Packing gabungan: nomor keranjangnya sama dengan picking ini --}}
                     <form method="POST" action="{{ route('gudang.packing-batch.from-picking', $batch) }}">
                         @csrf
-                        <button type="submit" class="w-full py-4 bg-purple-500 hover:bg-purple-400 text-white font-bold rounded-xl">Kemas {{ $toPackHere }} keranjang sekaligus</button>
+                        <button type="submit" class="w-full py-4 bg-purple-500 hover:bg-purple-400 text-on-accent font-bold rounded-xl">Kemas {{ $toPackHere }} keranjang sekaligus</button>
                     </form>
                 @endif
                 <form method="POST" action="{{ route('gudang.picking-batch.auto') }}">

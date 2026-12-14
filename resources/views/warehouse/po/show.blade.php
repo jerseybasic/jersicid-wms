@@ -171,7 +171,7 @@
                 @if ($isManager && $po->canTransitionTo('CANCELLED'))
                     <div x-data="{ open: false }" class="contents">
                         <button type="button" @click="open = !open" x-show="!open"
-                            class="px-4 py-2 bg-slate-700 hover:bg-red-600 text-white text-sm font-semibold rounded-xl transition">Batalkan PO</button>
+                            class="px-4 py-2 bg-slate-700 hover:bg-red-600 text-white hover:text-on-accent text-sm font-semibold rounded-xl transition">Batalkan PO</button>
                         <form x-show="open" x-cloak method="POST" action="{{ route('po.update-status', $po->id) }}"
                             class="flex flex-wrap items-center gap-2 w-full p-3 rounded-xl border border-red-500/40 bg-red-900/10">
                             @csrf @method('PATCH')
@@ -182,7 +182,7 @@
                             <input type="text" name="reason" maxlength="500" placeholder="Alasan dibatalkan, mis. tidak jadi order"
                                 class="flex-1 min-w-[12rem] px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-red-400 focus:outline-none">
                             <button type="submit" onclick="return confirm('Batalkan PO {{ $po->po_number }}?')"
-                                class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-xl transition">Ya, Batalkan</button>
+                                class="px-4 py-2 bg-red-600 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-xl transition">Ya, Batalkan</button>
                             <button type="button" @click="open = false" class="text-sm text-slate-400 hover:text-white">Tutup</button>
                         </form>
                     </div>
@@ -223,7 +223,7 @@
                         <input type="text" name="reason" required maxlength="500" placeholder="Alasan koreksi (wajib), mis. salah klik, produksi belum mulai"
                             class="flex-1 min-w-[12rem] px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none">
                         <button type="submit" onclick="return confirm('Ubah status PO ini?')"
-                            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold rounded-xl transition">Simpan Status</button>
+                            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-xl transition">Simpan Status</button>
                         <p class="w-full text-xs text-slate-500">
                             @if ($po->status === 'CANCELLED')
                                 PO yang dibatalkan bisa diaktifkan lagi dengan memilih statusnya sekarang.

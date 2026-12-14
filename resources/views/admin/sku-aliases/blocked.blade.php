@@ -63,7 +63,7 @@
                             <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
                                 @if ($canCreateSku)
                                     <a href="{{ route('master-skus.create', ['kode' => $row->code, 'nama' => $row->product_name, 'kembali' => route('blocked-skus.index', [], false)]) }}"
-                                       class="shrink-0 text-center px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold rounded-lg">Buat SKU baru</a>
+                                       class="shrink-0 text-center px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg">Buat SKU baru</a>
                                 @endif
                                 <form method="POST" action="{{ route('blocked-skus.map') }}" class="flex gap-2 flex-1 min-w-0">
                                     @csrf

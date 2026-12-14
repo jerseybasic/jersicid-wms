@@ -76,7 +76,7 @@
                 @if ($morePacking)
                     <form method="POST" action="{{ route('gudang.packing-batch.auto') }}">
                         @csrf
-                        <button type="submit" class="w-full py-4 bg-purple-500 hover:bg-purple-400 text-white font-bold rounded-xl">Kemas keranjang berikutnya</button>
+                        <button type="submit" class="w-full py-4 bg-purple-500 hover:bg-purple-400 text-on-accent font-bold rounded-xl">Kemas keranjang berikutnya</button>
                     </form>
                 @endif
             </div>
@@ -173,7 +173,7 @@
                                         <button type="button" onclick="scanTap(@js(route('gudang.packing.tap', [$session->id, $item->id])), { delta: -1 })"
                                             class="w-11 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold rounded-lg">−1</button>
                                         <button type="button" onclick="scanTap(@js(route('gudang.packing.tap', [$session->id, $item->id])), { delta: 1 })"
-                                            class="w-11 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg">+1</button>
+                                            class="w-11 py-2 bg-purple-600 hover:bg-purple-500 text-on-accent font-bold rounded-lg">+1</button>
                                     </div>
                                 @endif
                             </div>

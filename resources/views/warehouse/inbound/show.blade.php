@@ -36,7 +36,7 @@
                     <a href="{{ route('gudang.inbound.correct-sku.form', $inbound->id) }}"
                         class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-on-accent text-sm font-semibold rounded-xl">Koreksi SKU</a>
                     <button type="button" @click="hapus = !hapus" x-show="!hapus"
-                        class="px-4 py-2 bg-slate-700 hover:bg-red-600 text-white text-sm font-semibold rounded-xl">Hapus penerimaan</button>
+                        class="px-4 py-2 bg-slate-700 hover:bg-red-600 text-white hover:text-on-accent text-sm font-semibold rounded-xl">Hapus penerimaan</button>
                 </div>
                 @if ($po && $po->status === 'RECEIVED')
                     <!-- PO terlanjur Sudah Diterima padahal barangnya belum lengkap -->
@@ -57,7 +57,7 @@
                         <span>Jika barangnya sudah dijatah untuk order yang belum diambil, kembalikan order itu ke Menunggu Stok</span>
                     </label>
                     <button type="submit" onclick="return confirm('Hapus penerimaan {{ $inbound->reference_no }}?')"
-                        class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-xl">Ya, hapus</button>
+                        class="px-4 py-2 bg-red-600 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-xl">Ya, hapus</button>
                     <button type="button" @click="hapus = false" class="text-sm text-slate-400 hover:text-white">Batal</button>
                 </form>
             </div>

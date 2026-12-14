@@ -166,7 +166,7 @@
                                             Buang hitungan yang sudah diisi ({{ $row['counted'] }} lokasi, fisik {{ $row['counted_qty'] }} pcs).
                                         </label>
                                     @endif
-                                    <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-lg">Hapus dari daftar</button>
+                                    <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-lg">Hapus dari daftar</button>
                                 </form>
                             @endif
                         </li>

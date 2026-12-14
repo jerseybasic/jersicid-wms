@@ -139,7 +139,7 @@
                                 <span class="text-xl font-bold text-white">{{ $batchItems->sum('qty_packed') }}</span>/{{ $batchItems->sum('qty_ordered') }} pcs
                             </p>
                         </div>
-                        <a href="{{ route('gudang.packing-batch.show', $batch) }}" class="{{ $bigButton }} bg-purple-500 text-white">Lanjutkan packing gabungan</a>
+                        <a href="{{ route('gudang.packing-batch.show', $batch) }}" class="{{ $bigButton }} bg-purple-500 text-on-accent">Lanjutkan packing gabungan</a>
                     </div>
                 @endforeach
                 @foreach ($activePacking as $session)
@@ -223,7 +223,7 @@
             @if ($packTogether >= 2)
                 <form method="POST" action="{{ route('gudang.packing-batch.auto') }}">
                     @csrf
-                    <button type="submit" class="{{ $bigButton }} bg-purple-500 text-white">Kemas {{ $packTogether }} keranjang sekaligus</button>
+                    <button type="submit" class="{{ $bigButton }} bg-purple-500 text-on-accent">Kemas {{ $packTogether }} keranjang sekaligus</button>
                 </form>
             @endif
             @forelse ($toPack as $order)

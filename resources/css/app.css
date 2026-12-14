@@ -797,11 +797,11 @@ button.is-busy::before {
     border-radius: 0.75rem;
     font-size: 0.875rem;
     font-weight: 700;
-    background: rgb(var(--c-cyan-500));
-    color: #0f172a;
+    background: rgb(var(--c-cyan-600));
+    color: #fff;
 }
 
-.empty-state-action:hover { background: rgb(var(--c-cyan-400)); }
+.empty-state-action:hover { background: rgb(var(--c-cyan-500)); }
 
 .empty-state-action.is-secondary {
     background: rgb(var(--c-slate-800));
