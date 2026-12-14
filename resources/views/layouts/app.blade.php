@@ -16,6 +16,25 @@
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap"></noscript>
 
+    {{-- Navigasi instan (Speculation Rules, Chrome/Edge Android & desktop): halaman tujuan diambil lebih dulu
+         saat link disentuh/ditunjuk, jadi saat diklik sudah siap. Hanya "prefetch" (HTML saja, tidak menjalankan
+         halaman). Link yang mengunduh file, mencetak, atau keluar dari situs dikecualikan; tambahkan
+         data-no-prefetch pada link lain yang tidak boleh diambil lebih dulu. Browser lain mengabaikannya. --}}
+    <script type="speculationrules">
+    {
+        "prefetch": [{
+            "where": {
+                "and": [
+                    { "href_matches": "/*" },
+                    { "not": { "href_matches": "/auth/*" } },
+                    { "not": { "selector_matches": "[data-no-prefetch], [download], [target=_blank], a[href*=export], a[href*=download], a[href*=cetak], a[href*=print], a[href*=manifest], a[href*=bukti], a[href*=label], a[href*=foto-profil]" } }
+                ]
+            },
+            "eagerness": "moderate"
+        }]
+    }
+    </script>
+
     @vite(['resources/css/app.css'])
     <!-- Preload critical scripts -->
     <link rel="modulepreload" href="{{ Vite::asset('resources/js/app.js') }}">
@@ -708,7 +727,7 @@
         <!-- ==================== MAIN CONTENT AREA ==================== -->
         <div class="flex-1 flex flex-col overflow-hidden min-w-0">
             <!-- Header -->
-            <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
+            <header class="app-header bg-slate-900 border-b border-slate-800 sticky top-0 z-40">
                 <div class="flex items-center justify-between gap-3 px-3 lg:px-6 py-3">
                     <!-- Logo & Title -->
                     <div class="flex items-center gap-3 min-w-0">

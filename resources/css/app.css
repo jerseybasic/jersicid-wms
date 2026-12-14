@@ -477,3 +477,34 @@ html.pt-enter #main-content > * {
     opacity: 0.55;
     transition: opacity 0.15s ease 0.2s;
 }
+
+/* ============================================
+   PINDAH HALAMAN TANPA KEDIP PUTIH (View Transitions antar-halaman, Chrome/Edge 126+)
+   Browser menahan tampilan lama sampai halaman baru siap, lalu menyilangkan keduanya ~0,18 detik.
+   Sidebar dan header diberi nama sendiri supaya tetap diam di tempat; hanya isi yang berganti.
+   Browser lama mengabaikan aturan ini (pindah halaman biasa). Mati saat "kurangi gerakan".
+   ============================================ */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    ::view-transition-group(root) {
+        animation-duration: 0.18s;
+    }
+
+    @media (min-width: 1024px) {
+        .app-sidebar {
+            view-transition-name: app-sidebar;
+        }
+    }
+
+    .app-header {
+        view-transition-name: app-header;
+    }
+
+    ::view-transition-group(app-sidebar),
+    ::view-transition-group(app-header) {
+        animation-duration: 0.18s;
+    }
+}
