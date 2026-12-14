@@ -13,6 +13,7 @@ use App\Models\Warehouse;
 use App\Models\WarehouseRack;
 use Illuminate\Http\Request;
 use App\Services\WaitingStock;
+use App\Services\OpnameListCorrection;
 use Illuminate\Support\Facades\DB;
 
 class StockOpnameController extends Controller
@@ -67,8 +68,15 @@ class StockOpnameController extends Controller
                 'busy' => $openOpnames->contains(fn ($o) => !$o->skus && $o->overlaps([$code], [])),
             ]);
 
-        // Pilihan produk: SKU aktif beserta total stok dan jumlah lokasinya
-        $products = MasterSku::where('master_skus.status', 'AKTIF')
+        $products = $this->productOptions();
+
+        return view('warehouse.opname.create', compact('warehouses', 'racks', 'products', 'openOpnames'));
+    }
+
+    /** Pilihan produk: SKU aktif beserta total stok dan jumlah lokasinya */
+    private function productOptions()
+    {
+        return MasterSku::where('master_skus.status', 'AKTIF')
             ->leftJoin('stock_actives', fn ($join) => $join->on('stock_actives.sku', '=', 'master_skus.sku')->where('stock_actives.qty', '>', 0))
             ->groupBy('master_skus.sku', 'master_skus.product_name', 'master_skus.size')
             ->orderBy('master_skus.sku')
@@ -79,8 +87,6 @@ class StockOpnameController extends Controller
                 DB::raw('COALESCE(SUM(stock_actives.qty), 0) as stock'),
                 DB::raw('COUNT(stock_actives.id) as bins'),
             ]);
-
-        return view('warehouse.opname.create', compact('warehouses', 'racks', 'products', 'openOpnames'));
     }
 
     public function store(Request $request)
@@ -194,7 +200,25 @@ class StockOpnameController extends Controller
             ->paginate(50)
             ->withQueryString();
 
-        return view('warehouse.opname.show', compact('opname', 'items', 'summary', 'racksInOpname', 'rackFilter'));
+        // Koreksi daftar (tambah/ganti/hapus SKU, hapus baris) selama opname belum dikirim atau selesai
+        $editable = in_array($opname->status, OpnameListCorrection::EDITABLE_STATUSES, true);
+        $canRemove = $editable && auth()->user()->canCancelWorkOf($opname->created_by);
+        $scopeSkus = collect();
+        $products = collect();
+        if ($editable && $opname->skus) {
+            $rows = $opname->items()->get(['sku', 'physical_qty'])->groupBy('sku');
+            $names = MasterSku::whereIn('sku', $opname->skus)->get(['sku', 'product_name', 'size'])->keyBy('sku');
+            $scopeSkus = collect($opname->skus)->map(fn ($sku) => [
+                'sku' => $sku,
+                'name' => trim(($names[$sku]->product_name ?? '-') . ' ' . ($names[$sku]->size ?? '')),
+                'rows' => ($rows[$sku] ?? collect())->count(),
+                'counted' => ($rows[$sku] ?? collect())->whereNotNull('physical_qty')->count(),
+                'counted_qty' => (int) ($rows[$sku] ?? collect())->sum('physical_qty'),
+            ]);
+            $products = $this->productOptions();
+        }
+
+        return view('warehouse.opname.show', compact('opname', 'items', 'summary', 'racksInOpname', 'rackFilter', 'editable', 'canRemove', 'scopeSkus', 'products'));
     }
 
     /**
@@ -235,8 +259,86 @@ class StockOpnameController extends Controller
             'difference' => 0,
         ]);
 
+        $this->audit('ADD_ITEM', $opname, ['sku' => $validated['sku'], 'bin_code' => $bin]);
+
         return redirect()->route('gudang.opname.show', ['id' => $opname->id, 'rak' => WarehouseRack::codeFromBin($bin)])
             ->with('success', "{$validated['sku']} di {$bin} ditambahkan. Isi stok fisiknya.");
+    }
+
+    /** Tambah SKU yang terlupa ke daftar produk opname; stok sistemnya diambil saat ini */
+    public function addSku(Request $request, $id)
+    {
+        $validated = $request->validate(['sku' => ['required', 'string', 'max:255']], ['sku.required' => 'Pilih atau scan SKU yang mau ditambahkan.']);
+
+        return $this->correct($id, false, function () use ($id, $validated) {
+            $added = OpnameListCorrection::addSku($id, $validated['sku'], auth()->id(), request()->ip());
+            $sku = strtoupper(trim(explode(' — ', $validated['sku'])[0]));
+
+            return $added
+                ? "{$sku} ditambahkan ke daftar ({$added} lokasi, stok sistem diambil sekarang)."
+                : "{$sku} ditambahkan ke daftar, tapi belum ada stoknya di sistem. Jika barangnya ditemukan di rak, pakai \"Tambah barang\" setelah opname dimulai.";
+        });
+    }
+
+    /** Ganti SKU yang salah pilih dengan SKU yang benar */
+    public function replaceSku(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'old_sku' => ['required', 'string', 'max:255'],
+            'new_sku' => ['required', 'string', 'max:255'],
+            'discard_counted' => ['nullable', 'boolean'],
+        ], ['new_sku.required' => 'Pilih atau scan SKU yang benar.']);
+
+        return $this->correct($id, true, function () use ($id, $validated) {
+            $result = OpnameListCorrection::replaceSku($id, $validated['old_sku'], $validated['new_sku'], (bool) ($validated['discard_counted'] ?? false), auth()->id(), request()->ip());
+            $new = strtoupper(trim(explode(' — ', $validated['new_sku'])[0]));
+
+            return "{$validated['old_sku']} diganti {$new}: {$result['removed']} lokasi lama dihapus, {$result['added']} lokasi baru ditambahkan.";
+        });
+    }
+
+    /** Hapus SKU yang keliru dari daftar produk opname */
+    public function removeSku(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'sku' => ['required', 'string', 'max:255'],
+            'discard_counted' => ['nullable', 'boolean'],
+        ]);
+
+        return $this->correct($id, true, function () use ($id, $validated) {
+            $removed = OpnameListCorrection::removeSku($id, $validated['sku'], (bool) ($validated['discard_counted'] ?? false), auth()->id(), request()->ip());
+
+            return "{$validated['sku']} dihapus dari daftar ({$removed} lokasi).";
+        });
+    }
+
+    /** Hapus satu baris (SKU di satu lokasi) yang keliru */
+    public function removeItem(Request $request, $id, $item)
+    {
+        $validated = $request->validate(['discard_counted' => ['nullable', 'boolean']]);
+
+        return $this->correct($id, true, function () use ($id, $item, $validated) {
+            $removed = OpnameListCorrection::removeItem($id, $item, (bool) ($validated['discard_counted'] ?? false), auth()->id(), request()->ip());
+
+            return "{$removed->sku} di {$removed->bin_code} dihapus dari daftar.";
+        });
+    }
+
+    /**
+     * Jalankan koreksi daftar. Menghapus/mengganti hanya untuk pembuat opname, Admin Gudang, Supervisor, atau Owner.
+     */
+    private function correct($id, bool $removes, \Closure $action)
+    {
+        $opname = StockOpname::findOrFail($id);
+        if ($removes) {
+            abort_unless(auth()->user()->canCancelWorkOf($opname->created_by), 403, 'Hanya pembuat opname, Admin Gudang, Supervisor, atau Owner yang bisa menghapus atau mengganti isi daftar.');
+        }
+
+        try {
+            return back()->with('success', $action());
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
     }
 
     /** Opname yang belum selesai: barang di cakupannya tidak boleh ikut opname lain */

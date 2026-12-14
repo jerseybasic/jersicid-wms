@@ -316,6 +316,10 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])->
     Route::post('/{id}/start', [StockOpnameController::class, 'start'])->name('gudang.opname.start');
     Route::post('/{id}/update', [StockOpnameController::class, 'updatePhysicalQty'])->name('gudang.opname.update');
     Route::post('/{id}/item', [StockOpnameController::class, 'addItem'])->name('gudang.opname.add-item');
+    Route::delete('/{id}/item/{item}', [StockOpnameController::class, 'removeItem'])->name('gudang.opname.remove-item');
+    Route::post('/{id}/produk', [StockOpnameController::class, 'addSku'])->name('gudang.opname.add-sku');
+    Route::post('/{id}/produk/ganti', [StockOpnameController::class, 'replaceSku'])->name('gudang.opname.replace-sku');
+    Route::post('/{id}/produk/hapus', [StockOpnameController::class, 'removeSku'])->name('gudang.opname.remove-sku');
     Route::post('/{id}/complete', [StockOpnameController::class, 'complete'])->name('gudang.opname.complete');
     Route::post('/{id}/setujui', [StockOpnameController::class, 'approve'])->name('gudang.opname.approve');
     Route::post('/{id}/tolak', [StockOpnameController::class, 'reject'])->name('gudang.opname.reject');
