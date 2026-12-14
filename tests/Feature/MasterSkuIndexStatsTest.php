@@ -2,14 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Services\MasterSkuSummary;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Tests\Feature\Concerns\CreatesWarehouseData;
 use Tests\TestCase;
 
 /**
- * Kartu angka Master SKU dihitung dengan satu agregasi stok (bukan subquery per SKU),
+ * Ringkasan Master SKU dihitung dengan satu agregasi stok (bukan subquery per SKU),
  * dan pencarian langsung memakai ringkasan terakhir tanpa menghitung ulang.
+ * (Daftar Master SKU sendiri memakai GROUP_CONCAT khusus MySQL, jadi diuji lewat service.)
  */
 class MasterSkuIndexStatsTest extends TestCase
 {
@@ -17,8 +18,6 @@ class MasterSkuIndexStatsTest extends TestCase
 
     public function test_stats_count_low_stock_across_bins(): void
     {
-        $this->actingAs($this->userWithRole('OWNER'));
-
         // Stok 3 + 4 = 7 di dua rak, minimum 10: menipis
         $this->makeSku('JER-LOW-M')->update(['min_stock' => 10]);
         $this->putStock('JER-LOW-M', 'A-01-01', 3);
@@ -32,24 +31,21 @@ class MasterSkuIndexStatsTest extends TestCase
         $this->makeSku('JER-NOMIN-M');
         $this->makeSku('JER-OFF-M')->update(['min_stock' => 5, 'status' => 'NONAKTIF']);
 
-        $stats = $this->get(route('master-skus.index'))->assertOk()->viewData('stats');
+        $summary = MasterSkuSummary::get();
 
-        $this->assertSame(['total' => 5, 'aktif' => 4, 'nonaktif' => 1, 'low_stock' => 2], $stats);
+        $this->assertSame(['total' => 5, 'aktif' => 4, 'nonaktif' => 1, 'low_stock' => 2], $summary['stats']);
+        $this->assertEquals(16, $summary['topProducts']->first()->total_stock);
     }
 
     public function test_live_search_reuses_cached_summary(): void
     {
-        $this->actingAs($this->userWithRole('OWNER'));
         $this->makeSku('JER-A-M');
+        $this->assertSame(1, MasterSkuSummary::get()['stats']['total']);
 
-        $this->get(route('master-skus.index'))->assertOk();
-        $this->assertSame(1, Cache::get('master-skus.index.side.v1')['stats']['total']);
-
-        // SKU baru: pencarian langsung masih memakai ringkasan tersimpan, buka halaman menghitung ulang
         $this->makeSku('JER-B-M');
-        $live = $this->get(route('master-skus.index', ['search' => 'CLUB']), ['X-Live-Search' => '1'])->assertOk();
-        $this->assertSame(1, $live->viewData('stats')['total']);
-
-        $this->assertSame(2, $this->get(route('master-skus.index'))->viewData('stats')['total']);
+        // Pencarian langsung: ringkasan tersimpan dipakai
+        $this->assertSame(1, MasterSkuSummary::get(fresh: false)['stats']['total']);
+        // Buka halaman: dihitung ulang
+        $this->assertSame(2, MasterSkuSummary::get()['stats']['total']);
     }
 }
