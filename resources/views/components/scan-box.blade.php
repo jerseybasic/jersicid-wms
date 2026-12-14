@@ -61,6 +61,9 @@
     <p class="mt-3 text-sm font-semibold"
         :class="{ 'text-slate-400': status === 'idle', 'text-emerald-400': status === 'ok', 'text-amber-300': status === 'warn', 'text-red-400': status === 'error' }"
         x-text="message || @js($hint)"></p>
+    <p x-show="pending > 0" x-cloak class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-xs font-bold">
+        <span x-text="pending"></span> scan tersimpan di HP, menunggu koneksi
+    </p>
 </div>
 
 @once
@@ -102,12 +105,36 @@
                 audio: null,
                 scannerMode: false,
                 camera: null,
+                // Scan yang tersimpan di HP karena offline (resources/js/scan-queue.js)
+                pending: 0,
+                quiet: false,
 
                 init() {
                     try {
                         this.bin = sessionStorage.getItem(this.storageKey) || '';
                         this.scannerMode = localStorage.getItem('scan-scanner-mode') === '1';
                     } catch (e) {}
+                    const recount = () => { this.pending = window.scanQueue?.countFor(this.storageKey) || 0; };
+                    this.$nextTick(recount);
+                    window.addEventListener('scan-queue-changed', recount);
+                    // Antrean terkirim: hasilnya diterapkan ke halaman ini (angka, rak aktif) tanpa bunyi
+                    window.addEventListener('scan-queue-flushed', (e) => {
+                        const mine = e.detail.results.filter((r) => r.item.key === this.storageKey && r.item.url === this.endpoint);
+                        this.quiet = true;
+                        mine.forEach((r) => this.handle(r.result));
+                        this.quiet = false;
+                        if (this.storageKey in e.detail.bins && e.detail.bins[this.storageKey]) this.setBin(e.detail.bins[this.storageKey]);
+                        recount();
+                    });
+                },
+
+                /** Simpan scan di HP saat offline; dikirim otomatis saat koneksi kembali */
+                queueOffline(url, code, scanId) {
+                    window.scanQueue.add({ id: scanId, url: url, code: code, bin: this.bin, key: this.storageKey });
+                    this.status = 'warn';
+                    this.message = 'Offline: ' + code + ' disimpan di HP dan dikirim otomatis saat koneksi kembali.';
+                    this.beep(true);
+                    this.camera?.setResult(true, this.message);
                 },
 
                 toggleKeyboard() {
@@ -170,6 +197,17 @@
                         return;
                     }
 
+                    // Scan barang (bukan QR perintah) boleh disimpan di HP saat offline
+                    const queueable = !!window.scanQueue && url !== this.commandUrl;
+                    const scanId = window.scanQueue?.newScanId() || '';
+                    if (queueable && (!navigator.onLine || this.pending > 0)) {
+                        // Offline, atau masih ada antrean: simpan supaya urutan scan tetap terjaga
+                        this.queueOffline(url, code, scanId);
+                        if (navigator.onLine) window.scanQueue.flush();
+                        this.focus();
+                        return;
+                    }
+
                     this.busy = true;
                     try {
                         const response = await fetch(url, {
@@ -178,13 +216,19 @@
                                 'Content-Type': 'application/json',
                                 'Accept': 'application/json',
                                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                'X-Scan-Id': scanId,
                             },
                             body: JSON.stringify({ code: code, bin_code: this.bin }),
                         });
                         const data = await response.json();
                         this.handle(data.message && data.ok !== undefined ? data : { ok: false, message: data.message || 'Scan gagal.' });
                     } catch (e) {
-                        this.handle({ ok: false, message: 'Koneksi gagal. Coba scan lagi.' });
+                        if (queueable && e instanceof TypeError) {
+                            // Jaringan putus di tengah jalan: kirim ulang nanti dengan id yang sama
+                            this.queueOffline(url, code, scanId);
+                        } else {
+                            this.handle({ ok: false, message: 'Koneksi gagal. Coba scan lagi.' });
+                        }
                     } finally {
                         this.busy = false;
                         this.focus();
@@ -228,7 +272,7 @@
                     this.basket = result.ok && result.basket && result.type !== 'undo' ? result.basket : null;
                     this.status = result.ok ? (result.warning ? 'warn' : 'ok') : 'error';
                     this.message = result.message;
-                    this.beep(result.ok);
+                    if (!this.quiet) this.beep(result.ok);
                     this.camera?.setResult(result.ok, result.message);
                     this.focus(result.tap);
 

@@ -218,7 +218,7 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])
         Route::get('/{id}', [PickingController::class, 'show'])->name('picking.show');
         Route::post('/{id}/start', [PickingController::class, 'start'])->name('picking.start');
         Route::post('/{sessionId}/items/{itemId}/pick', [PickingController::class, 'pickItem'])->name('picking.pick');
-        Route::post('/{id}/scan', [PickingController::class, 'scan'])->name('picking.scan');
+        Route::post('/{id}/scan', [PickingController::class, 'scan'])->middleware('scan.once')->name('picking.scan');
         Route::post('/{sessionId}/items/{itemId}/ketuk', [PickingController::class, 'tap'])->name('picking.tap');
         Route::post('/{sessionId}/items/{itemId}/tidak-ada', [PickingController::class, 'missing'])->name('picking.missing');
         Route::delete('/{id}', [PickingController::class, 'destroy'])->name('picking.destroy');
@@ -233,7 +233,7 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])
         Route::post('/', [PickingBatchController::class, 'store'])->name('store');
         Route::post('/otomatis', [PickingBatchController::class, 'auto'])->name('auto');
         Route::get('/{batch}', [PickingBatchController::class, 'show'])->name('show');
-        Route::post('/{batch}/scan', [PickingBatchController::class, 'scan'])->name('scan');
+        Route::post('/{batch}/scan', [PickingBatchController::class, 'scan'])->middleware('scan.once')->name('scan');
         Route::post('/{batch}/kurangi', [PickingBatchController::class, 'undo'])->name('undo');
         Route::post('/{batch}/tidak-ada', [PickingBatchController::class, 'missing'])->name('missing');
         Route::delete('/{batch}', [PickingBatchController::class, 'destroy'])->name('destroy');
@@ -245,7 +245,7 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])
     ->name('gudang.restock')
     ->group(function () {
         Route::get('/', [RestockController::class, 'index']);
-        Route::post('/scan', [RestockController::class, 'scan'])->name('.scan');
+        Route::post('/scan', [RestockController::class, 'scan'])->middleware('scan.once')->name('.scan');
         Route::post('/{item}/ketuk', [RestockController::class, 'tap'])->name('.tap');
         Route::post('/ganti/{restockItem}/ketuk', [RestockController::class, 'tapChange'])->name('.tap-change');
     });
@@ -257,11 +257,11 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])
     ->group(function () {
         Route::get('/', [CourierHandoverController::class, 'index']);
         Route::post('/', [CourierHandoverController::class, 'store'])->name('.store');
-        Route::post('/scan', [CourierHandoverController::class, 'scanAny'])->name('.scan-any');
+        Route::post('/scan', [CourierHandoverController::class, 'scanAny'])->middleware('scan.once')->name('.scan-any');
         Route::get('/ekspedisi', [CourierHandoverController::class, 'couriers'])->name('.couriers');
         Route::post('/ekspedisi', [CourierHandoverController::class, 'saveCouriers'])->name('.couriers.save');
         Route::get('/{handover}', [CourierHandoverController::class, 'show'])->name('.show');
-        Route::post('/{handover}/scan', [CourierHandoverController::class, 'scan'])->name('.scan');
+        Route::post('/{handover}/scan', [CourierHandoverController::class, 'scan'])->middleware('scan.once')->name('.scan');
         Route::post('/{handover}/tandai', [CourierHandoverController::class, 'markMany'])->name('.mark');
         Route::delete('/{handover}/paket/{order}', [CourierHandoverController::class, 'removeItem'])->name('.remove');
         Route::post('/{handover}/serahkan', [CourierHandoverController::class, 'finish'])->name('.finish');
@@ -281,7 +281,7 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])
         Route::get('/{id}', [PackingController::class, 'show'])->name('packing.show');
         Route::post('/{id}/start', [PackingController::class, 'start'])->name('packing.start');
         Route::post('/{sessionId}/items/{itemId}/pack', [PackingController::class, 'packItem'])->name('packing.pack');
-        Route::post('/{id}/scan', [PackingController::class, 'scan'])->name('packing.scan');
+        Route::post('/{id}/scan', [PackingController::class, 'scan'])->middleware('scan.once')->name('packing.scan');
         Route::post('/{sessionId}/items/{itemId}/ketuk', [PackingController::class, 'tap'])->name('packing.tap');
         Route::post('/{sessionId}/items/{itemId}/masalah', [PackingController::class, 'problem'])->name('packing.problem');
         Route::post('/{id}/resi', [PackingController::class, 'resi'])->name('packing.resi');
@@ -297,7 +297,7 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])
         Route::post('/otomatis', [PackingBatchController::class, 'auto'])->name('auto');
         Route::post('/dari-picking/{pickingBatch}', [PackingBatchController::class, 'fromPicking'])->name('from-picking');
         Route::get('/{batch}', [PackingBatchController::class, 'show'])->name('show');
-        Route::post('/{batch}/scan', [PackingBatchController::class, 'scan'])->name('scan');
+        Route::post('/{batch}/scan', [PackingBatchController::class, 'scan'])->middleware('scan.once')->name('scan');
     });
 
 // ==================== TRANSFER STOK (GUDANG) ====================

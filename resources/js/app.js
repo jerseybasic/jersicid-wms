@@ -7,6 +7,7 @@ import Alpine from 'alpinejs';
 import { initMotion } from './motion.js';
 import { initLiveSearch } from './live-search.js';
 import { initBusy } from './busy.js';
+import { initScanQueue } from './scan-queue.js';
 
 // ============================================
 // TEMA - Terang / Gelap / Sistem
@@ -160,6 +161,7 @@ Alpine.data('passkeyRegister', (urls = {}) => ({
 Alpine.start();
 initLiveSearch();
 initBusy();
+initScanQueue();
 
 // ============================================
 // MODE APLIKASI (PWA ringan) + PITA "OFFLINE"
@@ -184,7 +186,7 @@ function offlineRibbon() {
         ribbon = document.createElement('div');
         ribbon.className = 'offline-ribbon';
         ribbon.setAttribute('role', 'status');
-        ribbon.textContent = 'Offline: koneksi terputus. Scan dan simpan belum bisa sampai koneksi kembali.';
+        ribbon.textContent = 'Offline: koneksi terputus. Scan tetap bisa dan disimpan di HP; tombol simpan lain menunggu koneksi kembali.';
         document.body.appendChild(ribbon);
     };
     window.addEventListener('online', () => {
