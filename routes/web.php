@@ -90,6 +90,9 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR'])
         Route::get('/', [MasterSkuController::class, 'index'])->name('index');
         Route::get('/create', [MasterSkuController::class, 'create'])->name('create');
         Route::post('/', [MasterSkuController::class, 'store'])->name('store');
+        // Edit semua size satu produk sekaligus. Didaftarkan sebelum /{id}/edit supaya "produk" tidak dibaca sebagai id.
+        Route::get('/produk/edit', [MasterSkuController::class, 'editProduct'])->name('product.edit');
+        Route::put('/produk', [MasterSkuController::class, 'updateProduct'])->name('product.update');
         Route::get('/{id}/edit', [MasterSkuController::class, 'edit'])->name('edit');
         Route::put('/{id}', [MasterSkuController::class, 'update'])->name('update');
         Route::delete('/{id}', [MasterSkuController::class, 'destroy'])->name('destroy');

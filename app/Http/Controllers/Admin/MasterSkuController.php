@@ -303,6 +303,170 @@ class MasterSkuController extends Controller
         }
     }
 
+    /** Kolom yang diisi per size di form edit produk */
+    private const PRODUCT_SIZE_FIELDS = ['size', 'size_token', 'price', 'cost_price', 'standard_weight_gram', 'min_stock', 'status'];
+
+    /**
+     * Semua SKU satu produk: nama produk + versi + sub versi + kategori size, sama dengan
+     * pengelompokan di daftar Master SKU. Size NONAKTIF ikut supaya bisa diaktifkan lagi.
+     */
+    private function productSkus(string $productName, string $version, string $subVersion, string $category)
+    {
+        return MasterSku::where('product_name', $productName)
+            ->where('version', $version)
+            ->where('size_category', $category)
+            ->when($subVersion === '',
+                fn ($q) => $q->where(fn ($w) => $w->whereNull('sub_version')->orWhere('sub_version', '')),
+                fn ($q) => $q->where('sub_version', $subVersion))
+            ->get()
+            ->sortBy(fn (MasterSku $sku) => [self::sizeOrder($sku->size), $sku->size])
+            ->values();
+    }
+
+    /** Urutan size yang biasa dipakai (S, M, L, XL, ...); size lain di belakang */
+    private static function sizeOrder(?string $size): int
+    {
+        $order = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', 'XXXL', '3XL', '4XL', '5XL'];
+        $index = array_search(strtoupper(trim((string) $size)), $order, true);
+
+        return $index === false ? 100 : $index;
+    }
+
+    /** Form edit semua size satu produk sekaligus */
+    public function editProduct(Request $request)
+    {
+        $group = $request->validate([
+            'nama' => ['required', 'string', 'max:255'],
+            'versi' => ['nullable', 'string', 'max:50'],
+            'sub' => ['nullable', 'string', 'max:50'],
+            'kategori' => ['required', 'string', 'max:20'],
+        ]);
+        $group = ['nama' => $group['nama'], 'versi' => (string) ($group['versi'] ?? ''), 'sub' => (string) ($group['sub'] ?? ''), 'kategori' => $group['kategori']];
+
+        $skus = $this->productSkus($group['nama'], $group['versi'], $group['sub'], $group['kategori']);
+        abort_if($skus->isEmpty(), 404);
+
+        $stock = StockActive::whereIn('sku', $skus->pluck('sku'))->groupBy('sku')->selectRaw('sku, SUM(qty) as qty')->pluck('qty', 'sku');
+        $articles = $skus->pluck('article')->unique()->values();
+
+        return view('admin.master-skus.edit-product', [
+            'group' => $group,
+            'skus' => $skus,
+            'stock' => $stock,
+            'first' => $skus->first(),
+            // Article dipakai bersama kalau semua size sama; kalau berbeda, kosongkan agar tidak diubah
+            'sharedArticle' => $articles->count() === 1 ? $articles->first() : null,
+            'articleList' => $articles->implode(', '),
+        ]);
+    }
+
+    /** Simpan semua size satu produk dalam satu transaksi */
+    public function updateProduct(Request $request)
+    {
+        $validated = $request->validate([
+            'group.nama' => ['required', 'string', 'max:255'],
+            'group.versi' => ['nullable', 'string', 'max:50'],
+            'group.sub' => ['nullable', 'string', 'max:50'],
+            'group.kategori' => ['required', 'string', 'max:20'],
+            'product_name' => ['required', 'string', 'max:255'],
+            'article' => ['nullable', 'string', 'max:100'],
+            'version' => ['required', 'string', 'max:50'],
+            'sub_version' => ['nullable', 'string', 'max:50'],
+            'size_category' => ['required', 'in:DEWASA,KIDS,TEENS'],
+            'sizes' => ['required', 'array', 'min:1', 'max:50'],
+            'sizes.*.size' => ['required', 'string', 'max:20'],
+            'sizes.*.size_token' => ['nullable', 'string', 'max:50'],
+            'sizes.*.price' => ['required', 'integer', 'min:0'],
+            'sizes.*.cost_price' => ['nullable', 'integer', 'min:0'],
+            'sizes.*.standard_weight_gram' => ['required', 'integer', 'min:0'],
+            'sizes.*.min_stock' => ['required', 'integer', 'min:0'],
+            'sizes.*.status' => ['required', 'in:AKTIF,NONAKTIF'],
+        ], [
+            'sizes.*.size.required' => 'Size wajib diisi di setiap baris.',
+            'sizes.*.price.required' => 'Harga jual wajib diisi di setiap size.',
+            'sizes.*.standard_weight_gram.required' => 'Berat wajib diisi di setiap size.',
+            'sizes.*.min_stock.required' => 'Stok minimum wajib diisi di setiap size.',
+        ]);
+
+        $group = $validated['group'];
+        $skus = $this->productSkus($group['nama'], (string) ($group['versi'] ?? ''), (string) ($group['sub'] ?? ''), $group['kategori'])->keyBy('id');
+        $posted = $validated['sizes'];
+
+        // Hanya SKU milik produk ini yang boleh diubah lewat form ini
+        $unknown = array_diff(array_keys($posted), $skus->keys()->all());
+        if ($skus->isEmpty() || $unknown) {
+            return back()->withInput()->withErrors(['sizes' => 'Data size sudah berubah sejak halaman dibuka. Muat ulang halaman ini lalu coba lagi.']);
+        }
+
+        $sizes = collect($posted)->map(fn ($row) => strtoupper(trim($row['size'])));
+        if ($sizes->duplicates()->isNotEmpty()) {
+            return back()->withInput()->withErrors(['sizes' => 'Size ' . $sizes->duplicates()->unique()->implode(', ') . ' dipakai lebih dari sekali. Setiap SKU harus punya size berbeda.']);
+        }
+
+        $shared = [
+            'product_name' => trim($validated['product_name']),
+            'version' => trim($validated['version']),
+            'sub_version' => ($sub = trim((string) ($validated['sub_version'] ?? ''))) === '' ? null : $sub,
+            'size_category' => $validated['size_category'],
+        ];
+        $article = trim((string) ($validated['article'] ?? ''));
+        if ($article !== '') {
+            $shared['article'] = $article;
+        }
+
+        // Nama/versi/kategori diganti ke produk yang sudah ada: size-nya tidak boleh bentrok
+        $clash = $this->productSkus($shared['product_name'], $shared['version'], (string) $shared['sub_version'], $shared['size_category'])
+            ->reject(fn (MasterSku $sku) => isset($posted[$sku->id]))
+            ->filter(fn (MasterSku $sku) => $sizes->contains(strtoupper(trim($sku->size))));
+        if ($clash->isNotEmpty()) {
+            return back()->withInput()->withErrors(['product_name' => 'Produk dengan nama, versi, dan kategori ini sudah punya size '
+                . $clash->pluck('size')->implode(', ') . ' (' . $clash->pluck('sku')->implode(', ') . '). Pakai nama atau versi lain.']);
+        }
+
+        $old = [];
+        $new = [];
+        DB::transaction(function () use ($skus, $posted, $shared, &$old, &$new) {
+            foreach ($posted as $id => $row) {
+                $sku = $skus[$id];
+                $values = $shared + collect($row)->only(self::PRODUCT_SIZE_FIELDS)->all();
+                $values['size'] = trim($values['size']);
+                $values['size_token'] = ($token = trim((string) ($values['size_token'] ?? ''))) === '' ? null : $token;
+                $values['cost_price'] = (int) ($values['cost_price'] ?? 0);
+
+                $sku->fill($values);
+                $dirty = $sku->getDirty();
+                if (!$dirty) {
+                    continue;
+                }
+                $old[$sku->sku] = array_intersect_key($sku->getOriginal(), $dirty);
+                $new[$sku->sku] = $dirty;
+                $sku->save();
+            }
+
+            if ($new) {
+                AuditTrail::create([
+                    'user_id' => auth()->id(),
+                    'action' => 'UPDATE',
+                    'module' => 'MASTER_SKU',
+                    'old_values' => $old,
+                    'new_values' => ['produk' => $shared['product_name'], 'sku' => $new],
+                    'ip_address' => request()->ip(),
+                ]);
+            }
+        });
+
+        $redirect = redirect()->route('master-skus.product.edit', [
+            'nama' => $shared['product_name'],
+            'versi' => $shared['version'],
+            'sub' => (string) $shared['sub_version'],
+            'kategori' => $shared['size_category'],
+        ]);
+
+        return $new
+            ? $redirect->with('success', count($new) . ' dari ' . count($posted) . ' size diperbarui (' . $this->skuList(array_keys($new)) . ').')
+            : $redirect->with('success', 'Tidak ada perubahan.');
+    }
+
     public function destroy(Request $request, $id)
     {
         $sku = MasterSku::findOrFail($id);

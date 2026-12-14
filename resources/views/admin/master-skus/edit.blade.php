@@ -11,7 +11,9 @@
             </a>
             <div>
                 <h2 class="font-semibold text-xl text-white leading-tight">Edit SKU: {{ $sku->sku }}</h2>
-                <p class="text-sm text-slate-400 mt-1">Perbarui informasi produk</p>
+                <p class="text-sm text-slate-400 mt-1">Perbarui informasi produk ·
+                    <a href="{{ route('master-skus.product.edit', ['nama' => $sku->product_name, 'versi' => (string) $sku->version, 'sub' => (string) $sku->sub_version, 'kategori' => $sku->size_category]) }}"
+                        class="text-cyan-400 hover:text-cyan-300 font-semibold">Edit semua size produk ini sekaligus</a></p>
             </div>
         </div>
     </x-slot>
