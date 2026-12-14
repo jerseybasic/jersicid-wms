@@ -23,3 +23,31 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# ============================================
+# Cache browser untuk file statis (Apache 2.4, mod_headers). Server tanpa modul ini mengabaikannya.
+# - /build/assets: nama file berisi hash, berubah setiap build -> aman disimpan 1 tahun.
+# - /images: 7 hari.
+# - sw.js & offline.html: selalu dicek ulang supaya pembaruan service worker langsung terpakai.
+# ============================================
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+    AddType font/woff2 .woff2
+</IfModule>
+
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    <ElseIf "%{REQUEST_URI} =~ m#^/images/#">
+        Header set Cache-Control "public, max-age=604800"
+    </ElseIf>
+    <ElseIf "%{REQUEST_URI} =~ m#^/(sw\.js|offline\.html|manifest\.webmanifest)$#">
+        Header set Cache-Control "no-cache"
+    </ElseIf>
+</IfModule>
+
+# Kompres teks (CSS/JS/SVG/JSON) bila server belum melakukannya
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/css application/javascript text/javascript image/svg+xml application/json application/manifest+json
+</IfModule>
