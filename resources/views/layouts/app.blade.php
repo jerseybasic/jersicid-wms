@@ -761,12 +761,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                 </svg>
-                                @if ($workTotal > 0)
-                                    <span data-work-badge
-                                        class="absolute -top-1 -right-1 min-w-[1.25rem] h-5 px-1 bg-gradient-to-br from-red-500 to-pink-600 text-on-accent text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-slate-900 shadow-lg shadow-red-500/50">
-                                        {{ $workTotal > 99 ? '99+' : $workTotal }}
-                                    </span>
-                                @endif
+                                <span data-work-badge-slot class="contents"><x-work-bell-badge :total="$workTotal" /></span>
                             </button>
 
                             <!-- Daftar pekerjaan yang menunggu (Tugas Hari Ini) -->
@@ -778,31 +773,8 @@
                                 x-transition:leave-end="opacity-0 scale-95"
                                 class="work-dropdown bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden"
                                 x-cloak>
-                                <div class="bg-gradient-to-br from-slate-800 to-slate-900 border-b border-slate-700 px-5 py-4">
-                                    <h3 class="text-sm font-bold text-white">Tugas Hari Ini</h3>
-                                    <p class="text-xs text-slate-400">
-                                        {{ $workTotal > 0 ? $workTotal . ' pekerjaan menunggu' : 'Tidak ada pekerjaan yang menunggu' }}
-                                    </p>
-                                </div>
-
-                                <div class="max-h-96 overflow-y-auto custom-scrollbar">
-                                    @forelse (collect($workItems)->where('count', '>', 0) as $item)
-                                        <a href="{{ $item['url'] }}"
-                                            class="flex items-center justify-between gap-3 px-5 py-3 border-b border-slate-800 hover:bg-slate-800/50 transition-colors">
-                                            <span class="min-w-0">
-                                                <span class="block text-sm text-white font-medium truncate">{{ $item['label'] }}</span>
-                                                <span class="block text-xs text-slate-400 truncate">{{ $item['hint'] }}</span>
-                                            </span>
-                                            <span class="flex-shrink-0 min-w-[2rem] px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-400 text-sm font-bold text-center">
-                                                {{ $item['count'] }}
-                                            </span>
-                                        </a>
-                                    @empty
-                                        <div class="px-5 py-10 text-center">
-                                            <p class="text-sm text-emerald-400 font-medium">Semua beres</p>
-                                            <p class="text-xs text-slate-500 mt-1">Tidak ada order, PO, atau opname yang menunggu.</p>
-                                        </div>
-                                    @endforelse
+                                <div data-work-list data-work-poll="{{ route('work-queue.poll') }}">
+                                    <x-work-bell-list :items="$workItems" :total="$workTotal" />
                                 </div>
 
                                 <div class="bg-slate-800/50 border-t border-slate-700 px-5 py-3">

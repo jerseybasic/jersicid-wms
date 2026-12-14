@@ -8,6 +8,7 @@ import { initMotion } from './motion.js';
 import { initLiveSearch } from './live-search.js';
 import { initBusy } from './busy.js';
 import { initScanQueue } from './scan-queue.js';
+import { initWorkPoll } from './work-poll.js';
 
 // ============================================
 // TEMA - Terang / Gelap / Sistem
@@ -162,6 +163,7 @@ Alpine.start();
 initLiveSearch();
 initBusy();
 initScanQueue();
+initWorkPoll();
 
 // ============================================
 // MODE APLIKASI (PWA ringan) + PITA "OFFLINE"

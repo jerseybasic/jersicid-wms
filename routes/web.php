@@ -379,6 +379,9 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])
         Route::post('/test-connection', [PrinterController::class, 'testConnection'])->name('printer.test');
     });
 
+// Lonceng "Tugas Hari Ini" diperbarui otomatis (resources/js/work-poll.js)
+Route::get('/tugas/ringkas', \App\Http\Controllers\WorkQueuePollController::class)->middleware('auth')->name('work-queue.poll');
+
 // Tugas staf (tampilan HP), cetak label dari browser, QR perintah, dan tutup kiriman harian
 Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])
     ->prefix('gudang')

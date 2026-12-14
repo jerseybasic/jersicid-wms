@@ -722,6 +722,18 @@ button.is-busy::before {
     0% { box-shadow: inset 0 0 0 2px rgb(var(--c-emerald-500)); background-color: rgb(var(--c-emerald-500) / 0.22); }
 }
 
+/* Lonceng bergoyang sekali saat pekerjaan baru masuk (resources/js/work-poll.js) */
+@media (prefers-reduced-motion: no-preference) {
+    .bell-ring svg { animation: bell-ring 0.6s ease-in-out; transform-origin: 50% 10%; }
+}
+
+@keyframes bell-ring {
+    20% { transform: rotate(14deg); }
+    40% { transform: rotate(-12deg); }
+    60% { transform: rotate(8deg); }
+    80% { transform: rotate(-4deg); }
+}
+
 /* Pita "Offline" di bawah layar saat HP kehilangan koneksi (resources/js/app.js) */
 .offline-ribbon {
     position: fixed;

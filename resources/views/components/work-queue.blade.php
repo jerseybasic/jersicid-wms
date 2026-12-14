@@ -18,7 +18,7 @@
     $waiting = collect($items)->where('count', '>', 0);
 @endphp
 
-<div {{ $attributes->merge(['class' => 'card p-4 lg:p-5']) }}>
+<div data-work-queue {{ $attributes->merge(['class' => 'card p-4 lg:p-5']) }}>
     <div class="flex items-center justify-between gap-3 mb-4">
         <div>
             <h3 class="text-base font-bold text-white">Tugas Hari Ini</h3>
