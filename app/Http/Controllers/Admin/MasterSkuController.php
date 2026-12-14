@@ -78,6 +78,10 @@ class MasterSkuController extends Controller
 {
     private const IMPORT_CACHE_MINUTES = 60;
 
+    private const SIDE_CACHE_KEY = 'master-skus.index.side.v1';
+
+    private const SIDE_CACHE_SECONDS = 30;
+
     public function index(Request $request)
     {
         // Group by product_name + version (lebih akurat daripada article)
@@ -124,14 +128,44 @@ class MasterSkuController extends Controller
 
         $articles = $articleQuery->orderBy('master_skus.product_name')->paginate(20);
 
-        // Stats
+        // Ringkasan (kartu angka, Top 10, stok menipis) tidak bergantung pada filter. Saat pencarian
+        // langsung (setiap ketikan memuat ulang daftar) dipakai hasil terakhir yang disimpan maksimal
+        // 30 detik, jadi mengetik tidak menjalankan ulang query agregat. Buka/muat ulang halaman selalu segar.
+        $side = $request->header('X-Live-Search')
+            ? Cache::get(self::SIDE_CACHE_KEY) ?? $this->sidePanels()
+            : $this->sidePanels();
+        ['stats' => $stats, 'topProducts' => $topProducts, 'lowStockProducts' => $lowStockProducts] = $side;
+
+        $recentImports = MasterSkuRemoval::recentImports();
+
+        return view('admin.master-skus.index', compact('articles', 'stats', 'topProducts', 'lowStockProducts', 'recentImports'));
+    }
+
+    /**
+     * Kartu angka, Top 10 stok terbanyak, dan daftar stok menipis di halaman Master SKU.
+     * Stok per SKU dijumlahkan sekali (subquery GROUP BY), bukan subquery SUM untuk setiap baris SKU.
+     */
+    private function sidePanels(): array
+    {
+        $stockPerSku = DB::table('stock_actives')
+            ->select('sku', DB::raw('SUM(qty) as qty'))
+            ->groupBy('sku');
+
+        $counts = DB::table('master_skus')
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("SUM(CASE WHEN status = 'AKTIF' THEN 1 ELSE 0 END) as aktif")
+            ->selectRaw("SUM(CASE WHEN status = 'NONAKTIF' THEN 1 ELSE 0 END) as nonaktif")
+            ->first();
+
         $stats = [
-            'total' => MasterSku::count(),
-            'aktif' => MasterSku::where('status', 'AKTIF')->count(),
-            'nonaktif' => MasterSku::where('status', 'NONAKTIF')->count(),
-            'low_stock' => MasterSku::where('status', 'AKTIF')
-                ->whereRaw('min_stock > 0')
-                ->whereRaw('COALESCE((SELECT SUM(qty) FROM stock_actives WHERE stock_actives.sku = master_skus.sku), 0) <= min_stock')
+            'total' => (int) $counts->total,
+            'aktif' => (int) $counts->aktif,
+            'nonaktif' => (int) $counts->nonaktif,
+            'low_stock' => DB::table('master_skus')
+                ->leftJoinSub($stockPerSku, 'stock', 'stock.sku', '=', 'master_skus.sku')
+                ->where('master_skus.status', 'AKTIF')
+                ->where('master_skus.min_stock', '>', 0)
+                ->whereRaw('COALESCE(stock.qty, 0) <= master_skus.min_stock')
                 ->count(),
         ];
 
@@ -166,9 +200,10 @@ class MasterSkuController extends Controller
             ->limit(20)
             ->get();
 
-        $recentImports = MasterSkuRemoval::recentImports();
+        $side = compact('stats', 'topProducts', 'lowStockProducts');
+        Cache::put(self::SIDE_CACHE_KEY, $side, self::SIDE_CACHE_SECONDS);
 
-        return view('admin.master-skus.index', compact('articles', 'stats', 'topProducts', 'lowStockProducts', 'recentImports'));
+        return $side;
     }
 
     /**
