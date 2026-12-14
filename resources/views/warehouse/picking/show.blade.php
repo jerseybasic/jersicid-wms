@@ -121,9 +121,9 @@
 
                             @unless ($complete)
                                 <form method="POST" action="{{ route('gudang.picking.missing', [$session->id, $item->id]) }}"
-                                    onsubmit="return confirm(@js('Barang ' . $item->sku . ' benar-benar tidak ada di rak ' . $item->bin_code . '? Stok rak itu akan dinolkan, lalu sistem mencari rak lain atau menunda order ini (Menunggu stok).'))">
+                                    onsubmit="return confirm(@js('Sisa ' . ($item->qty_ordered - $item->qty_picked) . ' pcs ' . $item->sku . ' tidak ada di rak ' . $item->bin_code . '? Ambil dulu yang ada. Stok rak itu ditahan sampai dicek supervisor, lalu sistem mencari rak lain. Kalau tidak ada, order ini ditunda (Menunggu stok) dan tidak ikut dikirim.'))">
                                     @csrf
-                                    <button type="submit" class="text-xs text-amber-400 hover:text-amber-300 underline">Barang tidak ada di rak</button>
+                                    <button type="submit" class="text-xs text-amber-400 hover:text-amber-300 underline">Barang kurang / tidak ada di rak</button>
                                 </form>
                             @endunless
 

@@ -41,6 +41,8 @@ class BigSellerOrderImport
             throw new \InvalidArgumentException('Kolom ' . implode(', ', $missing) . ' tidak ditemukan. Pastikan file berasal dari ekspor pesanan BigSeller.');
         }
 
+        $trackingColumns = self::trackingColumns($header);
+
         $orders = [];
         foreach ($rows as $row) {
             $r = [];
@@ -62,7 +64,7 @@ class BigSellerOrderImport
                 'customer_phone' => $r['Nomor Telepon'] ?? null,
                 'shipping_address' => $r['Alamat Lengkap'] ?? null,
                 'courier' => $r['Jasa Kirim yang Dipilih Pembeli'] ?? ($r['Nama Jasa Kirim'] ?? null),
-                'tracking_number' => $this->firstOf($r, self::TRACKING_COLUMNS),
+                'tracking_number' => $this->firstOf($r, $trackingColumns),
                 'ordered_at' => $r['Waktu Pesanan Dibuat'] ?? null,
                 'paid_at' => $this->firstOf($r, self::PAID_COLUMNS),
                 'ship_by' => $this->firstOf($r, self::DEADLINE_COLUMNS),
@@ -308,6 +310,21 @@ class BigSellerOrderImport
         return [null, $raw
             ? "Waktu \"{$raw}\" di file tidak terbaca, jadi batas kirim dihitung dari waktu import."
             : 'File tidak berisi waktu pesanan, jadi batas kirim dihitung dari waktu import.'];
+    }
+
+    /**
+     * Kolom resi di file ini: nama yang dikenal dulu, lalu kolom lain yang namanya memuat resi/tracking/AWB
+     * (mis. "Nomor Resi Pengiriman" atau "Tracking No."), supaya resi tetap terbaca walau BigSeller
+     * mengganti nama kolomnya. Kolom waktu, status, atau biaya pengiriman tidak ikut.
+     */
+    public static function trackingColumns(array $header): array
+    {
+        $known = array_values(array_intersect(self::TRACKING_COLUMNS, $header));
+        $similar = array_values(array_filter($header, fn ($name) => !in_array($name, $known, true)
+            && preg_match('/\b(resi|tracking|awb|pelacakan|waybill)\b/i', $name)
+            && !preg_match('/waktu|tanggal|status|ongkos|biaya|jenis|metode/i', $name)));
+
+        return [...$known, ...$similar];
     }
 
     /** Sama dengan resi yang di-scan di meja packing: huruf besar, tanpa spasi */

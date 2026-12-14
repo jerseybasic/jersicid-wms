@@ -174,6 +174,7 @@ Route::middleware(['auth', 'role:OWNER,SUPERVISOR,ADMIN_GUDANG,STAFF_GUDANG'])->
     Route::get('/create', [OutboundController::class, 'create'])->name('outbound.create');
     Route::get('/import', [OrderImportController::class, 'create'])->name('outbound.import');
     Route::post('/import/preview', [OrderImportController::class, 'preview'])->name('outbound.import.preview');
+    Route::post('/import/resi', [OrderImportController::class, 'resiOnly'])->name('outbound.import.resi');
     Route::post('/import/map', [OrderImportController::class, 'map'])->name('outbound.import.map');
     Route::get('/import/pratinjau/{token}', [OrderImportController::class, 'show'])->name('outbound.import.show');
     Route::post('/import', [OrderImportController::class, 'store'])->name('outbound.import.store');
