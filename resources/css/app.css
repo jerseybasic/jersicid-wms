@@ -1,3 +1,5 @@
+@import '@fontsource-variable/inter/index.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -484,30 +486,24 @@ html.pt-enter #main-content > * {
    Sidebar dan header diberi nama sendiri supaya tetap diam di tempat; hanya isi yang berganti.
    Browser lama mengabaikan aturan ini (pindah halaman biasa). Mati saat "kurangi gerakan".
    ============================================ */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-        navigation: auto;
-    }
+/* Aturan @view-transition sendiri ada di <x-view-transition> (inline di <head>): bila hanya di file CSS ini,
+   Chrome sering membatalkan transisi pada halaman besar. */
+::view-transition-group(root),
+::view-transition-group(app-sidebar),
+::view-transition-group(app-header) {
+    animation-duration: 0.18s;
+}
 
-    ::view-transition-group(root) {
-        animation-duration: 0.18s;
-    }
-
-    @media (min-width: 1024px) {
-        .app-sidebar {
-            view-transition-name: app-sidebar;
-        }
-    }
-
-    .app-header {
-        view-transition-name: app-header;
-    }
-
-    ::view-transition-group(app-sidebar),
-    ::view-transition-group(app-header) {
-        animation-duration: 0.18s;
+@media (min-width: 1024px) {
+    .app-sidebar {
+        view-transition-name: app-sidebar;
     }
 }
+
+.app-header {
+    view-transition-name: app-header;
+}
+
 
 /* ============================================
    TANDA SEDANG BEKERJA (resources/js/busy.js)
@@ -732,6 +728,11 @@ button.is-busy::before {
 
 /* Halaman/daftar kosong yang membantu (resources/views/components/empty-state.blade.php) */
 .empty-state {
+    /* Di dalam tabel yang bisa digeser (HP): tetap di layar dan selebar layar, bukan selebar tabel */
+    position: sticky;
+    left: 0;
+    width: min(100%, calc(100vw - 3rem));
+    white-space: normal;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -753,6 +754,7 @@ button.is-busy::before {
 .empty-state-icon svg { width: 1.75rem; height: 1.75rem; }
 
 .empty-state-title {
+    max-width: 26rem;
     font-size: 0.9375rem;
     font-weight: 700;
     color: rgb(var(--c-slate-200));

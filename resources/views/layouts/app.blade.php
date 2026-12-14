@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="utf-8">
+    <x-view-transition />
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'JERSIC.ID WMS') }}</title>
@@ -13,11 +14,8 @@
     <x-theme-script />
     <x-motion-script />
 
-    {{-- Font Inter cukup dari satu sumber. Dulu dimuat dua kali (Google Fonts + Bunny), jadi HP mengunduh font ganda.
-         Bunny dipilih karena sudah dipakai halaman login dan punya ketebalan 800 (font-extrabold). Tidak memblokir tampilan. --}}
-    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800&display=swap"></noscript>
+    {{-- Font Inter dibundel sendiri (resources/css/app.css, @fontsource-variable/inter): tanpa koneksi ke server
+         font luar, satu file variabel untuk semua ketebalan, dan hanya huruf Latin yang diunduh. --}}
 
     {{-- Navigasi instan (Speculation Rules, Chrome/Edge Android & desktop): halaman tujuan diambil lebih dulu
          saat link disentuh/ditunjuk, jadi saat diklik sudah siap. Hanya "prefetch" (HTML saja, tidak menjalankan
