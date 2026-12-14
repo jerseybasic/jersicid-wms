@@ -202,13 +202,22 @@
 
                     (result.items || []).forEach((item) => {
                         document.querySelectorAll('[data-scan-qty="' + item.id + '"]').forEach((el) => {
-                            if ('value' in el && el.tagName === 'INPUT') {
+                            const isInput = 'value' in el && el.tagName === 'INPUT';
+                            const changed = String(isInput ? el.value : el.textContent.trim()) !== String(item.qty);
+                            if (isInput) {
                                 el.value = item.qty;
                             } else {
                                 el.textContent = item.qty;
                             }
                             if (item.class) {
                                 el.className = item.class;
+                            }
+                            // Mikro-animasi: angka "melompat" dan baris barang berkilat hijau sesaat,
+                            // supaya mata langsung tahu barang mana yang barusan masuk (CSS di app.css).
+                            if (changed && result.ok) {
+                                this.pulse(el, 'scan-bump');
+                                const row = el.closest('[data-scan-row], tr');
+                                if (row) this.pulse(row, 'scan-flash');
                             }
                         });
                     });
@@ -242,6 +251,13 @@
                         this.message = result.message + ' Semua item selesai.';
                         setTimeout(() => window.location.reload(), 1200);
                     }
+                },
+
+                pulse(el, cls) {
+                    el.classList.remove(cls);
+                    void el.offsetWidth; // mulai ulang animasi bila barang yang sama di-scan lagi
+                    el.classList.add(cls);
+                    el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
                 },
 
                 beep(ok) {

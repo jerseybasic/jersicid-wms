@@ -135,7 +135,7 @@
             <div class="divide-y divide-slate-800">
                 @foreach ($session->items as $item)
                     @php $complete = $item->qty_packed >= $item->qty_ordered; @endphp
-                    <div class="p-4 space-y-3 {{ $complete ? 'opacity-60' : '' }}">
+                    <div data-scan-row class="p-4 space-y-3 {{ $complete ? 'opacity-60' : '' }}">
                         <div class="flex gap-3">
                             <div class="flex-1 min-w-0">
                                 <p class="font-mono text-sm font-bold text-white break-all">{{ $item->sku }}</p>

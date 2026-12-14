@@ -70,7 +70,7 @@
             <div class="divide-y divide-slate-800">
                 @foreach ($pickList as $row)
                     @php $complete = $row['qty_picked'] >= $row['qty_ordered']; @endphp
-                    <div class="p-4 space-y-3 {{ $complete ? 'opacity-60' : '' }}">
+                    <div data-scan-row class="p-4 space-y-3 {{ $complete ? 'opacity-60' : '' }}">
                     <div class="flex gap-3">
                         <div class="shrink-0 w-20">
                             <p class="text-[11px] text-slate-500 uppercase">Rak</p>

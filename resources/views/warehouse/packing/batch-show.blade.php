@@ -157,7 +157,7 @@
                     <div class="divide-y divide-slate-800 border-t border-slate-800">
                         @foreach ($session->items as $item)
                             @php $itemDone = $item->qty_packed >= $item->qty_ordered; @endphp
-                            <div class="px-4 py-3 flex items-center gap-3 {{ $itemDone ? 'opacity-60' : '' }}">
+                            <div data-scan-row class="px-4 py-3 flex items-center gap-3 {{ $itemDone ? 'opacity-60' : '' }}">
                                 <div class="flex-1 min-w-0">
                                     <p class="font-mono text-sm font-bold text-white break-all">{{ $item->sku }}</p>
                                     <p class="text-xs text-slate-400 truncate">{{ $item->masterSku?->product_name }}</p>
