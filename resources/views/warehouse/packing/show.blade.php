@@ -166,11 +166,13 @@
 
                             <details class="text-xs text-slate-400">
                                 <summary class="cursor-pointer select-none text-amber-400">Ada masalah dengan barang ini?</summary>
-                                <form method="POST" action="{{ route('gudang.packing.problem', [$session->id, $item->id]) }}" class="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <form method="POST" action="{{ route('gudang.packing.problem', [$session->id, $item->id]) }}" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     @csrf
                                     @foreach ($problems as $reason => $label)
                                         <button type="submit" name="reason" value="{{ $reason }}"
-                                            onclick="return confirm(@js('Laporkan 1 pcs ' . $item->sku . ': ' . strtolower($label) . '? Barang penggantinya perlu diambil dari rak.'))"
+                                            onclick="return confirm(@js($reason === 'HABIS'
+                                                ? $item->sku . ' kurang dan di rak juga tidak ada? Sistem mencari rak lain. Kalau tidak ada, order ini ditunda (Menunggu stok) dan tidak ikut dikirim.'
+                                                : 'Laporkan 1 pcs ' . $item->sku . ': ' . strtolower($label) . '? Barang penggantinya perlu diambil dari rak.'))"
                                             class="py-2 px-3 bg-slate-800 hover:bg-amber-600 border border-slate-700 text-slate-200 font-semibold rounded-lg">{{ $label }}</button>
                                     @endforeach
                                 </form>

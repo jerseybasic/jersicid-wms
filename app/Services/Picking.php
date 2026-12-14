@@ -499,10 +499,13 @@ class Picking
         $picked = (int) $session->items()->sum('qty_picked');
 
         // Packing yang sudah mulai (menunggu barang pengganti) ikut diulang
+        // Keranjangnya keluar dari packing gabungan; keranjang lain tetap bisa selesai
         if ($packing = $order->packingSession()->where('status', '!=', 'COMPLETED')->first()) {
             $order->items()->update(['qty_packed' => 0]);
+            $packingBatch = $packing->batch;
             $packing->items()->delete();
             $packing->delete();
+            Packing::refreshBatch($packingBatch);
         }
 
         self::cancel($session, $userId, $ip);

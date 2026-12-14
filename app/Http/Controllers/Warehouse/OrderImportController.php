@@ -63,6 +63,42 @@ class OrderImportController extends Controller
     }
 
     /**
+     * Isi resi saja dari file ekspor BigSeller, tanpa pratinjau: dipakai dari layar packing gabungan saat
+     * pesanan diimpor sebelum BigSeller mengeluarkan resinya. Hanya resi yang masih kosong yang diisi;
+     * pesanan baru, perubahan item, dan pembatalan tetap lewat Import BigSeller biasa.
+     */
+    public function resiOnly(Request $request, BigSellerOrderImport $import)
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+        ], [
+            'file.required' => 'Pilih file ekspor pesanan BigSeller yang sudah berisi resi.',
+            'file.mimes' => 'File harus Excel (.xlsx/.xls) atau CSV dari ekspor BigSeller.',
+        ]);
+
+        try {
+            $orders = $import->parse($request->file('file')->getRealPath());
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            return back()->with('error', 'File tidak bisa dibaca: ' . safe_error_message($e));
+        }
+
+        $filled = [];
+        foreach ($orders as $data) {
+            if (!empty($data['resi_fill']) && $this->fillResi($data, $request)) {
+                $filled[] = $data['order_number'];
+            }
+        }
+
+        if (!$filled) {
+            return back()->with('error', 'Tidak ada resi yang diisi. Pastikan file berisi kolom Nomor Resi untuk pesanan yang resinya masih kosong di WMS.');
+        }
+
+        return back()->with('success', count($filled) . ' resi diisi otomatis dari file (' . implode(', ', $filled) . ').');
+    }
+
+    /**
      * Simpan pemetaan SKU marketplace yang diisi di pratinjau, lalu periksa ulang pesanan tanpa upload ulang.
      */
     public function map(Request $request, BigSellerOrderImport $import)

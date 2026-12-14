@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Warehouse;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\PackingBatch;
 use App\Models\PackingSession;
 use App\Models\PackingSessionItem;
 use App\Models\PickingSession;
@@ -20,6 +21,7 @@ class PackingController extends Controller
         'RUSAK' => 'Rusak / cacat',
         'SALAH' => 'Salah barang / ukuran',
         'KURANG' => 'Tidak ada di keranjang',
+        'HABIS' => 'Stok fisik habis, tunda order',
     ];
 
     public function index(Request $request)
@@ -301,13 +303,19 @@ class PackingController extends Controller
      * "Ada masalah" pada satu barang saat packing: rusak, salah barang/ukuran, atau kurang di keranjang.
      * 1 pcs dikeluarkan, order kembali ke picking untuk mengambil penggantinya, dan packing
      * dilanjutkan setelah pengganti diambil.
+     *
+     * HABIS: barangnya kurang dan di rak juga tidak ada, padahal stok di sistem masih ada. Dicatat sebagai
+     * "barang tidak ada di rak" (stok rak ditahan sampai dicek supervisor). Jika rak lain masih punya stok,
+     * penggantinya diambil dari sana; jika tidak, order ditunda (Menunggu stok) dan keluar dari packing,
+     * jadi keranjang lain di packing gabungan tetap bisa selesai dan dikirim.
      */
     public function problem(Request $request, $sessionId, $itemId)
     {
         $validated = $request->validate(['reason' => ['required', 'in:' . implode(',', array_keys(self::PROBLEMS))]]);
+        $reason = $validated['reason'];
 
         try {
-            [$session, $pickItem] = DB::transaction(function () use ($sessionId, $itemId, $validated, $request) {
+            [$session, $pickItem, $missing] = DB::transaction(function () use ($sessionId, $itemId, $reason, $request) {
                 $session = PackingSession::with('order')->lockForUpdate()->findOrFail($sessionId);
                 $item = $session->items()->lockForUpdate()->findOrFail($itemId);
 
@@ -321,9 +329,13 @@ class PackingController extends Controller
                 $picking = PickingSession::with('order', 'batch')->lockForUpdate()->findOrFail($session->picking_session_id);
                 // Item bisa diambil dari beberapa rak: keluarkan dari baris rak yang terakhir diambil
                 $pickItem = $picking->items()->where('order_item_id', $item->order_item_id)->where('qty_picked', '>', 0)
-                    ->orderByDesc('updated_at')->lockForUpdate()->firstOrFail();
+                    ->orderByDesc('updated_at')->lockForUpdate()->first();
+                if (!$pickItem) {
+                    throw new \RuntimeException("{$item->sku} belum ada yang diambil.");
+                }
 
-                Picking::replaceOne($picking, $pickItem, $validated['reason'], auth()->id(), $request->ip());
+                // Stok habis = barangnya memang tidak ada (tidak ikut dikemas), jadi diperlakukan seperti kurang di keranjang
+                Picking::replaceOne($picking, $pickItem, $reason === 'HABIS' ? 'KURANG' : $reason, auth()->id(), $request->ip());
 
                 // Barang yang dikeluarkan tidak lagi dihitung sebagai sudah dikemas
                 $picked = (int) $picking->items()->where('order_item_id', $item->order_item_id)->sum('qty_picked');
@@ -335,20 +347,39 @@ class PackingController extends Controller
                     'user_id' => auth()->id(),
                     'action' => 'PACK_PROBLEM',
                     'module' => 'PACKING',
-                    'new_values' => json_encode(['session_number' => $session->session_number, 'sku' => $item->sku, 'reason' => $validated['reason']]),
+                    'new_values' => json_encode(['session_number' => $session->session_number, 'sku' => $item->sku, 'reason' => $reason]),
                     'ip_address' => $request->ip(),
                 ]);
 
-                return [$session, $pickItem];
+                $missing = $reason === 'HABIS'
+                    ? Picking::reportMissing($picking, $pickItem->fresh(), auth()->id(), $request->ip())
+                    : null;
+
+                return [$session, $pickItem->fresh(), $missing];
             });
         } catch (\RuntimeException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        $aside = ['RUSAK' => 'Sisihkan barang yang rusak. ', 'SALAH' => 'Kembalikan barang yang salah ke raknya. ', 'KURANG' => ''][$validated['reason']];
+        // Dari packing gabungan: tetap di layar gabungan supaya keranjang lain langsung lanjut
+        $batchId = $request->boolean('from_batch') && PackingBatch::whereKey($session->packing_batch_id)->exists() ? $session->packing_batch_id : null;
+        $backTo = $batchId
+            ? redirect()->route('gudang.packing-batch.show', $batchId)
+            : redirect()->route('gudang.packing.show', $session->id);
 
-        return redirect()->route('gudang.packing.show', $session->id)
-            ->with('success', "{$aside}Ambil 1 pcs {$pickItem->sku} pengganti di rak {$pickItem->bin_code}, lalu lanjutkan packing.");
+        if ($missing) {
+            [$message, $newBin] = $missing;
+            if (!$newBin) {
+                // Order ditunda dan sesi packingnya sudah dihapus
+                return ($batchId ? $backTo : redirect()->route('gudang.tugas'))->with('success', $message);
+            }
+
+            return $backTo->with('success', "{$message} Setelah penggantinya diambil, lanjutkan packing.");
+        }
+
+        $aside = ['RUSAK' => 'Sisihkan barang yang rusak. ', 'SALAH' => 'Kembalikan barang yang salah ke raknya. ', 'KURANG' => ''][$reason];
+
+        return $backTo->with('success', "{$aside}Ambil 1 pcs {$pickItem->sku} pengganti di rak {$pickItem->bin_code}, lalu lanjutkan packing.");
     }
 
     /**

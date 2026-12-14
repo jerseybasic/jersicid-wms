@@ -19,6 +19,9 @@
         $totalOrdered = $sessions->sum(fn ($session) => $session->items->sum('qty_ordered'));
         $finished = $batch->sessions->where('status', 'COMPLETED')->count();
         $morePacking = $done && \App\Services\Packing::waitingOrders()->exists();
+        // Keranjang yang resinya belum masuk dari import BigSeller (pesanan diimpor sebelum resinya keluar)
+        $noResi = $sessions->filter(fn ($session) => $session->order && !$session->order->tracking_number
+            && !in_array($session->order->status, [...\App\Models\Order::SENT_STATUSES, 'CANCELLED'], true));
     @endphp
 
     <div class="max-w-3xl mx-auto space-y-4">
@@ -31,6 +34,24 @@
         {{-- Klik +1/-1 atau simpan form di daftar: setelah halaman dimuat ulang tetap di posisi terakhir --}}
         @if (!$done)
             <div data-keep-scroll hidden></div>
+        @endif
+
+        @if ($noResi->isNotEmpty())
+            {{-- Resi yang sudah ada di file BigSeller diisi sekaligus, jadi tidak perlu diketik per keranjang --}}
+            <form method="POST" action="{{ route('gudang.outbound.import.resi') }}" enctype="multipart/form-data"
+                x-data="{ saving: false }" @submit="if (saving) { $event.preventDefault() } else { saving = true }"
+                class="p-4 rounded-xl bg-amber-900/20 border border-amber-500/40 space-y-2 text-sm text-amber-200">
+                @csrf
+                <p><span class="font-semibold">{{ $noResi->count() }} keranjang belum punya resi</span> karena pesanannya diimpor sebelum resi keluar di BigSeller.
+                    Upload ekspor pesanan BigSeller terbaru, semua resinya langsung terisi.</p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="file" name="file" required accept=".xlsx,.xls,.csv"
+                        class="min-w-0 flex-1 text-xs text-slate-300 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-slate-700 file:text-white">
+                    <button type="submit" :disabled="saving" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-900 font-bold rounded-xl"
+                        x-text="saving ? 'Mengisi resi...' : 'Isi resi dari file'">Isi resi dari file</button>
+                </div>
+                <p class="text-xs text-amber-300/80">Resi yang sudah terisi tidak diubah. Kalau resinya belum ada di file, scan resi di kartu keranjangnya.</p>
+            </form>
         @endif
 
         <div class="grid grid-cols-3 gap-3">
@@ -104,8 +125,8 @@
                             <p class="text-xs text-slate-400 truncate">{{ $order?->customer_name }} · {{ $order?->courier ?: 'ekspedisi belum diisi' }}</p>
                             @if ($order?->tracking_number)
                                 <p class="text-xs text-slate-400">Resi <span class="font-mono text-white">{{ $order->tracking_number }}</span></p>
-                            @else
-                                <p class="text-xs text-amber-400">Resi belum ada. <a href="{{ route('gudang.packing.show', $session->id) }}" class="underline font-semibold">Isi resi</a> supaya bisa diserahkan ke kurir.</p>
+                            @elseif ($noResi->contains('id', $session->id))
+                                <p class="text-xs text-amber-400">Resi belum ada</p>
                             @endif
                             @if ($order?->notes)
                                 <p class="mt-1 text-xs text-amber-200 whitespace-pre-line">{{ $order->notes }}</p>
@@ -116,6 +137,22 @@
                             <br><span class="text-xs {{ $complete ? 'text-emerald-400' : 'text-slate-500' }}">{{ $complete ? 'Siap kirim' : ($waitingReplacement ? 'Tunggu pengganti' : 'Belum lengkap') }}</span>
                         </p>
                     </div>
+
+                    @if ($noResi->contains('id', $session->id))
+                        {{-- Hanya untuk keranjang yang resinya memang kosong: scan/paste langsung tersimpan, tanpa pindah halaman --}}
+                        <form method="POST" action="{{ route('gudang.packing.resi', $session->id) }}"
+                            x-data="{ saving: false }" @submit="if (saving) { $event.preventDefault() } else { saving = true }"
+                            class="px-4 pb-3 -mt-1 flex flex-wrap gap-2">
+                            @csrf
+                            <input type="hidden" name="expect_empty" value="1">
+                            <input type="text" id="resi-{{ $session->id }}" name="tracking_number" required autocomplete="off"
+                                aria-label="Nomor resi keranjang {{ $session->basket_no }}" placeholder="Scan atau tempel resi di sini" :readonly="saving"
+                                @paste="if (!$el.value.trim()) setTimeout(() => { if ($el.value.trim()) $el.form.requestSubmit() }, 0)"
+                                class="min-w-0 basis-full sm:basis-auto sm:flex-1 px-3 py-2.5 bg-slate-800 border border-amber-500/50 rounded-lg text-sm text-white font-mono uppercase placeholder-amber-400/70 focus:border-cyan-400 focus:outline-none">
+                            <x-camera-button for="resi-{{ $session->id }}" title="Scan resi pakai kamera" class="flex-1 sm:flex-none !px-3 !py-2 text-sm">Scan</x-camera-button>
+                            <button type="submit" :disabled="saving" class="flex-1 sm:flex-none px-4 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-900 text-sm font-bold rounded-xl">Simpan</button>
+                        </form>
+                    @endif
 
                     @if ($waitingReplacement)
                         <div class="mx-4 mb-4 p-3 rounded-lg bg-amber-900/20 border border-amber-500/40 text-sm text-amber-200">
@@ -148,6 +185,25 @@
                             </div>
                         @endforeach
                     </div>
+
+                    @php $shortItems = $session->items->filter(fn ($item) => $item->qty_packed < $item->qty_ordered); @endphp
+                    @if ($session->status === 'IN_PROGRESS' && !$waitingReplacement && $order?->status === 'PACKING' && $shortItems->isNotEmpty())
+                        {{-- Barang kurang dan rak juga kosong: order ditunda, keranjang lain tetap lanjut --}}
+                        <details class="px-4 py-2 border-t border-slate-800 text-xs">
+                            <summary class="cursor-pointer select-none text-amber-400">Barang kurang, stok di rak juga habis?</summary>
+                            <form method="POST" class="mt-2 flex flex-wrap gap-2">
+                                @csrf
+                                <input type="hidden" name="reason" value="HABIS">
+                                <input type="hidden" name="from_batch" value="1">
+                                @foreach ($shortItems as $item)
+                                    <button type="submit" formaction="{{ route('gudang.packing.problem', [$session->id, $item->id]) }}"
+                                        onclick="return confirm(@js($item->sku . ' kurang dan di rak juga tidak ada? Sistem mencari rak lain. Kalau tidak ada, keranjang ' . $session->basket_no . ' ditunda (Menunggu stok) dan tidak ikut dikirim.'))"
+                                        class="px-3 py-2 bg-slate-800 hover:bg-amber-600 border border-slate-700 text-slate-200 font-mono font-semibold rounded-lg">{{ $item->sku }} habis</button>
+                                @endforeach
+                            </form>
+                            <p class="mt-1 text-slate-500">Keranjang lain tetap lanjut dikemas dan dikirim. Order ini otomatis kembali ke antrean saat barangnya masuk.</p>
+                        </details>
+                    @endif
 
                     <div class="px-4 py-2 border-t border-slate-800 flex flex-wrap justify-end gap-x-4 gap-y-1 text-xs">
                         @if ($complete)

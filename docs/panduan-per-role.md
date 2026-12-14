@@ -38,6 +38,7 @@ Barang PO boleh datang bertahap. Contoh: PO 5 pcs, hari ini datang 2 pcs. Isi **
    - Jika produknya memang belum ada di gudang, Owner dan Supervisor bisa klik **Buat SKU baru** langsung di kotak itu. Formnya sudah terisi dari kode dan nama produk di file; setelah disimpan, kembali ke pratinjau yang sama. Jika kode SKU gudang dibuat berbeda, kode marketplace otomatis dipetakan.
    - Semua kode yang belum terdaftar tercatat di **Pemetaan SKU → SKU Terhambat** (juga untuk Admin Gudang), beserta jumlah pesanan yang tertahan. Di halaman yang sama ada daftar SKU aktif yang belum punya lokasi rak.
 4. Klik **Import**. Jika **Langsung konfirmasi** dicentang, pesanan langsung masuk ke daftar picking. Nomor resi marketplace ikut tersimpan.
+   - Resi hanya ikut tersimpan jika sudah ada di file. Ekspor dari tab **Menunggu Diproses** belum berisi resi. Supaya tidak perlu mengisi resi lagi, proses dulu pesanannya di BigSeller sampai resinya keluar, lalu ekspor dari tab **Menunggu Dicetak**. Pratinjau memberi peringatan jika pesanan baru belum punya resi.
    - **Batas kirim** tiap pesanan tampil di pratinjau. Dihitung dari *Waktu Pesanan Dibayar* (atau *Waktu Pesanan Dibuat*) dan jam potong: Senin–Jumat sebelum 17.00 dikirim hari itu, Sabtu sebelum 15.00 dikirim hari itu, sesudahnya hari kirim berikutnya. Hari Minggu libur, jadi order Sabtu sore dan Minggu jatuh tempo Senin.
    - Tanggal dibaca sebagai tanggal/bulan/tahun, juga jika file sempat dibuka dan disimpan ulang di Excel. Jika waktunya tidak terbaca, pratinjau memberi peringatan dan batas kirim dihitung dari waktu import.
 
@@ -66,10 +67,21 @@ Jika tidak ada satu rak yang cukup, satu barang dibagi ke beberapa rak dan tampi
 5. Begitu satu keranjang lengkap, order-nya langsung masuk **Perlu dikemas**, lengkap dengan nomor keranjangnya.
 6. Jika harus berhenti, klik **Batalkan keranjang yang belum lengkap**, lalu kembalikan barang dari keranjang itu ke raknya. Stoknya otomatis dikembalikan dan order kembali ke antrean picking.
 
+**Barang kurang padahal stok di sistem masih ada** (picking satu order maupun gabungan): ambil dulu yang ada, lalu ketuk **Barang kurang / tidak ada di rak** di barang itu.
+- Stok rak itu ditahan sampai dicek Owner/Supervisor, jadi tidak dijatah ke order lain.
+- Jika rak lain masih ada stoknya, picker diarahkan ke sana.
+- Jika tidak ada, order itu ditunda (**Menunggu stok**) dan tidak ikut dikirim. Barang yang sudah diambil untuk order itu dikembalikan ke raknya. Keranjang lain tetap lanjut, dan order yang ditunda otomatis kembali ke antrean saat barangnya masuk.
+
 ### Mengemas (Packing)
 1. Buka **Packing**, lalu pilih order yang perlu dikemas.
 2. Mulai sesi, lalu scan setiap barang yang masuk ke paket.
 3. Setelah semua barang lengkap, order otomatis berstatus siap kirim. Cetak label kirim lewat **Cetak label kirim**.
+
+Jika barang di keranjang kurang dan di rak juga habis, buka **Ada masalah dengan barang ini?** lalu pilih **Stok fisik habis, tunda order**. Di packing gabungan, pakai **Barang kurang, stok di rak juga habis?** di kartu keranjangnya. Hasilnya sama dengan **Barang kurang / tidak ada di rak** saat picking: penggantinya diambil dari rak lain jika ada. Jika tidak ada, order ditunda (**Menunggu stok**), keluarkan isi keranjangnya ke rak, dan keranjang lain tetap dikemas sampai packing gabungan selesai.
+
+**Resi di packing gabungan.** Resi dari import BigSeller langsung tampil di kartu keranjang, jadi tidak perlu diisi lagi. Kolom resi hanya muncul di keranjang yang resinya masih kosong, biasanya karena pesanannya diimpor sebelum BigSeller mengeluarkan resi. Ada dua cara mengisinya:
+- Upload ekspor pesanan BigSeller terbaru di kotak **Isi resi dari file** di atas layar. Semua resi yang masih kosong terisi sekaligus, dan resi yang sudah ada tidak diubah.
+- Scan atau tempel resinya di kolom kartu keranjang. Resinya langsung tersimpan tanpa pindah halaman.
 
 ### Serah terima paket ke kurir
 1. Saat kurir datang, buka **Serah Terima Kurir** (atau **Serahkan ke kurir** di Tugas Saya), lalu klik **Mulai scan** di kurir yang sesuai. Paket dikelompokkan per kurir, misalnya SPX Standard dan SPX Instant masuk ke SPX.

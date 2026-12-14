@@ -113,10 +113,10 @@
                         </div>
                         @unless ($complete)
                             <form method="POST" action="{{ route('gudang.picking-batch.missing', $batch) }}"
-                                onsubmit="return confirm(@js('Barang ' . $row['sku'] . ' benar-benar tidak ada di rak? Stok rak itu akan dinolkan, lalu sistem mencari rak lain atau menunda order-nya (Menunggu stok).'))">
+                                onsubmit="return confirm(@js('Sisa ' . $row['sku'] . ' tidak ada di rak? Ambil dulu yang ada. Stok rak itu ditahan sampai dicek supervisor, lalu sistem mencari rak lain. Kalau tidak ada, keranjang yang belum kebagian ditunda (Menunggu stok) dan keranjang lain tetap lanjut.'))">
                                 @csrf
                                 <input type="hidden" name="sku" value="{{ $row['sku'] }}">
-                                <button type="submit" class="text-xs text-amber-400 hover:text-amber-300 underline">Barang tidak ada di rak</button>
+                                <button type="submit" class="text-xs text-amber-400 hover:text-amber-300 underline">Barang kurang / tidak ada di rak</button>
                             </form>
                         @endunless
                     @endunless
