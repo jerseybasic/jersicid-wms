@@ -22,8 +22,10 @@ class SecurityHeaders
 
         $response->headers->remove('X-Powered-By');
 
-        // Halaman yang butuh login jangan disimpan di cache browser/proxy
-        if ($request->user()) {
+        // Halaman yang butuh login jangan disimpan di cache browser/proxy. Kecuali respons yang sengaja
+        // memberi masa simpan sendiri (mis. foto profil: URL-nya berubah tiap foto diganti), supaya
+        // avatar di sidebar tidak diunduh ulang di setiap halaman.
+        if ($request->user() && ! str_contains((string) $response->headers->get('Cache-Control'), 'max-age')) {
             $response->headers->set('Cache-Control', 'no-store, private');
         }
 

@@ -44,6 +44,9 @@ class ProfilePhotoTest extends TestCase
         $url = $staff->fresh()->profile_photo_url;
         $this->get(route('settings.update-profile'))->assertSee($url, false)->assertSee('Ganti foto');
         $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        // Foto boleh disimpan browser (URL berubah tiap ganti foto); halaman biasa tetap no-store
+        $this->assertStringContainsString('max-age=604800', $this->get($url)->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', $this->get(route('settings.update-profile'))->headers->get('Cache-Control'));
 
         // Ganti foto: file lama dihapus
         $this->travel(2)->seconds();
