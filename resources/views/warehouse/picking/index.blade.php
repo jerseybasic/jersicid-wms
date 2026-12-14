@@ -114,9 +114,9 @@
                             </td>
                         </tr>
                         @empty
-                        <tr>
-                            <td colspan="6" class="text-center py-12 text-slate-500">Belum ada picking session</td>
-                        </tr>
+                        <x-empty-state colspan="6" title="Belum ada picking"
+                            text="Picking dibuat dari order yang siap diambil. Setelah dibuat, staf tinggal scan rak dan barang."
+                            :action-url="route('gudang.picking.create')" action-label="Buat picking" />
                         @endforelse
                     </tbody>
                 </table>

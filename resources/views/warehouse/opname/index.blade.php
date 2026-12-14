@@ -57,9 +57,9 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="6" class="py-10 text-center text-slate-500">Belum ada stock opname.</td>
-                            </tr>
+                            <x-empty-state colspan="6" title="Belum ada stock opname"
+                                text="Hitung ulang stok per rak atau per produk untuk mencocokkan sistem dengan fisik barang."
+                                :action-url="route('gudang.opname.create')" action-label="Mulai opname" />
                         @endforelse
                     </tbody>
                 </table>

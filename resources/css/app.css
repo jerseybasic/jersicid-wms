@@ -729,3 +729,56 @@ button.is-busy::before {
     text-align: center;
     box-shadow: 0 -6px 20px rgb(0 0 0 / 0.3);
 }
+
+/* Halaman/daftar kosong yang membantu (resources/views/components/empty-state.blade.php) */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 2.5rem 1rem;
+}
+
+.empty-state-icon {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 0.75rem;
+    border-radius: 1rem;
+    background: rgb(var(--c-slate-800) / 0.6);
+    color: rgb(var(--c-slate-500));
+}
+
+.empty-state-icon svg { width: 1.75rem; height: 1.75rem; }
+
+.empty-state-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: rgb(var(--c-slate-200));
+}
+
+.empty-state-text {
+    max-width: 26rem;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    color: rgb(var(--c-slate-400));
+}
+
+.empty-state-action {
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    background: rgb(var(--c-cyan-500));
+    color: #0f172a;
+}
+
+.empty-state-action:hover { background: rgb(var(--c-cyan-400)); }
+
+.empty-state-action.is-secondary {
+    background: rgb(var(--c-slate-800));
+    color: rgb(var(--c-slate-200));
+    border: 1px solid rgb(var(--b-slate-700));
+}

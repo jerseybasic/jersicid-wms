@@ -112,9 +112,9 @@
                             </td>
                         </tr>
                         @empty
-                        <tr>
-                            <td colspan="6" class="text-center py-12 text-slate-500">Belum ada packing session</td>
-                        </tr>
+                        <x-empty-state colspan="6" title="Belum ada packing"
+                            text="Order yang selesai di-picking muncul di sini untuk dikemas dan diberi label kirim."
+                            :action-url="route('gudang.packing.create')" action-label="Mulai packing" />
                         @endforelse
                     </tbody>
                 </table>

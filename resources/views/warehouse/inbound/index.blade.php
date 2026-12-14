@@ -150,9 +150,9 @@
                             </td>
                         </tr>
                         @empty
-                        <tr>
-                            <td colspan="9" class="text-center py-12 text-slate-500">Tidak ada data inbound</td>
-                        </tr>
+                        <x-empty-state colspan="9" title="Belum ada barang masuk"
+                            text="Catat penerimaan barang dari vendor (dengan atau tanpa PO) supaya stok bertambah di rak."
+                            :action-url="route('gudang.inbound.create')" action-label="Terima barang" />
                         @endforelse
                     </tbody>
                 </table>

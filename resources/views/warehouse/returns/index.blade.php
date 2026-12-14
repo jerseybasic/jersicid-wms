@@ -52,9 +52,9 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="6" class="py-10 text-center text-slate-500">Belum ada retur.</td>
-                            </tr>
+                            <x-empty-state colspan="6" title="Belum ada retur"
+                                text="Barang yang dikembalikan pembeli dicatat di sini, lalu dikembalikan ke rak atau ditandai rusak."
+                                :action-url="route('gudang.retur.create')" action-label="Catat retur" />
                         @endforelse
                     </tbody>
                 </table>

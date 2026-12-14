@@ -149,11 +149,8 @@
                             </td>
                         </tr>
                         @empty
-                        <tr>
-                            <td colspan="7" class="text-center py-12">
-                                <p class="text-sm text-slate-500">Belum ada supplier</p>
-                            </td>
-                        </tr>
+                        <x-empty-state colspan="7" title="Belum ada supplier"
+                            text="Tambahkan vendor sublimasi dan konveksi supaya bisa dipilih saat membuat PO." />
                         @endforelse
                     </tbody>
                 </table>

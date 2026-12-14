@@ -198,7 +198,9 @@
                             </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="text-center py-12 text-slate-500">Belum ada order</td></tr>
+                        <x-empty-state colspan="7" title="Belum ada order"
+                            text="Import order dari BigSeller atau tambah order manual untuk mulai picking."
+                            :action-url="route('gudang.outbound.import')" action-label="Import order" />
                         @endforelse
                     </tbody>
                 </table>
