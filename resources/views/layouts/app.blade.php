@@ -7,6 +7,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name', 'JERSIC.ID WMS') }}</title>
     <meta name="theme-color" content="#0B3B66">
+    {{-- Mode aplikasi: bisa dipasang di layar utama HP (ikon + layar penuh) --}}
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/images/app-icon-192.png">
     <x-theme-script />
     <x-motion-script />
 

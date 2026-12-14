@@ -160,6 +160,42 @@ Alpine.start();
 initLiveSearch();
 initBusy();
 
+// ============================================
+// MODE APLIKASI (PWA ringan) + PITA "OFFLINE"
+// Service worker hanya menyimpan file CSS/JS/gambar/font (lihat public/sw.js), bukan halaman.
+// Didaftarkan setelah halaman selesai dimuat supaya tidak berebut jaringan dengan halaman.
+// ============================================
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
+
+function offlineRibbon() {
+    let ribbon = null;
+    const update = () => {
+        if (navigator.onLine) {
+            ribbon?.remove();
+            ribbon = null;
+            return;
+        }
+        if (ribbon) return;
+        ribbon = document.createElement('div');
+        ribbon.className = 'offline-ribbon';
+        ribbon.setAttribute('role', 'status');
+        ribbon.textContent = 'Offline: koneksi terputus. Scan dan simpan belum bisa sampai koneksi kembali.';
+        document.body.appendChild(ribbon);
+    };
+    window.addEventListener('online', () => {
+        const wasOffline = !!ribbon;
+        update();
+        if (wasOffline) window.toast?.('Koneksi kembali tersambung.', 'success');
+    });
+    window.addEventListener('offline', update);
+    update();
+}
+offlineRibbon();
+
 // Animasi pindah menu: tunggu Alpine selesai menata sidebar (judul grup, lebar), lalu jalankan
 requestAnimationFrame(() => initMotion());
 
