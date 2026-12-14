@@ -692,6 +692,17 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
                             Profil
                         </a>
+                        <button type="button" role="menuitemcheckbox" x-data="{ dense: document.documentElement.classList.contains('table-dense') }"
+                            :aria-checked="dense.toString()"
+                            @click="dense = !dense; document.documentElement.classList.toggle('table-dense', dense); try { localStorage.setItem('table-dense', dense ? '1' : '0') } catch (e) {}"
+                            class="hidden lg:flex w-full items-center gap-3 h-10 px-3 rounded-lg text-sm hover:bg-white/10" style="color:#D6ECFA"
+                            title="Baris tabel lebih rapat, judul kolom tetap terlihat saat digulir">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
+                            <span class="flex-1 text-left">Tabel padat</span>
+                            <span class="w-8 h-[18px] rounded-full p-0.5 transition-colors" :class="dense ? 'bg-cyan-400' : 'bg-white/20'">
+                                <span class="block w-3.5 h-3.5 rounded-full bg-white transition-transform" :class="dense ? 'translate-x-3.5' : ''"></span>
+                            </span>
+                        </button>
                         @if ($user->role === 'OWNER')
                             <a href="{{ route('settings.index') }}" role="menuitem"
                                 class="flex items-center gap-3 h-10 px-3 rounded-lg text-sm hover:bg-white/10" style="color:#D6ECFA">

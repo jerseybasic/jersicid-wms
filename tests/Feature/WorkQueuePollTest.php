@@ -19,7 +19,8 @@ class WorkQueuePollTest extends TestCase
 
         $owner = $this->userWithRole('OWNER');
         $page = $this->actingAs($owner)->get(route('dashboard.owner'));
-        $page->assertOk()->assertSee('data-work-poll="' . route('work-queue.poll') . '"', false);
+        $page->assertOk()->assertSee('data-work-poll="' . route('work-queue.poll') . '"', false)
+            ->assertSee('Tabel padat');   // mode tabel padat di menu akun
 
         $res = $this->getJson(route('work-queue.poll'))->assertOk()
             ->assertJsonStructure(['total', 'badge', 'list'])
