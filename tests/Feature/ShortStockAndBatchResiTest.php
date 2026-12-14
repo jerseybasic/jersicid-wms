@@ -188,6 +188,20 @@ class ShortStockAndBatchResiTest extends TestCase
             ->assertSessionHas('error', fn ($m) => str_contains($m, 'Tidak ada resi yang diisi'));
     }
 
+    public function test_import_preview_warns_when_new_orders_have_no_resi_yet(): void
+    {
+        $this->actingAs($this->userWithRole('STAFF_GUDANG'));
+        $file = $this->bigSellerFile([
+            ['587758254203176795', 'Menunggu Diproses', 'Ani', 'JSC-A-L', '1', ''],
+            ['261214TJ2DX623', 'Menunggu Diproses', 'Budi', 'JSC-B-L', '1', ''],
+        ]);
+        $this->post(route('gudang.outbound.import.preview'), ['file' => $file])->assertOk()
+            ->assertSee('Semua pesanan baru di file ini belum punya resi.')->assertSee('Menunggu Dicetak');
+
+        $withResi = $this->bigSellerFile([['261214TJ2DX624', 'Menunggu Dicetak', 'Citra', 'JSC-A-L', '1', 'SPXID0001']]);
+        $this->post(route('gudang.outbound.import.preview'), ['file' => $withResi])->assertOk()->assertDontSee('belum punya resi');
+    }
+
     public function test_resi_column_with_another_name_is_still_read(): void
     {
         $this->assertSame(['Nomor Resi'], BigSellerOrderImport::trackingColumns(['Nomor Pesanan', 'Nomor Resi', 'Waktu Pesanan Dibuat']));

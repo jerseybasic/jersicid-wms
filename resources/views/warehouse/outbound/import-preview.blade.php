@@ -18,6 +18,8 @@
         $resiFills = collect($orders)->filter(fn ($o) => !empty($o['resi_fill']));
         $blocked = collect($orders)->where('importable', false)->where('updatable', false)
             ->reject(fn ($o) => ($o['action'] ?? null) === 'resi');
+        // Pesanan baru tanpa resi: biasanya diekspor saat status BigSeller masih Menunggu Diproses
+        $noResi = $ready->filter(fn ($o) => blank($o['tracking_number'] ?? null));
         $cards = 3 + ($updates->isNotEmpty() ? 1 : 0) + ($resiFills->isNotEmpty() ? 1 : 0);
     @endphp
 
@@ -61,6 +63,14 @@
                 <p class="text-2xl font-bold {{ $blocked->count() ? 'text-red-400' : 'text-white' }}">{{ $blocked->count() }}</p>
             </div>
         </div>
+
+        @if ($noResi->isNotEmpty())
+            <div class="p-4 rounded-xl bg-amber-900/20 border border-amber-500/40 text-sm text-amber-200 space-y-1">
+                <p class="font-semibold">{{ $noResi->count() === $ready->count() ? 'Semua' : $noResi->count() }} pesanan baru di file ini belum punya resi.</p>
+                <p>File diekspor sebelum BigSeller mengeluarkan resi (status masih Menunggu Diproses). Supaya resi ikut terisi dalam sekali import, proses dulu pesanannya di BigSeller sampai resinya keluar, lalu ekspor dari tab <span class="font-semibold">Menunggu Dicetak</span>.</p>
+                <p class="text-xs text-amber-300/80">Kalau tetap diimpor sekarang, resinya bisa diisi nanti lewat <span class="font-semibold">Isi resi dari file</span> di layar packing gabungan.</p>
+            </div>
+        @endif
 
         @if ($ready->isNotEmpty() || $updates->isNotEmpty() || $resiFills->isNotEmpty())
             <form method="POST" action="{{ route('gudang.outbound.import.store') }}" class="space-y-4">
