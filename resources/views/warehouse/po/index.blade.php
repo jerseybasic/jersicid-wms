@@ -10,23 +10,7 @@
 
     <div class="space-y-6">
 
-        @if (session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl flex items-start gap-3">
-                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
 
-        @if (session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl flex items-start gap-3">
-                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
 
         <!-- Stats -->
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
@@ -171,16 +155,9 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="8" class="text-center py-12 text-slate-500">
-                                    <div class="w-16 h-16 bg-slate-800/50 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                                        <svg class="w-8 h-8 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                        </svg>
-                                    </div>
-                                    <p class="text-sm">Belum ada Purchase Order</p>
-                                </td>
-                            </tr>
+                            <x-empty-state colspan="8" title="Belum ada Purchase Order"
+                                text="PO adalah pesanan produksi ke vendor sublimasi atau konveksi. Barang dari PO nanti diterima lewat Inbound."
+                                :action-url="in_array(auth()->user()->role, ['OWNER', 'SUPERVISOR']) ? route('po.create') : null" action-label="Buat PO" />
                         @endforelse
                     </tbody>
                 </table>

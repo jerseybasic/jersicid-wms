@@ -25,12 +25,6 @@
     @endphp
 
     <div class="max-w-3xl mx-auto space-y-4">
-        @if (session('success'))
-            <div class="p-3 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-lg text-sm">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div data-scroll-top class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ session('error') }}</div>
-        @endif
         {{-- Klik +1/-1 atau simpan form di daftar: setelah halaman dimuat ulang tetap di posisi terakhir --}}
         @if (!$done)
             <div data-keep-scroll hidden></div>
@@ -82,7 +76,7 @@
                 @if ($morePacking)
                     <form method="POST" action="{{ route('gudang.packing-batch.auto') }}">
                         @csrf
-                        <button type="submit" class="w-full py-4 bg-purple-500 hover:bg-purple-400 text-white font-bold rounded-xl">Kemas keranjang berikutnya</button>
+                        <button type="submit" class="w-full py-4 bg-purple-500 hover:bg-purple-400 text-on-accent font-bold rounded-xl">Kemas keranjang berikutnya</button>
                     </form>
                 @endif
             </div>
@@ -163,7 +157,7 @@
                     <div class="divide-y divide-slate-800 border-t border-slate-800">
                         @foreach ($session->items as $item)
                             @php $itemDone = $item->qty_packed >= $item->qty_ordered; @endphp
-                            <div class="px-4 py-3 flex items-center gap-3 {{ $itemDone ? 'opacity-60' : '' }}">
+                            <div data-scan-row class="px-4 py-3 flex items-center gap-3 {{ $itemDone ? 'opacity-60' : '' }}">
                                 <div class="flex-1 min-w-0">
                                     <p class="font-mono text-sm font-bold text-white break-all">{{ $item->sku }}</p>
                                     <p class="text-xs text-slate-400 truncate">{{ $item->masterSku?->product_name }}</p>
@@ -179,7 +173,7 @@
                                         <button type="button" onclick="scanTap(@js(route('gudang.packing.tap', [$session->id, $item->id])), { delta: -1 })"
                                             class="w-11 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold rounded-lg">−1</button>
                                         <button type="button" onclick="scanTap(@js(route('gudang.packing.tap', [$session->id, $item->id])), { delta: 1 })"
-                                            class="w-11 py-2 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-lg">+1</button>
+                                            class="w-11 py-2 bg-purple-600 hover:bg-purple-500 text-on-accent font-bold rounded-lg">+1</button>
                                     </div>
                                 @endif
                             </div>

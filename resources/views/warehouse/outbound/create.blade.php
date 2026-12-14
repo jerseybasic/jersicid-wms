@@ -23,9 +23,6 @@
 
     <div class="max-w-5xl mx-auto space-y-6" x-data="outboundForm()" x-init="setup(@js($skus), @js($initialItems))">
 
-        @if(session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl text-sm">{{ session('error') }}</div>
-        @endif
 
         @if($errors->any())
             <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">

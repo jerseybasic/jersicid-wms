@@ -16,13 +16,7 @@
     @php $good = $return->items->sum('qty_good'); @endphp
 
     <div class="max-w-4xl mx-auto space-y-6">
-        @if (session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl">{{ session('success') }}</div>
-        @endif
 
-        @if (session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">{{ session('error') }}</div>
-        @endif
 
         @if (in_array(auth()->user()->role, ['OWNER', 'SUPERVISOR', 'ADMIN_GUDANG'], true))
             {{-- Perbaiki retur yang salah: ubah alasan/catatan, atau hapus lalu buat ulang jika jumlahnya salah --}}
@@ -46,7 +40,7 @@
                     onsubmit="return confirm(@js('Hapus retur ' . $return->return_number . '? ' . ($good ? $good . ' pcs barang bagus yang masuk rak akan dikeluarkan lagi dari stok.' : '')))">
                     @csrf @method('DELETE')
                     <p class="text-xs text-slate-400 mb-2">Jumlah atau raknya salah? Hapus retur ini (stoknya dikoreksi), lalu buat retur baru.</p>
-                    <button type="submit" class="px-4 py-2 bg-red-600/80 hover:bg-red-500 text-white text-sm font-semibold rounded-lg">Hapus retur</button>
+                    <button type="submit" class="px-4 py-2 bg-red-600/80 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-lg">Hapus retur</button>
                 </form>
             </details>
         @endif

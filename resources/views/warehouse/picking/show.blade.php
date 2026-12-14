@@ -20,12 +20,6 @@
     @endphp
 
     <div class="max-w-3xl mx-auto space-y-4">
-        @if (session('success'))
-            <div class="p-3 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-lg text-sm">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div data-scroll-top class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ session('error') }}</div>
-        @endif
         {{-- Klik +1/-1 atau simpan form di daftar: setelah halaman dimuat ulang tetap di posisi terakhir --}}
         @if ($running)
             <div data-keep-scroll hidden></div>
@@ -89,7 +83,7 @@
             <div class="divide-y divide-slate-800">
                 @foreach ($session->items as $item)
                     @php $complete = $item->qty_picked >= $item->qty_ordered; @endphp
-                    <div class="p-4 space-y-3 {{ $complete ? 'opacity-60' : '' }}">
+                    <div data-scan-row class="p-4 space-y-3 {{ $complete ? 'opacity-60' : '' }}">
                         <div class="flex gap-3">
                             <div class="shrink-0 w-20">
                                 <p class="text-[11px] text-slate-500 uppercase">Rak</p>

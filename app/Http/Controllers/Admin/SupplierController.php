@@ -143,6 +143,10 @@ class SupplierController extends Controller
         ]);
         AuditTrail::record('TOGGLE_STATUS', 'SUPPLIER', ['supplier' => $supplier->name, 'status' => $supplier->status], ['status' => $oldStatus]);
 
-        return back()->with('success', 'Status supplier diubah.');
+        $redirect = back()->with('success', "Status supplier {$supplier->name} diubah menjadi {$supplier->status}.");
+
+        // Tombol "Batalkan" di notifikasi: kirim ulang toggle yang sama (sekali saja)
+        return request()->boolean('undone') ? $redirect
+            : $redirect->with('undo', ['url' => route('suppliers.toggle-status', $supplier->id), 'method' => 'PATCH', 'fields' => ['undone' => 1]]);
     }
 }

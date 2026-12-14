@@ -16,29 +16,7 @@
 
     <div class="max-w-5xl mx-auto space-y-6">
 
-        @if(session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl flex items-start gap-3">
-                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <div class="flex-1">
-                    <p class="font-semibold mb-2">Berhasil!</p>
-                    <div class="text-sm whitespace-pre-line">{{ session('success') }}</div>
-                </div>
-            </div>
-        @endif
 
-        @if(session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl flex items-start gap-3">
-                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-                <div>
-                    <p class="font-semibold">Gagal Import</p>
-                    <p class="text-sm">{{ session('error') }}</p>
-                </div>
-            </div>
-        @endif
 
         <!-- Upload Form Section -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">

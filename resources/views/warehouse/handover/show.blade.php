@@ -13,12 +13,6 @@
     </x-slot>
 
     <div class="max-w-3xl mx-auto space-y-4">
-        @if (session('success'))
-            <div class="p-3 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-lg text-sm">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ session('error') }}</div>
-        @endif
 
         <div class="grid grid-cols-2 gap-3">
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-center">

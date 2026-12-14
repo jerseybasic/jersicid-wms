@@ -11,12 +11,6 @@
     </x-slot>
 
     <div class="space-y-4">
-        @if(session('success'))
-            <div class="p-3 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-lg text-sm">{{ session('success') }}</div>
-        @endif
-        @if(session('error'))
-            <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ session('error') }}</div>
-        @endif
         @if($errors->any())
             <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ $errors->first() }}</div>
         @endif
@@ -204,7 +198,9 @@
                             </td>
                         </tr>
                         @empty
-                        <tr><td colspan="7" class="text-center py-12 text-slate-500">Belum ada order</td></tr>
+                        <x-empty-state colspan="7" title="Belum ada order"
+                            text="Import order dari BigSeller atau tambah order manual untuk mulai picking."
+                            :action-url="route('gudang.outbound.import')" action-label="Import order" />
                         @endforelse
                     </tbody>
                 </table>
@@ -232,7 +228,7 @@
                     </button>
                     <button name="status" value="CANCELLED" x-show="count('PENDING', 'CONFIRMED')"
                         @click="confirm('Batalkan ' + count('PENDING', 'CONFIRMED') + ' order?') || $event.preventDefault()"
-                        class="px-3 py-2 bg-red-600/80 hover:bg-red-500 text-white text-xs rounded-lg font-semibold">
+                        class="px-3 py-2 bg-red-600/80 hover:bg-red-500 text-on-accent text-xs rounded-lg font-semibold">
                         Batalkan (<span x-text="count('PENDING', 'CONFIRMED')"></span>)
                     </button>
                     @if (in_array(auth()->user()->role, \App\Services\OrderCancellation::ROLES))
@@ -246,7 +242,7 @@
                 <form method="POST" action="{{ route('gudang.packing-batch.store') }}" x-show="count('PACKING')">
                     @csrf
                     <template x-for="id in selected" :key="id"><input type="hidden" name="order_ids[]" :value="id"></template>
-                    <button class="px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-xs rounded-lg font-semibold">
+                    <button class="px-3 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-xs rounded-lg font-semibold">
                         Packing gabungan (<span x-text="count('PACKING')"></span>)
                     </button>
                 </form>

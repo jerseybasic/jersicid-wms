@@ -63,8 +63,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="relative" style="height: 300px;">
-                    <canvas id="movementChart"></canvas>
+                <div class="relative chart-skeleton" style="height: 300px;">
+                    <canvas id="movementChart" aria-label="Grafik pergerakan stok 7 hari"></canvas>
                 </div>
             </div>
 
@@ -79,8 +79,8 @@
                     <h3 class="text-base font-bold text-white">Distribusi Stok per Kategori</h3>
                     <p class="text-xs text-slate-400 mt-1">Berdasarkan jumlah unit</p>
                 </div>
-                <div class="relative" style="height: 200px;">
-                    <canvas id="categoryChart"></canvas>
+                <div class="relative chart-skeleton" style="height: 200px;">
+                    <canvas id="categoryChart" aria-label="Grafik distribusi stok per kategori"></canvas>
                 </div>
                 <div class="mt-6 space-y-3">
                     @foreach ($categoryDistribution as $index => $cat)
@@ -256,11 +256,10 @@
         </div>
     </div>
 
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-
+    {{-- Chart.js dimuat dari bundel sendiri setelah halaman tampil (window.loadCharts di app.js).
+         Selama memuat, kotak grafik menampilkan kerangka abu-abu (.chart-skeleton) dengan ukuran tetap. --}}
     <script>
-        (function () {
+        document.addEventListener('DOMContentLoaded', () => window.loadCharts().then((Chart) => {
             // Warna grafik dibaca dari tema yang aktif, lalu diperbarui saat tema diganti
             const cssVar = (name) => 'rgb(' + getComputedStyle(document.documentElement).getPropertyValue(name).trim() + ')';
             const cssVarA = (name, a) => 'rgb(' + getComputedStyle(document.documentElement).getPropertyValue(name).trim() + ' / ' + a + ')';
@@ -371,6 +370,13 @@
                 movementChart.update('none');
                 categoryChart.update('none');
             });
-        })();
+
+            document.querySelectorAll('.chart-skeleton').forEach((el) => el.classList.remove('chart-skeleton'));
+        }).catch(() => {
+            document.querySelectorAll('.chart-skeleton').forEach((el) => {
+                el.classList.remove('chart-skeleton');
+                el.innerHTML = '<p class="h-full grid place-items-center text-sm text-slate-500">Grafik gagal dimuat. Muat ulang halaman.</p>';
+            });
+        }));
     </script>
 </x-app-layout>

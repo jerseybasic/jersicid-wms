@@ -18,30 +18,11 @@
 
     <div class="max-w-6xl mx-auto space-y-6">
 
-        @if (session('success'))
-            <div
-                class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl flex items-start gap-3">
-                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
 
         @if ($errors->any())
             <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl text-sm">{{ $errors->first() }}</div>
         @endif
 
-        @if (session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl flex items-start gap-3">
-                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
 
         <!-- Rack Info -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
@@ -143,7 +124,7 @@
                         <button type="button" @click="clearAll()"
                             class="px-3 py-2 text-sm font-semibold rounded-lg bg-slate-700 text-red-300">Kosongkan semua</button>
                         <button type="submit"
-                            class="ml-auto px-4 py-2 text-sm font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">Simpan Aturan</button>
+                            class="ml-auto px-4 py-2 text-sm font-bold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-on-accent">Simpan Aturan</button>
                     </div>
                     <p class="text-xs text-slate-500">Kata kunci dicari di nama produk, artikel, versi, dan kode SKU di Master SKU. Semua kata harus ada, urutan dan tanda baca bebas (JUJUTSU KAISEN cocok dengan Jujutsu-Kaisen Gojo). Size harus sama persis. Baris yang dikosongkan tidak punya aturan. Menyimpan aturan tidak memindahkan stok.</p>
                 </form>
@@ -189,7 +170,7 @@
                     <div class="flex flex-wrap items-center gap-2 mb-2">
                         <p class="text-sm font-semibold text-white mr-auto">Isi sesuai aturan baris</p>
                         <button type="button" @click="addRuleRows(null)" :disabled="!ruleSkus(null).length"
-                            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white disabled:opacity-40">
+                            class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-600 hover:bg-cyan-500 text-on-accent disabled:opacity-40">
                             Masukkan semua (<span x-text="ruleSkus(null).length"></span> SKU)
                         </button>
                     </div>
@@ -303,7 +284,7 @@
                         @if (in_array(auth()->user()->role, \App\Http\Controllers\Admin\BlockedSkuController::CREATE_SKU_ROLES, true))
                             <p class="text-xs text-slate-500 mt-1">Produknya belum terdaftar?</p>
                             <a :href="@js(route('master-skus.create')) + '?' + new URLSearchParams({ kode: searchQuery.trim(), kembali: @js(route('gudang.mapping.show', $rack->code, false)) })"
-                               class="inline-block mt-3 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold rounded-lg">
+                               class="inline-block mt-3 px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg">
                                 Buat SKU baru "<span x-text="searchQuery.trim().toUpperCase()"></span>"
                             </a>
                         @else

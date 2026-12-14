@@ -13,9 +13,6 @@
     </x-slot>
 
     <div class="max-w-3xl mx-auto space-y-6">
-        @if (session('error'))
-            <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ session('error') }}</div>
-        @endif
         @if ($errors->any())
             <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ $errors->first() }}</div>
         @endif
@@ -26,7 +23,7 @@
             <div>
                 <label for="file" class="block text-sm font-medium text-slate-300 mb-2">File ekspor pesanan (.xlsx, .xls, atau .csv)</label>
                 <input id="file" type="file" name="file" required accept=".xlsx,.xls,.csv"
-                       class="block w-full text-sm text-slate-300 file:mr-4 file:px-4 file:py-2 file:rounded-lg file:border-0 file:bg-cyan-600 file:text-white file:font-semibold hover:file:bg-cyan-500 bg-slate-800 border border-slate-700 rounded-lg">
+                       class="block w-full text-sm text-slate-300 file:mr-4 file:px-4 file:py-2 file:rounded-lg file:border-0 file:bg-cyan-600 file:text-on-accent file:font-semibold hover:file:bg-cyan-500 bg-slate-800 border border-slate-700 rounded-lg">
             </div>
             <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-on-accent text-sm font-semibold rounded-lg transition">Lihat Pratinjau</button>
             <p class="text-xs text-slate-500">Belum ada yang disimpan di langkah ini. Anda akan melihat daftar pesanannya dulu.</p>

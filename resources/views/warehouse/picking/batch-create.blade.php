@@ -14,9 +14,6 @@
 
     <div class="max-w-3xl mx-auto space-y-4"
          x-data="{ selected: [], max: {{ $max }}, ids: @js($orders->pluck('id')), oldest(n) { this.selected = this.ids.slice(0, n); } }">
-        @if (session('error'))
-            <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ session('error') }}</div>
-        @endif
         @if ($errors->any())
             <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ $errors->first() }}</div>
         @endif

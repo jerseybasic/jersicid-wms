@@ -14,12 +14,6 @@
 
     <div class="max-w-3xl mx-auto space-y-8">
 
-        @if (session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl">{{ session('error') }}</div>
-        @endif
 
         {{-- Tiga stasiun kerja: satu ketukan langsung ke pekerjaan berikutnya --}}
         @php $nextPack = $toPack->first(); @endphp
@@ -145,7 +139,7 @@
                                 <span class="text-xl font-bold text-white">{{ $batchItems->sum('qty_packed') }}</span>/{{ $batchItems->sum('qty_ordered') }} pcs
                             </p>
                         </div>
-                        <a href="{{ route('gudang.packing-batch.show', $batch) }}" class="{{ $bigButton }} bg-purple-500 text-white">Lanjutkan packing gabungan</a>
+                        <a href="{{ route('gudang.packing-batch.show', $batch) }}" class="{{ $bigButton }} bg-purple-500 text-on-accent">Lanjutkan packing gabungan</a>
                     </div>
                 @endforeach
                 @foreach ($activePacking as $session)
@@ -229,7 +223,7 @@
             @if ($packTogether >= 2)
                 <form method="POST" action="{{ route('gudang.packing-batch.auto') }}">
                     @csrf
-                    <button type="submit" class="{{ $bigButton }} bg-purple-500 text-white">Kemas {{ $packTogether }} keranjang sekaligus</button>
+                    <button type="submit" class="{{ $bigButton }} bg-purple-500 text-on-accent">Kemas {{ $packTogether }} keranjang sekaligus</button>
                 </form>
             @endif
             @forelse ($toPack as $order)

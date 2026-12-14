@@ -21,19 +21,7 @@
 
     <div class="space-y-6">
         
-        @if(session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl flex items-center gap-3">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                {{ session('success') }}
-            </div>
-        @endif
 
-        @if(session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl flex items-center gap-3">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                {{ session('error') }}
-            </div>
-        @endif
 
         <!-- Action Bar -->
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
@@ -178,7 +166,7 @@
                                             Buang hitungan yang sudah diisi ({{ $row['counted'] }} lokasi, fisik {{ $row['counted_qty'] }} pcs).
                                         </label>
                                     @endif
-                                    <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-semibold rounded-lg">Hapus dari daftar</button>
+                                    <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-on-accent text-sm font-semibold rounded-lg">Hapus dari daftar</button>
                                 </form>
                             @endif
                         </li>

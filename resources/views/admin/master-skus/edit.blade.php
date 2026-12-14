@@ -20,16 +20,6 @@
 
     <div class="max-w-6xl mx-auto space-y-6">
 
-        @if (session('success'))
-            <div
-                class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl flex items-start gap-3">
-                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
 
         @if ($errors->any())
             <div class="p-4 bg-red-900/30 border border-red-500/50 rounded-xl">

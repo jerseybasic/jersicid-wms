@@ -359,9 +359,46 @@ class CourierHandoverController extends Controller
     public function removeItem(CourierHandover $handover, Order $order)
     {
         abort_unless($handover->status === 'OPEN', 422, 'Serah terima ini sudah selesai.');
-        $handover->items()->where('order_id', $order->id)->delete();
+        $item = $handover->items()->where('order_id', $order->id)->first();
+        if (! $item) {
+            return back();
+        }
+        $item->delete();
 
-        return back()->with('success', "{$order->order_number} dikeluarkan dari daftar.");
+        return back()->with('success', "{$order->order_number} dikeluarkan dari daftar.")
+            ->with('undo', [
+                'url' => route('gudang.handover.restore', [$handover, $order]),
+                'fields' => ['is_manual' => $item->is_manual ? 1 : 0],
+            ]);
+    }
+
+    /**
+     * Tombol "Batalkan" setelah paket dikeluarkan: paket dimasukkan lagi ke daftar
+     * (tanda scan manual / scan resi tetap seperti semula).
+     */
+    public function restoreItem(Request $request, CourierHandover $handover, Order $order)
+    {
+        try {
+            DB::transaction(function () use ($request, $handover, $order) {
+                $handover = CourierHandover::lockForUpdate()->findOrFail($handover->id);
+                if ($handover->status !== 'OPEN') {
+                    throw new \RuntimeException('Serah terima ini sudah selesai.');
+                }
+                $order = Order::lockForUpdate()->findOrFail($order->id);
+                if ($order->status !== 'READY_TO_SHIP' || $order->handoverItem()->exists()) {
+                    throw new \RuntimeException("{$order->order_number} tidak bisa dikembalikan ke daftar.");
+                }
+                CourierHandoverItem::create([
+                    'courier_handover_id' => $handover->id,
+                    'order_id' => $order->id,
+                    'is_manual' => $request->boolean('is_manual'),
+                ]);
+            });
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "{$order->order_number} dikembalikan ke daftar.");
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\MasterSku;
 use App\Models\SystemSetting;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -50,6 +51,16 @@ class LowStock
     public static function count(): int
     {
         return self::query()->count();
+    }
+
+    /**
+     * Jumlah untuk lonceng "Tugas Hari Ini" yang dimuat di setiap halaman. Menjumlahkan stok semua SKU
+     * adalah query terberat di lonceng, jadi hasilnya dipakai ulang maksimal 60 detik. Angka lain di
+     * lonceng (order, PO, opname) tetap dihitung langsung.
+     */
+    public static function cachedCount(): int
+    {
+        return (int) Cache::remember('low-stock:count', 60, fn () => self::count());
     }
 
     /**

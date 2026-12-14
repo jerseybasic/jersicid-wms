@@ -172,6 +172,10 @@ class UserController extends Controller
         $user->update(['status' => $newStatus]);
         AuditTrail::record('TOGGLE_STATUS', 'USER', ['user' => $user->name, 'status' => $newStatus], ['status' => $newStatus === 'AKTIF' ? 'NONAKTIF' : 'AKTIF']);
 
-        return back()->with('success', "Status user {$user->name} diubah menjadi {$newStatus}!");
+        $redirect = back()->with('success', "Status user {$user->name} diubah menjadi {$newStatus}!");
+
+        // Tombol "Batalkan" di notifikasi: kirim ulang toggle yang sama (sekali saja)
+        return request()->boolean('undone') ? $redirect
+            : $redirect->with('undo', ['url' => route('users.toggle-status', $user->id), 'method' => 'PATCH', 'fields' => ['undone' => 1]]);
     }
 }

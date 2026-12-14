@@ -7,9 +7,6 @@
     </x-slot>
 
     <div class="space-y-6">
-        @if (session('success'))
-            <div class="p-4 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-xl">{{ session('success') }}</div>
-        @endif
 
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row gap-3">
             <form method="GET" action="{{ route('gudang.retur') }}" class="flex-1 flex gap-2">
@@ -55,9 +52,9 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="6" class="py-10 text-center text-slate-500">Belum ada retur.</td>
-                            </tr>
+                            <x-empty-state colspan="6" title="Belum ada retur"
+                                text="Barang yang dikembalikan pembeli dicatat di sini, lalu dikembalikan ke rak atau ditandai rusak."
+                                :action-url="route('gudang.retur.create')" action-label="Catat retur" />
                         @endforelse
                     </tbody>
                 </table>

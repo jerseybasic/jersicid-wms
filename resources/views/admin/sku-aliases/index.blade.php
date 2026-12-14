@@ -12,12 +12,6 @@
     </x-slot>
 
     <div class="space-y-4">
-        @if (session('success'))
-            <div class="p-3 bg-emerald-900/30 border border-emerald-500/50 text-emerald-400 rounded-lg text-sm">{{ session('success') }}</div>
-        @endif
-        @if (session('error'))
-            <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ session('error') }}</div>
-        @endif
         @if ($errors->any())
             <div class="p-3 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg text-sm">{{ $errors->first() }}</div>
         @endif
@@ -92,7 +86,7 @@
                                               data-confirm="Hapus pemetaan {{ $alias->alias }}?" onsubmit="return confirm(this.dataset.confirm)">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-red-400 hover:text-white hover:bg-red-600 border border-red-500/40 rounded-lg transition">Hapus</button>
+                                            <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-red-400 hover:text-on-accent hover:bg-red-600 border border-red-500/40 rounded-lg transition">Hapus</button>
                                         </form>
                                     </td>
                                 </tr>

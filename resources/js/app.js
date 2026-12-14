@@ -2,9 +2,13 @@
 // IMPORT ALPINE.JS
 // ============================================
 import Alpine from 'alpinejs';
-import '../css/app.css';
+// CSS dimuat lewat @vite('resources/css/app.css') di <head> setiap layout, tidak diimpor di sini
+// (dulu diimpor juga, sehingga setiap halaman memasang link CSS yang sama dua kali).
 import { initMotion } from './motion.js';
 import { initLiveSearch } from './live-search.js';
+import { initBusy } from './busy.js';
+import { initScanQueue } from './scan-queue.js';
+import { initWorkPoll } from './work-poll.js';
 
 // ============================================
 // TEMA - Terang / Gelap / Sistem
@@ -82,6 +86,9 @@ window.openCameraScan = (onCode, options) => import('./camera-scan.js').then((m)
 // ============================================
 // INITIALIZE ALPINE.JS
 // ============================================
+// Grafik dashboard: Chart.js dimuat hanya di halaman yang memakainya
+window.loadCharts = () => import('./charts.js').then((m) => m.Chart);
+
 // Passkey (sidik jari/Face ID): dimuat hanya saat dipakai
 window.passkey = () => import('./passkey.js');
 
@@ -154,6 +161,45 @@ Alpine.data('passkeyRegister', (urls = {}) => ({
 // Start Alpine
 Alpine.start();
 initLiveSearch();
+initBusy();
+initScanQueue();
+initWorkPoll();
+
+// ============================================
+// MODE APLIKASI (PWA ringan) + PITA "OFFLINE"
+// Service worker hanya menyimpan file CSS/JS/gambar/font (lihat public/sw.js), bukan halaman.
+// Didaftarkan setelah halaman selesai dimuat supaya tidak berebut jaringan dengan halaman.
+// ============================================
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
+
+function offlineRibbon() {
+    let ribbon = null;
+    const update = () => {
+        if (navigator.onLine) {
+            ribbon?.remove();
+            ribbon = null;
+            return;
+        }
+        if (ribbon) return;
+        ribbon = document.createElement('div');
+        ribbon.className = 'offline-ribbon';
+        ribbon.setAttribute('role', 'status');
+        ribbon.textContent = 'Offline: koneksi terputus. Scan tetap bisa dan disimpan di HP; tombol simpan lain menunggu koneksi kembali.';
+        document.body.appendChild(ribbon);
+    };
+    window.addEventListener('online', () => {
+        const wasOffline = !!ribbon;
+        update();
+        if (wasOffline) window.toast?.('Koneksi kembali tersambung.', 'success');
+    });
+    window.addEventListener('offline', update);
+    update();
+}
+offlineRibbon();
 
 // Animasi pindah menu: tunggu Alpine selesai menata sidebar (judul grup, lebar), lalu jalankan
 requestAnimationFrame(() => initMotion());

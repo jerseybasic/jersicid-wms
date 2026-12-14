@@ -10,5 +10,7 @@
         html.classList.add(dark ? 'dark' : 'light');
         html.style.colorScheme = dark ? 'dark' : 'light';
         html.setAttribute('data-tm', mode); // tombol Terang/Gelap/Sistem sudah benar sebelum Alpine siap
+        // Mode tabel padat (desktop), dipilih di menu akun
+        try { if (localStorage.getItem('table-dense') === '1') html.classList.add('table-dense'); } catch (e) {}
     })();
 </script>

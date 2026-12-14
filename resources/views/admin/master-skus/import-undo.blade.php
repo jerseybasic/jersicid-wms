@@ -25,9 +25,6 @@
     @endphp
 
     <div class="space-y-6">
-        @if (session('error'))
-            <div class="p-4 bg-red-900/30 border border-red-500/50 text-red-400 rounded-xl text-sm">{{ session('error') }}</div>
-        @endif
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             @foreach ($cards as $card)

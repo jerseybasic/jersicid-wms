@@ -19,7 +19,10 @@
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var from = null;
         try { from = JSON.parse(sessionStorage.getItem('nav-from') || 'null'); } catch (e) {}
-        if (!reduce && from && from.path !== location.pathname && Date.now() - from.at < 10000) {
+        // Browser yang mendukung View Transitions antar-halaman sudah menyilangkan halaman sendiri
+        // (lihat app.css), jadi animasi GSAP tidak dijalankan dua kali.
+        var crossDoc = 'CSSViewTransitionRule' in window;
+        if (!reduce && !crossDoc && from && from.path !== location.pathname && Date.now() - from.at < 10000) {
             html.classList.add('pt-enter');
             setTimeout(function () { html.classList.remove('pt-enter'); }, 800);
         }

@@ -9,6 +9,7 @@ use App\Models\SkuAlias;
 use App\Models\UnregisteredSku;
 use App\Models\StockActive;
 use App\Services\MasterSkuRemoval;
+use App\Services\MasterSkuSummary;
 use App\Services\MasterSkuSync;
 use App\Services\WaitingStock;
 use Illuminate\Http\Request;
@@ -124,47 +125,11 @@ class MasterSkuController extends Controller
 
         $articles = $articleQuery->orderBy('master_skus.product_name')->paginate(20);
 
-        // Stats
-        $stats = [
-            'total' => MasterSku::count(),
-            'aktif' => MasterSku::where('status', 'AKTIF')->count(),
-            'nonaktif' => MasterSku::where('status', 'NONAKTIF')->count(),
-            'low_stock' => MasterSku::where('status', 'AKTIF')
-                ->whereRaw('min_stock > 0')
-                ->whereRaw('COALESCE((SELECT SUM(qty) FROM stock_actives WHERE stock_actives.sku = master_skus.sku), 0) <= min_stock')
-                ->count(),
-        ];
-
-        // Top 10 Stok Terbanyak
-        $topProducts = DB::table('master_skus')
-            ->select(
-                'master_skus.product_name',
-                'master_skus.version',
-                DB::raw('COALESCE(SUM(stock_actives.qty), 0) as total_stock')
-            )
-            ->leftJoin('stock_actives', 'master_skus.sku', '=', 'stock_actives.sku')
-            ->where('master_skus.status', 'AKTIF')
-            ->groupBy('master_skus.product_name', 'master_skus.version')
-            ->orderByDesc('total_stock')
-            ->limit(10)
-            ->get();
-
-        // Low Stock
-        $lowStockProducts = DB::table('master_skus')
-            ->select(
-                'master_skus.product_name',
-                'master_skus.version',
-                DB::raw('COALESCE(SUM(stock_actives.qty), 0) as total_stock'),
-                DB::raw('MIN(master_skus.min_stock) as min_stock')
-            )
-            ->leftJoin('stock_actives', 'master_skus.sku', '=', 'stock_actives.sku')
-            ->where('master_skus.status', 'AKTIF')
-            ->whereRaw('master_skus.min_stock > 0')
-            ->groupBy('master_skus.product_name', 'master_skus.version')
-            ->havingRaw('COALESCE(SUM(stock_actives.qty), 0) <= MIN(master_skus.min_stock)')
-            ->orderBy('total_stock')
-            ->limit(20)
-            ->get();
+        // Ringkasan (kartu angka, Top 10, stok menipis) tidak bergantung pada filter. Saat pencarian
+        // langsung (setiap ketikan memuat ulang daftar) dipakai hasil terakhir yang disimpan maksimal
+        // 30 detik, jadi mengetik tidak menjalankan ulang query agregat. Buka/muat ulang halaman selalu segar.
+        ['stats' => $stats, 'topProducts' => $topProducts, 'lowStockProducts' => $lowStockProducts]
+            = MasterSkuSummary::get(fresh: ! $request->header('X-Live-Search'));
 
         $recentImports = MasterSkuRemoval::recentImports();
 
