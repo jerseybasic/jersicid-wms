@@ -12,7 +12,8 @@ use App\Models\User;
  * "Tugas hari ini": pekerjaan yang sedang menunggu seseorang, sesuai role.
  * Dipakai di lonceng notifikasi (semua halaman) dan di dashboard.
  *
- * Dihitung langsung (tanpa cache) supaya angka langsung berubah setelah pekerjaan selesai.
+ * Dihitung langsung supaya angka langsung berubah setelah pekerjaan selesai; hanya stok menipis
+ * (agregasi stok semua SKU, query terberat) dipakai ulang maks. 60 detik.
  * Dalam satu request hanya dihitung sekali, dan semua angka per tabel diambil dengan satu
  * query (SUM CASE), karena lonceng ini ikut dimuat di setiap halaman.
  */
@@ -170,7 +171,7 @@ class WorkQueue
                 'key' => 'low_stock',
                 'label' => 'SKU stok menipis',
                 'hint' => 'Buat PO untuk mengisi ulang',
-                'count' => LowStock::count(),
+                'count' => LowStock::cachedCount(),
                 'url' => route('po.create', ['dari' => 'stok-menipis']),
                 'color' => 'red',
             ];
