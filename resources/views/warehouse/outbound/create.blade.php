@@ -71,6 +71,15 @@
                                class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none transition"/>
                     </div>
                     <div>
+                        <label for="order_type" class="block text-sm font-medium text-slate-300 mb-2">Jenis Pesanan</label>
+                        <select id="order_type" name="order_type"
+                                class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition">
+                            @foreach (\App\Models\Order::TYPE_LABELS as $type => $label)
+                                <option value="{{ $type }}" @selected(($value('order_type') ?? \App\Models\Order::TYPE_CUSTOMER) === $type)>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
                         <label class="block text-sm font-medium text-slate-300 mb-2">Catatan</label>
                         <input type="text" name="notes" value="{{ $value('notes') }}"
                                class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition"/>

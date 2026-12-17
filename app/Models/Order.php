@@ -51,6 +51,14 @@ class Order extends Model
     /** Order yang belum dikirim dan belum dibatalkan (kartu Order Aktif di Dashboard Owner) */
     public const ACTIVE_STATUSES = ['PENDING', 'CONFIRMED', 'PICKING', 'PACKING', 'READY_TO_SHIP'];
 
+    /** Jenis pesanan: pembeli biasa atau kiriman sample untuk affiliate/kreator (dari import BigSeller atau diisi manual) */
+    public const TYPE_CUSTOMER = 'CUSTOMER';
+    public const TYPE_SAMPLE = 'SAMPLE';
+    public const TYPE_LABELS = [
+        self::TYPE_CUSTOMER => 'Pesanan Customer',
+        self::TYPE_SAMPLE => 'Sample Affiliate',
+    ];
+
     protected $fillable = [
         'id',
         'order_number',
@@ -60,6 +68,7 @@ class Order extends Model
         'courier',
         'tracking_number',
         'status',
+        'order_type',
         'created_by',
         'picked_by',
         'packed_by',
@@ -138,6 +147,17 @@ class Order extends Model
         }
 
         return self::STATUS_LABELS[$this->status] ?? $this->status;
+    }
+
+    public function getOrderTypeLabelAttribute(): string
+    {
+        return self::TYPE_LABELS[$this->order_type] ?? self::TYPE_LABELS[self::TYPE_CUSTOMER];
+    }
+
+    /** Kiriman sample untuk affiliate/kreator, bukan pesanan pembeli */
+    public function isSample(): bool
+    {
+        return $this->order_type === self::TYPE_SAMPLE;
     }
 
     /** Order Pending yang ditunda karena stoknya kurang */

@@ -20,6 +20,7 @@
             ->reject(fn ($o) => ($o['action'] ?? null) === 'resi');
         // Pesanan baru tanpa resi: biasanya diekspor saat status BigSeller masih Menunggu Diproses
         $noResi = $ready->filter(fn ($o) => blank($o['tracking_number'] ?? null));
+        $samples = $ready->where('order_type', \App\Models\Order::TYPE_SAMPLE);
         $cards = 3 + ($updates->isNotEmpty() ? 1 : 0) + ($resiFills->isNotEmpty() ? 1 : 0);
     @endphp
 
@@ -43,6 +44,9 @@
                 <p class="text-xs text-emerald-400 mb-1">Siap diimpor</p>
                 <p class="text-2xl font-bold text-emerald-400">{{ $ready->count() }}</p>
                 <p class="text-xs text-slate-500">{{ number_format($ready->sum(fn ($o) => collect($o['items'])->sum('qty'))) }} pcs</p>
+                @if ($samples->isNotEmpty())
+                    <p class="text-xs text-fuchsia-300 mt-1">{{ $ready->count() - $samples->count() }} customer · {{ $samples->count() }} sample affiliate</p>
+                @endif
             </div>
             @if ($updates->isNotEmpty())
                 <div class="bg-slate-900 border border-amber-500/40 rounded-xl p-4">
@@ -216,6 +220,10 @@
                                 <td class="py-3 px-4 whitespace-nowrap">
                                     <p class="font-mono font-bold {{ $ok ? 'text-cyan-400' : 'text-slate-400' }}">{{ $order['order_number'] }}</p>
                                     <p class="text-xs text-slate-500">{{ $order['marketplace'] }}</p>
+                                    <x-order-type-badge :order="$order" class="mt-1" />
+                                    @if (!empty($order['sample_reason']))
+                                        <p class="text-[11px] text-fuchsia-300/80 whitespace-normal max-w-[16rem]">{{ $order['sample_reason'] }}</p>
+                                    @endif
                                     @if ($order['tracking_number'])
                                         <p class="text-xs text-slate-500">{{ $order['courier'] }} · {{ $order['tracking_number'] }}</p>
                                     @endif

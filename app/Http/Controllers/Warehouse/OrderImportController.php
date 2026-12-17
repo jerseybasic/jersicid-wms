@@ -302,6 +302,7 @@ class OrderImportController extends Controller
                     'courier' => $data['courier'],
                     'tracking_number' => BigSellerOrderImport::normalizeResi($data['tracking_number']) ?: null,
                     'status' => 'PENDING',
+                    'order_type' => ($data['order_type'] ?? null) === Order::TYPE_SAMPLE ? Order::TYPE_SAMPLE : Order::TYPE_CUSTOMER,
                     'notes' => $this->notes($data),
                     'ship_by' => $this->shipBy($data),
                     'created_by' => auth()->id(),
@@ -468,6 +469,7 @@ class OrderImportController extends Controller
     {
         return collect([
             'Import BigSeller' . ($data['marketplace'] ? " ({$data['marketplace']})" : ''),
+            !empty($data['sample_reason']) ? "Sample affiliate ({$data['sample_reason']})" : null,
             $data['buyer'] ? "Pembeli: {$data['buyer']}" : null,
             $data['ordered_at'] ? "Dipesan: {$data['ordered_at']}" : null,
             !empty($data['paid_at']) && $data['paid_at'] !== $data['ordered_at'] ? "Dibayar: {$data['paid_at']}" : null,

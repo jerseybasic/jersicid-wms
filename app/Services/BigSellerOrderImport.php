@@ -26,6 +26,15 @@ class BigSellerOrderImport
     /** Kolom nomor resi (nama berbeda per versi/bahasa ekspor) */
     public const TRACKING_COLUMNS = ['Nomor Resi', 'No. Resi', 'No Resi', 'Resi', 'Nomor Pelacakan', 'Tracking Number', 'No. AWB', 'AWB'];
 
+    /** Kolom jenis/tanda pesanan dari BigSeller (mis. "Jenis Pesanan" = Pesanan Sampel) */
+    public const ORDER_TYPE_COLUMNS = ['Jenis Pesanan', 'Penandaan Pesanan', 'Tipe Pesanan', 'Order Type', 'Tag Pesanan', 'Label Pesanan'];
+
+    /** Catatan dari pihak toko yang bisa berisi keterangan sample (pesan pembeli tidak dipakai, karena ditulis pembeli) */
+    public const SAMPLE_NOTE_COLUMNS = ['Catatan Penjual', 'Catatan untuk Customer Service', 'Catatan untuk Pengambilan Barang'];
+
+    /** Kata yang menandai pesanan sample untuk affiliate/kreator */
+    public const SAMPLE_PATTERN = '/sampel|sample|afiliasi|affiliasi|affiliate|afiliate|kreator|creator/i';
+
     /**
      * Baca file lalu kembalikan daftar pesanan siap ditinjau:
      * [order_number, marketplace, customer_name, ..., items[], problems[], warnings[]].
@@ -70,6 +79,7 @@ class BigSellerOrderImport
                 'ship_by' => $this->firstOf($r, self::DEADLINE_COLUMNS),
                 'buyer_message' => $r['Pesan dari Pembeli'] ?? null,
                 'seller_note' => $r['Catatan Penjual'] ?? null,
+                'sample_reason' => self::sampleReason($r),
             ];
 
             if (!isset($orders[$number])) {
@@ -81,6 +91,7 @@ class BigSellerOrderImport
                 }
                 $orders[$number]['cancelled'] = $orders[$number]['cancelled'] || $data['cancelled'];
             }
+            $orders[$number]['order_type'] = $orders[$number]['sample_reason'] ? Order::TYPE_SAMPLE : Order::TYPE_CUSTOMER;
 
             // SKU Gudang (jika diisi di BigSeller) lebih diutamakan daripada SKU marketplace
             $sku = strtoupper((string) (($r['SKU Gudang'] ?? null) ?: $r['SKU']));
@@ -325,6 +336,28 @@ class BigSellerOrderImport
             && !preg_match('/waktu|tanggal|status|ongkos|biaya|jenis|metode/i', $name)));
 
         return [...$known, ...$similar];
+    }
+
+    /**
+     * Alasan sebuah baris dianggap pesanan sample affiliate, atau null untuk pesanan customer biasa:
+     * kolom jenis/tanda pesanan atau catatan toko memuat kata sample/affiliate/kreator,
+     * atau total pesanannya Rp0 (sample gratis).
+     */
+    public static function sampleReason(array $row): ?string
+    {
+        foreach ([...self::ORDER_TYPE_COLUMNS, ...self::SAMPLE_NOTE_COLUMNS] as $column) {
+            $value = trim((string) ($row[$column] ?? ''));
+            if ($value !== '' && preg_match(self::SAMPLE_PATTERN, $value)) {
+                return $column . ': ' . \Illuminate\Support\Str::limit($value, 80);
+            }
+        }
+
+        $total = str_replace([',', ' '], '', (string) ($row['Total Pesanan'] ?? ''));
+        if ($total !== '' && is_numeric($total) && (float) $total == 0.0) {
+            return 'Total pesanan Rp0';
+        }
+
+        return null;
     }
 
     /** Sama dengan resi yang di-scan di meja packing: huruf besar, tanpa spasi */

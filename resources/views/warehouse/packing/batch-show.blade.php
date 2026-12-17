@@ -115,7 +115,7 @@
                     <div class="p-4 flex items-start gap-3">
                         <span class="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-xl font-black {{ $complete ? 'bg-emerald-500 text-slate-900' : 'bg-slate-800 text-white border border-slate-700' }}">{{ $session->basket_no }}</span>
                         <div class="flex-1 min-w-0">
-                            <p class="font-bold text-white truncate">{{ $order?->order_number }} @if ($order) <x-ship-badge :order="$order" class="align-middle ml-1" /> @endif</p>
+                            <p class="font-bold text-white truncate">{{ $order?->order_number }} @if ($order) <x-ship-badge :order="$order" class="align-middle ml-1" /> <x-order-type-badge :order="$order" class="align-middle ml-1" /> @endif</p>
                             <p class="text-xs text-slate-400 truncate">{{ $order?->customer_name }} · {{ $order?->courier ?: 'ekspedisi belum diisi' }}</p>
                             @if ($order?->tracking_number)
                                 <p class="text-xs text-slate-400">Resi <span class="font-mono text-white">{{ $order->tracking_number }}</span></p>
