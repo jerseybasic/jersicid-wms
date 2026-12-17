@@ -37,6 +37,11 @@ class OutboundController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Filter jenis pesanan: customer biasa atau sample affiliate
+        if (in_array($request->jenis, ['customer', 'sample'], true)) {
+            $query->where('order_type', $request->jenis === 'sample' ? Order::TYPE_SAMPLE : Order::TYPE_CUSTOMER);
+        }
+
         // Search
         if ($request->filled('search')) {
             $search = $request->search;
@@ -163,7 +168,7 @@ class OutboundController extends Controller
                 }
                 if ($trail->action === 'UPDATE') {
                     $names = ['customer_name' => 'nama', 'customer_phone' => 'telepon', 'shipping_address' => 'alamat', 'courier' => 'kurir',
-                        'tracking_number' => 'resi', 'notes' => 'catatan', 'ship_by' => 'batas kirim', 'items' => 'item'];
+                        'tracking_number' => 'resi', 'notes' => 'catatan', 'ship_by' => 'batas kirim', 'order_type' => 'jenis pesanan', 'items' => 'item'];
                     $steps->push([
                         'at' => $trail->created_at,
                         'title' => 'Data order diubah',
@@ -246,6 +251,7 @@ class OutboundController extends Controller
             'shipping_address' => ['required', 'string'],
             'courier' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string'],
+            'order_type' => ['nullable', 'in:' . implode(',', array_keys(Order::TYPE_LABELS))],
             'items' => ['required', 'array', 'min:1'],
             'items.*.sku' => ['required', 'exists:master_skus,sku'],
             'items.*.qty' => ['required', 'integer', 'min:1'],
@@ -261,6 +267,7 @@ class OutboundController extends Controller
                     'shipping_address' => $validated['shipping_address'],
                     'courier' => $validated['courier'] ?? null,
                     'notes' => $validated['notes'] ?? null,
+                    'order_type' => $validated['order_type'] ?? Order::TYPE_CUSTOMER,
                     'status' => 'PENDING',
                     'created_by' => auth()->id(),
                 ]);
@@ -326,6 +333,7 @@ class OutboundController extends Controller
             'courier' => ['nullable', 'string', 'max:50'],
             'tracking_number' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string'],
+            'order_type' => ['nullable', 'in:' . implode(',', array_keys(Order::TYPE_LABELS))],
             'ship_by' => ['nullable', 'date'],
             'items' => [$itemsEditable ? 'required' : 'prohibited', 'array', 'min:1'],
             'items.*.sku' => ['required', 'exists:master_skus,sku'],
@@ -337,6 +345,7 @@ class OutboundController extends Controller
         $fields = ['customer_name', 'customer_phone', 'shipping_address', 'courier', 'tracking_number', 'notes'];
         $data = collect($fields)->mapWithKeys(fn ($field) => [$field => $validated[$field] ?? null])->all();
         $data['ship_by'] = !empty($validated['ship_by']) ? Carbon::parse($validated['ship_by']) : $order->ship_by;
+        $data['order_type'] = $validated['order_type'] ?? $order->order_type;
 
         // Item digabung per SKU; penggantian item (dan pengembalian barang ke rak jika sudah diambil) diurus OrderItemChange
         $newItems = $itemsEditable

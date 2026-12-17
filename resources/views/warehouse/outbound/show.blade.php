@@ -7,7 +7,7 @@
             </a>
             <div class="min-w-0">
                 <h2 class="font-semibold text-lg sm:text-xl text-white leading-tight font-mono truncate">{{ $order->order_number }}</h2>
-                <p class="text-sm text-slate-400 mt-1">Detail order</p>
+                <p class="text-sm text-slate-400 mt-1">Detail order <x-order-type-badge :order="$order" class="ml-1 align-middle" /></p>
             </div>
         </div>
     </x-slot>

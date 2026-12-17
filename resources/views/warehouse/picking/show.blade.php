@@ -7,7 +7,7 @@
             </a>
             <div class="min-w-0 flex-1">
                 <h2 class="font-semibold text-lg sm:text-xl text-white leading-tight truncate">Picking {{ $session->order?->order_number }}</h2>
-                <p class="text-xs sm:text-sm text-slate-400 mt-0.5 font-mono truncate">{{ $session->session_number }}</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5 font-mono truncate">{{ $session->session_number }} <x-order-type-badge :order="$session->order" class="ml-1 align-middle font-sans" /></p>
             </div>
             <span class="hidden sm:inline-block shrink-0 px-3 py-1 rounded-full text-sm font-bold {{ $session->status_color }}">{{ $session->status_label }}</span>
         </div>

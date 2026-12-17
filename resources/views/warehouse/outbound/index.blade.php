@@ -90,6 +90,11 @@
                         <option value="RETURNED" {{ request('status') == 'RETURNED' ? 'selected' : '' }}>Diretur</option>
                         <option value="CANCELLED" {{ request('status') == 'CANCELLED' ? 'selected' : '' }}>Dibatalkan</option>
                     </select>
+                    <select name="jenis" title="Jenis pesanan" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none">
+                        <option value="">Semua jenis</option>
+                        <option value="customer" @selected(request('jenis') === 'customer')>Pesanan customer</option>
+                        <option value="sample" @selected(request('jenis') === 'sample')>Sample affiliate</option>
+                    </select>
                     <select name="batas" class="px-3 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white text-sm focus:border-cyan-400 focus:outline-none">
                         <option value="">Semua batas kirim</option>
                         <option value="terlambat" @selected(request('batas') === 'terlambat')>Terlambat</option>
@@ -157,6 +162,7 @@
                             </td>
                             <td class="py-3 px-4">
                                 <a href="{{ route('gudang.outbound.show', $order->id) }}" class="text-sm font-mono font-bold text-cyan-400 hover:underline">{{ $order->order_number }}</a>
+                                <x-order-type-badge :order="$order" class="block w-max mt-1" />
                                 @if($order->tracking_number)
                                     <p class="text-[10px] text-slate-500">Resi: {{ $order->tracking_number }}</p>
                                 @endif

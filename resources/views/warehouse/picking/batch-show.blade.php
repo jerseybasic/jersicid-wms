@@ -137,7 +137,7 @@
                     <div class="p-4 flex items-center gap-3">
                         <span class="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-xl font-black {{ $session->status === 'COMPLETED' ? 'bg-emerald-500 text-slate-900' : 'bg-slate-800 text-white border border-slate-700' }}">{{ $session->basket_no }}</span>
                         <div class="flex-1 min-w-0">
-                            <p class="font-bold text-white truncate">{{ $session->order?->order_number }}</p>
+                            <p class="font-bold text-white truncate">{{ $session->order?->order_number }} <x-order-type-badge :order="$session->order" class="align-middle ml-1" /></p>
                             <p class="text-xs text-slate-400 truncate">{{ $session->order?->customer_name }}{{ $session->order?->courier ? ' · ' . $session->order->courier : '' }}</p>
                         </div>
                         <p class="shrink-0 text-right text-sm text-slate-300">

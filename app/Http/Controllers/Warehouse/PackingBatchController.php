@@ -103,7 +103,7 @@ class PackingBatchController extends Controller
     {
         $batch->load([
             'user:id,name',
-            'sessions.order:id,order_number,customer_name,courier,tracking_number,status,ship_by,created_at,notes',
+            'sessions.order:id,order_number,customer_name,courier,tracking_number,status,order_type,ship_by,created_at,notes',
             'sessions.items.masterSku:sku,product_name,size',
         ]);
         $active = $batch->sessions->firstWhere('id', $batch->active_session_id);
