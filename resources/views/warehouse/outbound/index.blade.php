@@ -1,12 +1,8 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="font-semibold text-xl text-white">Manajemen Outbound</h2>
-                <p class="text-sm text-slate-400 mt-1">Kelola order, picking, dan packing</p>
-            </div>
-            {{-- Akhir hari: order yang belum diproses kembali Pending untuk besok --}}
-            <a href="{{ route('gudang.closing') }}" class="shrink-0 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold rounded-lg border border-slate-700">Tutup kiriman hari ini</a>
+        <div>
+            <h2 class="font-semibold text-xl text-white">Manajemen Outbound</h2>
+            <p class="text-sm text-slate-400 mt-1">Kelola order, picking, dan packing</p>
         </div>
     </x-slot>
 
@@ -113,6 +109,11 @@
                         Pilih yang stoknya siap (<span x-text="processable.length"></span>)
                     </button>
                     <div class="flex flex-wrap gap-2 sm:ml-auto">
+                    {{-- Akhir hari: order yang belum diproses kembali Pending untuk besok --}}
+                    <a href="{{ route('gudang.closing') }}" title="Akhir hari: order yang belum diproses kembali ke Pending untuk besok" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-lg transition text-sm flex items-center gap-2 border border-slate-700">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        Tutup kiriman hari ini
+                    </a>
                     @if ($stats['ready'] > 0)
                         <a href="{{ route('gudang.label.shipping-bulk') }}" target="_blank" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-lg transition text-sm flex items-center gap-2 border border-slate-700">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
