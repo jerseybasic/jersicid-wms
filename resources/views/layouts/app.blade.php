@@ -172,14 +172,12 @@
                     <p class="text-[15px] font-extrabold tracking-wide text-on-accent">JERSIC.ID</p>
                     <p class="text-[10.5px] font-semibold tracking-wider" style="color:#9CD3F0">Gudang &amp; Stok</p>
                 </div>
-                {{-- HP & tablet tegak: tombol tutup yang jelas di pojok sidebar --}}
                 <button x-show="sidebarOpen" type="button" @click="sidebarOpen = false" aria-label="Tutup menu" title="Tutup menu"
                     class="lg:hidden w-10 h-10 flex items-center justify-center rounded-xl hover:bg-white/10 flex-shrink-0" style="color:#D6ECFA">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
                 </button>
             </div>
 
-            <!-- Cari menu -->
             <div x-show="sidebarOpen" class="px-3 pb-2 flex-shrink-0">
                 <div class="relative">
                     <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style="color:#9CD3F0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

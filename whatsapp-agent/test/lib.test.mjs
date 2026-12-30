@@ -16,7 +16,6 @@ test("nomor menjadi chat pribadi, nama grup dicocokkan persis", () => {
   assert.equal(isPhone("Gudang 2026"), false);
 });
 
-/** WMS tiruan: antrean + catatan laporan */
 function fakeWms(messages) {
   const calls = [];
   const wms = async (path, body) => {

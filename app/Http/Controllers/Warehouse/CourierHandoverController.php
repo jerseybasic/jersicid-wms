@@ -72,13 +72,7 @@ class CourierHandoverController extends Controller
         return view('warehouse.handover.index', compact('groups', 'noResi', 'history', 'date', 'canMap', 'packed'));
     }
 
-    /**
-     * Cocokkan hasil packing dengan serah terima: semua paket yang selesai dikemas pada tanggal ini
-     * dan posisinya sekarang. Paket yang tidak lewat scan serah terima (dikirim tanpa scan, dibatalkan,
-     * kembali ke picking, dsb.) dikumpulkan di "check" supaya tidak ada paket yang hilang dari pantauan.
-     *
-     * @return array{total: int, handed: int, waiting: int, check: \Illuminate\Support\Collection}
-     */
+    /** @return array{total: int, handed: int, waiting: int, check: \Illuminate\Support\Collection} */
     public static function packedOn(Carbon $date): array
     {
         $orders = Order::whereHas('packingSession', fn ($q) => $q->where('status', 'COMPLETED')

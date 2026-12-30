@@ -6,15 +6,15 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.6",
         "barryvdh/laravel-dompdf": "^3.1",
-        "laragear/webauthn": "^4.1",
-        "laravel/framework": "^12.0",
+        "laragear/webauthn": "^5.0",
+        "laravel/framework": "^13.0",
         "laravel/socialite": "^5.33",
-        "laravel/tinker": "^2.10.1",
+        "laravel/tinker": "^3.2",
         "maatwebsite/excel": "^4.0",
         "simplesoftwareio/simple-qrcode": "^4.2",
-        "spatie/laravel-activitylog": "^4.10",
+        "spatie/laravel-activitylog": "^4.12",
         "spatie/laravel-backup": "^10.3"
     },
     "require-dev": {
@@ -93,7 +93,7 @@
             "php-http/discovery": true
         },
         "platform": {
-            "php": "8.3"
+            "php": "8.6"
         }
     },
     "minimum-stability": "stable",

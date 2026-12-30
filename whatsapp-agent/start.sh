@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Agen WhatsApp ringan JERSIC.ID WMS (Linux / macOS)
-#
-#   ./start.sh                  jalankan agen (pertama kali: pasang dependensi + isi alamat WMS & token)
-#   ./start.sh --setup          ubah alamat WMS / token
-#   ./start.sh --pasang-otomatis  jalan otomatis di latar belakang setiap komputer menyala (systemd)
-#   ./start.sh --hapus-otomatis   hentikan dan hapus jalan otomatis
 set -e
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 cd "$DIR"

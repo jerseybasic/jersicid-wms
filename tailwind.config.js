@@ -2,23 +2,12 @@ import defaultTheme from 'tailwindcss/defaultTheme';
 import defaultColors from 'tailwindcss/colors';
 import plugin from 'tailwindcss/plugin';
 
-/*
- * Tema Terang/Gelap.
- * Semua warna slate dan warna aksen dibaca dari CSS variable, jadi kelas yang sudah ada
- * (bg-slate-900, text-cyan-400, border-slate-800, ...) otomatis ikut berganti saat
- * <html> diberi kelas "light" atau "dark". Mode gelap memakai nilai Tailwind asli,
- * sehingga tampilan gelap tidak berubah. Tidak ada CSS ganda per halaman.
- */
 const SHADES = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
 const ACCENTS = ['cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal'];
 
-// Mode terang: shade mana yang dipakai untuk tiap shade di kelas.
-// Teks aksen 300/400 (terang di latar gelap) jadi 700 supaya tetap kontras di latar putih,
-// latar aksen 800/900/950 (gelap) jadi 200/100/50.
 const ACCENT_LIGHT = { 50: '950', 100: '900', 200: '800', 300: '700', 400: '700', 500: '600', 600: '600', 700: '700', 800: '200', 900: '100', 950: '50' };
 const ACCENT_BORDER_LIGHT = { 50: '50', 100: '100', 200: '200', 300: '300', 400: '400', 500: '500', 600: '400', 700: '300', 800: '200', 900: '200', 950: '100' };
 
-// Slate di mode terang: latar gelap jadi terang, teks terang jadi gelap.
 const SLATE_LIGHT = {
     50: '#0B1220', 100: '#0F172A', 200: '#1E293B', 300: '#334155', 400: '#5B6B82', 500: '#64748B',
     600: '#E2E8F0', 700: '#EEF2F7', 800: '#F8FAFC', 900: '#FFFFFF', 950: '#F3F6FB',
@@ -81,9 +70,7 @@ export default {
             colors: colorVars,
             borderColor: borderVars,
             textColor: {
-                // Teks putih di atas latar gelap ikut jadi gelap di mode terang.
                 white: ref('c-white'),
-                // Teks yang selalu putih (di atas tombol/latar berwarna).
                 'on-accent': '#FFFFFF',
             },
         },

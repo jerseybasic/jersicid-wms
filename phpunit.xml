@@ -18,6 +18,7 @@
         </include>
     </source>
     <php>
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_KEY" value="base64:F/5E1BrIwuwzK086K+IWq4EvUSAEGV4E5AioH80Wlo8="/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
@@ -32,7 +33,6 @@
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
-        <!-- Tes login tidak boleh terpengaruh pengaturan .env server -->
         <env name="LOGIN_EMAIL_OTP" value="true"/>
         <env name="AUTH_REMEMBER_MINUTES" value="576000"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>

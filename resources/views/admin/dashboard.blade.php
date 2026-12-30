@@ -100,7 +100,7 @@
                 },
                 fontFamily: 'Inter, sans-serif'
             },
-            colors: ['#6366f1'], // Indigo 500
+            colors: ['#6366f1'],
             dataLabels: {
                 enabled: false
             },

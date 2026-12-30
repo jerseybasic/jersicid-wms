@@ -29,7 +29,6 @@ class StoreProductRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        // Sanitasi filename
         if ($this->hasFile('image')) {
             $file = $this->file('image');
             $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '', $file->getClientOriginalName());

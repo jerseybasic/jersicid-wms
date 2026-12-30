@@ -42,7 +42,6 @@ class StockTransferTest extends TestCase
             ->assertJson(['type' => 'sku'])
             ->assertJsonPath('bins.0.bin_code', 'A-01-01');
 
-        // Bin kosong di rak terdaftar boleh; kode rak saja dan kode asing ditolak
         $this->getJson(route('gudang.transfer.lookup', ['code' => 'B-05-01']))->assertOk()->assertJsonCount(0, 'items');
         $this->getJson(route('gudang.transfer.lookup', ['code' => 'B']))->assertNotFound();
         $this->getJson(route('gudang.transfer.lookup', ['code' => 'ZZ-01']))->assertNotFound();
@@ -84,7 +83,6 @@ class StockTransferTest extends TestCase
             ->assertSessionHas('error', fn($m) => str_contains($m, 'Maksimal yang bisa dipindah: 3 pcs'));
         $this->assertSame(5, $this->stockQty('JSC-A-L', 'A-01-01'));
 
-        // Format lama (satu SKU) tetap jalan
         $this->post(route('gudang.transfer.store'), ['sku' => 'JSC-A-L', 'bin_from' => 'A-01-01', 'bin_to' => 'B-01-01', 'qty' => 3])
             ->assertSessionHas('success');
         $this->assertSame([2, 3], [$this->stockQty('JSC-A-L', 'A-01-01'), $this->stockQty('JSC-A-L', 'B-01-01')]);

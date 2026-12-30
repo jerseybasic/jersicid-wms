@@ -48,8 +48,8 @@ class ShipDeadlineRevisionTest extends TestCase
         $this->assertSame(15, ShipDeadline::saturdayCutoffHour());
         $this->assertFalse(ShipDeadline::shipsOnSunday());
         $this->assertSame('16:45', DailyShipmentReport::time());
-        $this->assertSame('14:45', DailyShipmentReport::time(Carbon::parse('2026-12-12')));   // Sabtu
-        $this->assertSame('16:45', DailyShipmentReport::time(Carbon::parse('2026-12-13')));   // Minggu ikut Senin–Jumat
+        $this->assertSame('14:45', DailyShipmentReport::time(Carbon::parse('2026-12-12')));
+        $this->assertSame('16:45', DailyShipmentReport::time(Carbon::parse('2026-12-13')));
     }
 
     public function test_cutoff_is_17_on_weekdays_15_on_saturday_and_sunday_is_skipped(): void

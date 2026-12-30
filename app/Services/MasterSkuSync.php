@@ -155,7 +155,6 @@ class MasterSkuSync
         ];
     }
 
-    /** Ada yang akan disimpan? */
     public static function hasWork(array $rows): bool
     {
         $s = self::summary($rows);
@@ -303,7 +302,6 @@ class MasterSkuSync
                 $warnings[] = "Status \"{$value}\" tidak dikenal, status lama ({$sku->status}) dipakai.";
                 continue;
             }
-            // Harga dan berat 0 di file dianggap belum diisi, supaya tidak menghapus angka yang sudah tersimpan
             if (in_array($field, ['price', 'cost_price', 'standard_weight_gram'], true) && $value === 0) {
                 continue;
             }

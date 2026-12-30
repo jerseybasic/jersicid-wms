@@ -85,7 +85,6 @@
             </a>
         @endif
 
-        {{-- Sedang berjalan --}}
         @if ($activePicking->isNotEmpty() || $activeBatches->isNotEmpty() || $activePacking->isNotEmpty() || $activePackingBatches->isNotEmpty())
             <section class="space-y-3">
                 <h3 class="text-lg font-semibold text-white">Pekerjaan saya</h3>

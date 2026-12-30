@@ -439,7 +439,6 @@ html.pt-enter #main-content > * {
     view-transition-name: app-header;
 }
 
-
 .nav-progress {
     position: fixed;
     top: 0;

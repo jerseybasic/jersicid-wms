@@ -27,17 +27,15 @@ class MasterSkuImport implements ToModel, WithHeadingRow, SkipsEmptyRows, WithBa
     protected $stockCreated = 0;
     protected $pendingStocks = [];
 
-    // ✅ TAMBAHAN: Catat baris yang dilewati beserta alasannya
     protected $skippedRows = [];
-    protected $rowNumber = 1; // Dimulai dari 1 karena row 1 adalah header
+    protected $rowNumber = 1;
 
     public function model(array $row): ?Model
     {
-        $this->rowNumber++; // Increment untuk setiap baris data
+        $this->rowNumber++;
 
         $sku = strtoupper(trim($row['sku'] ?? ''));
 
-        // ✅ Skip baris kosong dengan catatan
         if (empty($sku)) {
             $this->skipped++;
             $this->skippedRows[] = [
@@ -68,7 +66,6 @@ class MasterSkuImport implements ToModel, WithHeadingRow, SkipsEmptyRows, WithBa
         $currentStock = (int) ($row['current_stock'] ?? 0);
 
         if ($existingSku) {
-            // ✅ Update SKU yang sudah ada (bukan skip, tapi update)
             $existingSku->update($data);
             $this->updated++;
 
@@ -79,7 +76,6 @@ class MasterSkuImport implements ToModel, WithHeadingRow, SkipsEmptyRows, WithBa
             return null;
         }
 
-        // ✅ Validasi data wajib sebelum create
         if (empty($data['product_name'])) {
             $this->skipped++;
             $this->skippedRows[] = [
@@ -112,7 +108,6 @@ class MasterSkuImport implements ToModel, WithHeadingRow, SkipsEmptyRows, WithBa
 
         $this->imported++;
 
-        // Simpan data stok sementara untuk diproses di afterImport
         $this->pendingStocks[] = [
             'sku' => $sku,
             'data' => $data,
@@ -126,7 +121,6 @@ class MasterSkuImport implements ToModel, WithHeadingRow, SkipsEmptyRows, WithBa
     {
         return [
             AfterImport::class => function (AfterImport $event) {
-                // Proses semua SKU baru yang pending
                 foreach ($this->pendingStocks as $pending) {
                     $sku = MasterSku::where('sku', $pending['sku'])->first();
                     if ($sku && $pending['stock'] > 0) {
@@ -290,7 +284,6 @@ class MasterSkuImport implements ToModel, WithHeadingRow, SkipsEmptyRows, WithBa
         return $this->stockCreated;
     }
 
-    // ✅ TAMBAHAN: Getter untuk baris yang dilewati
     public function getSkippedRows()
     {
         return $this->skippedRows;
@@ -303,6 +296,5 @@ class MasterSkuImport implements ToModel, WithHeadingRow, SkipsEmptyRows, WithBa
 
     public function onError(\Throwable $e): void
     {
-        // Auto-handled by SkipsFailures trait
     }
 }
