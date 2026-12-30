@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -205,7 +206,7 @@ class CourierHandoverController extends Controller
                 return [$orders->count(), $handover->items()->count()];
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         return back()->with('success', "{$marked} paket ditandai sudah di-scan (manual). Total {$total} paket di daftar.");
@@ -244,7 +245,7 @@ class CourierHandoverController extends Controller
 
             return response()->json($result);
         } catch (\RuntimeException $e) {
-            return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+            return response()->json(['ok' => false, 'message' => safe_error_message($e)], 422);
         }
     }
 
@@ -278,7 +279,7 @@ class CourierHandoverController extends Controller
 
             return response()->json($result);
         } catch (\RuntimeException $e) {
-            return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+            return response()->json(['ok' => false, 'message' => safe_error_message($e)], 422);
         }
     }
 
@@ -354,7 +355,7 @@ class CourierHandoverController extends Controller
                 ]);
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         return back()->with('success', "{$order->order_number} dikembalikan ke daftar.");
@@ -428,7 +429,7 @@ class CourierHandoverController extends Controller
         } catch (\RuntimeException $e) {
             Storage::disk('local')->delete(array_values($proof));
 
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         $message = $method === CourierHandover::DROP
@@ -505,8 +506,12 @@ class CourierHandoverController extends Controller
         $proof = [];
         $dir = 'serah-terima/' . $handover->id;
         if ($signature) {
+            $png = base64_decode(substr($signature, strpos($signature, ',') + 1), true);
+            if ($png === false || !str_starts_with($png, "\x89PNG\r\n\x1a\n")) {
+                throw ValidationException::withMessages(['signature' => 'Tanda tangan tidak terbaca. Hapus lalu tanda tangan lagi.']);
+            }
             $path = "{$dir}/tanda-tangan-" . now()->format('YmdHis') . '.png';
-            Storage::disk('local')->put($path, base64_decode(substr($signature, strpos($signature, ',') + 1)));
+            Storage::disk('local')->put($path, $png);
             $proof['signature_path'] = $path;
         }
         if ($photo) {
@@ -524,8 +529,14 @@ class CourierHandoverController extends Controller
             default => null,
         };
         abort_unless($path && Storage::disk('local')->exists($path), 404);
+        $mime = Storage::disk('local')->mimeType($path);
+        abort_unless(in_array($mime, ['image/png', 'image/jpeg', 'image/webp', 'image/gif'], true), 404);
 
-        return Storage::disk('local')->response($path);
+        return Storage::disk('local')->response($path, null, [
+            'Content-Type' => $mime,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+        ]);
     }
 
     public function print(CourierHandover $handover)

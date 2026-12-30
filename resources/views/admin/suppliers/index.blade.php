@@ -481,15 +481,15 @@
                 errorList.innerHTML = '';
                 if (data.errors) {
                     Object.values(data.errors).flat().forEach(error => {
-                        errorList.innerHTML += `<li>• ${error}</li>`;
+                        errorList.insertAdjacentHTML('beforeend', '<li></li>'); errorList.lastElementChild.textContent = '• ' + error;
                     });
                 } else {
-                    errorList.innerHTML = `<li>• ${data.message || 'Terjadi kesalahan'}</li>`;
+                    errorList.innerHTML = '<li></li>'; errorList.firstElementChild.textContent = '• ' + (data.message || 'Terjadi kesalahan');
                 }
                 errorContainer.classList.remove('hidden');
             }
         } catch (error) {
-            errorList.innerHTML = `<li>• Network error: ${error.message}</li>`;
+            errorList.innerHTML = '<li></li>'; errorList.firstElementChild.textContent = '• Network error: ' + error.message;
             errorContainer.classList.remove('hidden');
         } finally {
             submitBtn.disabled = false;
@@ -529,15 +529,15 @@
                 errorList.innerHTML = '';
                 if (data.errors) {
                     Object.values(data.errors).flat().forEach(error => {
-                        errorList.innerHTML += `<li>• ${error}</li>`;
+                        errorList.insertAdjacentHTML('beforeend', '<li></li>'); errorList.lastElementChild.textContent = '• ' + error;
                     });
                 } else {
-                    errorList.innerHTML = `<li>• ${data.message || 'Terjadi kesalahan'}</li>`;
+                    errorList.innerHTML = '<li></li>'; errorList.firstElementChild.textContent = '• ' + (data.message || 'Terjadi kesalahan');
                 }
                 errorContainer.classList.remove('hidden');
             }
         } catch (error) {
-            errorList.innerHTML = `<li>• Network error: ${error.message}</li>`;
+            errorList.innerHTML = '<li></li>'; errorList.firstElementChild.textContent = '• Network error: ' + error.message;
             errorContainer.classList.remove('hidden');
         } finally {
             submitBtn.disabled = false;

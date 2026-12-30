@@ -283,7 +283,7 @@ class ReturnController extends Controller
                 return $return;
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         return redirect()->route('gudang.outbound.show', $return->order_id)

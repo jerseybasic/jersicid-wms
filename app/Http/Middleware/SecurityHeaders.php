@@ -17,6 +17,11 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
 
+        if (! $response->headers->has('Content-Security-Policy')) {
+            $response->headers->set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'");
+        }
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+
         $response->headers->remove('X-Powered-By');
         if ($request->user() && ! str_contains((string) $response->headers->get('Cache-Control'), 'max-age')) {
             $response->headers->set('Cache-Control', 'no-store, private');

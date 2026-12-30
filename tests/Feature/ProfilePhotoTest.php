@@ -62,6 +62,7 @@ class ProfilePhotoTest extends TestCase
     {
         Storage::fake('local');
         $staff = $this->userWithRole('STAFF_GUDANG');
+        $staff->update(['email' => 'rina@test.id']);
 
         $this->actingAs($staff)->put(route('settings.profile.update'), $this->form(['photo' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf')]))
             ->assertSessionHasErrors('photo');

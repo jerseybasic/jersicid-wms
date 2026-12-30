@@ -79,7 +79,7 @@ class ResiShipmentController extends Controller
                     $marked[] = $row['order']->order_number;
                 }
             } catch (\RuntimeException $e) {
-                $failed[] = $e->getMessage();
+                $failed[] = safe_error_message($e);
             }
         }
 
