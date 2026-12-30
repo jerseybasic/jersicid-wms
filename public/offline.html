@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0B3B66">
+    <title>Offline · JERSIC.ID WMS</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+               font-family: Inter, system-ui, sans-serif; background: #020617; color: #e2e8f0; text-align: center; }
+        .box { max-width: 22rem; }
+        .dot { width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 9999px; display: grid; place-items: center;
+               background: rgb(245 158 11 / 0.15); color: #fbbf24; font-size: 28px; font-weight: 800; }
+        h1 { font-size: 20px; margin: 0 0 8px; }
+        p { margin: 0 0 20px; color: #94a3b8; font-size: 14px; line-height: 1.5; }
+        button { border: 0; border-radius: 12px; padding: 12px 20px; font: inherit; font-weight: 700; color: #fff; background: #0891b2; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="dot" aria-hidden="true">!</div>
+        <h1>Koneksi terputus</h1>
+        <p>HP ini sedang tidak tersambung ke internet atau Wi-Fi gudang. Scan dan simpan belum bisa dilakukan. Halaman akan terbuka lagi begitu koneksi kembali.</p>
+        <button type="button" onclick="location.reload()">Coba lagi</button>
+    </div>
+    <script>window.addEventListener('online', function () { location.reload(); });</script>
+</body>
+</html>

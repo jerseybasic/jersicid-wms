@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\MissingStockReport;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\StockActive;
+
+class StockAvailability
+{
+    private const COMMITTED_STATUSES = ['CONFIRMED', 'PICKING'];
+
+    public static function shortages(Order $order): array
+    {
+        $needs = $order->items()->groupBy('sku')->selectRaw('sku, SUM(qty_ordered) as need')->pluck('need', 'sku');
+
+        return self::shortagesFor($needs->all(), $order->id);
+    }
+
+    public static function shortagesFor(array $needs, ?string $exceptOrderId = null): array
+    {
+        $needs = collect($needs)->filter(fn($qty) => (int) $qty > 0);
+        if ($needs->isEmpty()) {
+            return [];
+        }
+
+        $onHand = StockActive::whereIn('sku', $needs->keys())->groupBy('sku')
+            ->selectRaw('sku, SUM(qty) as qty')->pluck('qty', 'sku');
+
+        $committed = OrderItem::whereIn('sku', $needs->keys())
+            ->whereHas('order', fn($q) => $q->whereIn('status', self::COMMITTED_STATUSES)->when($exceptOrderId, fn($q) => $q->whereKeyNot($exceptOrderId)))
+            ->groupBy('sku')
+            ->selectRaw('sku, SUM(qty_ordered - qty_picked) as qty')
+            ->pluck('qty', 'sku');
+        $held = MissingStockReport::heldQtyBySku($needs->keys());
+
+        $short = [];
+        foreach ($needs as $sku => $need) {
+            $available = max(0, (int) ($onHand[$sku] ?? 0) - (int) ($held[$sku] ?? 0) - (int) ($committed[$sku] ?? 0));
+            if ($available < (int) $need) {
+                $short[] = ['sku' => $sku, 'need' => (int) $need, 'available' => $available];
+            }
+        }
+
+        return $short;
+    }
+
+    public static function readyMap($orders): array
+    {
+        $pending = collect($orders)->where('status', 'PENDING');
+        if ($pending->isEmpty()) {
+            return [];
+        }
+
+        $needs = OrderItem::whereIn('order_id', $pending->pluck('id'))
+            ->groupBy('order_id', 'sku')->selectRaw('order_id, sku, SUM(qty_ordered) as need')->get()
+            ->groupBy('order_id');
+        $skus = $needs->flatten(1)->pluck('sku')->unique()->values();
+        $onHand = StockActive::whereIn('sku', $skus)->groupBy('sku')->selectRaw('sku, SUM(qty) as qty')->pluck('qty', 'sku');
+        $committed = OrderItem::whereIn('sku', $skus)
+            ->whereHas('order', fn($q) => $q->whereIn('status', self::COMMITTED_STATUSES))
+            ->groupBy('sku')->selectRaw('sku, SUM(qty_ordered - qty_picked) as qty')->pluck('qty', 'sku');
+        $held = MissingStockReport::heldQtyBySku($skus);
+
+        return $pending->mapWithKeys(fn($order) => [$order->id => ($needs[$order->id] ?? collect())->isNotEmpty()
+            && ($needs[$order->id])->every(fn($row) => (int) ($onHand[$row->sku] ?? 0) - (int) ($held[$row->sku] ?? 0) - (int) ($committed[$row->sku] ?? 0) >= (int) $row->need)])
+            ->all();
+    }
+
+    public static function describe(array $shortages): string
+    {
+        return collect($shortages)->map(fn($s) => "{$s['sku']} butuh {$s['need']}, tersedia {$s['available']}")->implode('; ');
+    }
+}
