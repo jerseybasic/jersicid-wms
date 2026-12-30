@@ -48,7 +48,7 @@ class PickingBatchController extends Controller
                 return self::createBatch($orders, auth()->id(), $request->ip());
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', 'Gagal membuat picking gabungan: ' . $e->getMessage());
+            return back()->with('error', 'Gagal membuat picking gabungan: ' . safe_error_message($e));
         }
 
         return $this->started($batch);
@@ -305,7 +305,7 @@ class PickingBatchController extends Controller
                 })->unique()->implode(' ');
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         return PickingBatch::find($batch->id)

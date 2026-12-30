@@ -330,7 +330,7 @@ class PackingController extends Controller
                 return [$session, $pickItem->fresh(), $missing];
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         $batchId = $request->boolean('from_batch') && PackingBatch::whereKey($session->packing_batch_id)->exists() ? $session->packing_batch_id : null;

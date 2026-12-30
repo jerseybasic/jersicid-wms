@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\EnsureUserIsActive::class,
             \App\Http\Middleware\SecurityHeaders::class,
         ]);
-        $middleware->trustProxies(at: '*');
+        $middleware->trustProxies(at: ['127.0.0.1', '::1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (HttpExceptionInterface $e, Request $request) {

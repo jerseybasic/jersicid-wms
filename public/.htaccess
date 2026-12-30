@@ -5,31 +5,21 @@
 
     RewriteEngine On
 
-    # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # Handle X-XSRF-Token Header
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
-    # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# ============================================
-# Cache browser untuk file statis (Apache 2.4, mod_headers). Server tanpa modul ini mengabaikannya.
-# - /build/assets: nama file berisi hash, berubah setiap build -> aman disimpan 1 tahun.
-# - /images: 7 hari.
-# - sw.js & offline.html: selalu dicek ulang supaya pembaruan service worker langsung terpakai.
-# ============================================
 <IfModule mod_mime.c>
     AddType application/manifest+json .webmanifest
     AddType font/woff2 .woff2
@@ -47,7 +37,6 @@
     </ElseIf>
 </IfModule>
 
-# Kompres teks (CSS/JS/SVG/JSON) bila server belum melakukannya
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE text/css application/javascript text/javascript image/svg+xml application/json application/manifest+json
 </IfModule>

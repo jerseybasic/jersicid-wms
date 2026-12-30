@@ -73,6 +73,15 @@
                 </div>
 
                 <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Password saat ini <span class="text-slate-500 font-normal">(wajib bila mengganti email)</span></label>
+                    <input type="password" name="current_password" autocomplete="current-password"
+                        class="w-full px-4 py-3 bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-cyan-400 focus:outline-none transition" />
+                    @error('current_password')
+                        <p class="mt-2 text-sm text-red-400">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
                     <label class="block text-sm font-medium text-slate-300 mb-2">Role</label>
                     <input type="text" value="{{ $user->role }}" disabled
                         class="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl text-slate-500 cursor-not-allowed" />

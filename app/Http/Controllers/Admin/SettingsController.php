@@ -278,6 +278,12 @@ class SettingsController extends Controller
             'photo.max' => 'Foto profil maksimal 5 MB.',
         ]);
 
+        if (strcasecmp($validated['email'], (string) $user->email) !== 0
+            && !Hash::check((string) $request->input('current_password'), (string) $user->password)) {
+            return back()->withInput($request->except(['current_password', 'photo']))
+                ->withErrors(['current_password' => 'Masukkan password saat ini untuk mengganti email. Bila login hanya dengan Google, minta Owner mengganti email lewat menu Pengguna.']);
+        }
+
         $fields = ['name' => $validated['name'], 'email' => $validated['email']];
         [$old, $new] = AuditTrail::changes($user->only(['name', 'email']), $fields);
         $user->update($fields);
@@ -294,7 +300,7 @@ class SettingsController extends Controller
                 $new['foto_profil'] = 'Dihapus';
             }
         } catch (\RuntimeException $e) {
-            return back()->withErrors(['photo' => $e->getMessage()]);
+            return back()->withErrors(['photo' => safe_error_message($e)]);
         }
 
         if ($new) {

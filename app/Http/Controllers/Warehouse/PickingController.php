@@ -262,7 +262,7 @@ class PickingController extends Controller
                 return [...Picking::reportMissing($session, $item, auth()->id(), $request->ip()), $session];
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         if ($newBin) {

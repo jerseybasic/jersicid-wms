@@ -388,7 +388,7 @@ class OutboundController extends Controller
                     : null;
             });
         } catch (\RuntimeException $e) {
-            return back()->withInput()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', safe_error_message($e));
         }
 
         if ($summary) {
@@ -528,7 +528,7 @@ class OutboundController extends Controller
                 return $order;
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         $toReturn = (int) $order->items()->sum('qty_picked');
@@ -550,7 +550,7 @@ class OutboundController extends Controller
                 return $order;
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         return redirect()->route('gudang.outbound.show', $order->id)
@@ -568,7 +568,7 @@ class OutboundController extends Controller
                 return [$order, OrderReprocess::reprocess($order, auth()->id(), $request->ip())];
             });
         } catch (\RuntimeException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
 
         $message = match ($status) {
@@ -587,7 +587,7 @@ class OutboundController extends Controller
                 OrderCancellation::reactivate(Order::lockForUpdate()->findOrFail($id), auth()->id(), $request->ip());
             });
         } catch (\RuntimeException $e) {
-            return $e->getMessage();
+            return safe_error_message($e);
         }
 
         return null;

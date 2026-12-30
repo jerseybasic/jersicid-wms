@@ -315,7 +315,7 @@ class StockOpnameController extends Controller
         try {
             return back()->with('success', $action());
         } catch (\DomainException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', safe_error_message($e));
         }
     }
 

@@ -260,7 +260,7 @@ class OrderImportController extends Controller
                             }
                         });
                     } catch (\RuntimeException $e) {
-                        $failed[] = $e->getMessage();
+                        $failed[] = safe_error_message($e);
                     }
                     continue;
                 }
