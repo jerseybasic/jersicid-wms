@@ -111,7 +111,6 @@ class ProductService
             }
         }
 
-        // Hapus varian yang tidak ada di form
         ProductVariant::where('product_id', $product->id)
             ->whereNotIn('id', $existingIds)
             ->delete();

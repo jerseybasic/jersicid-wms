@@ -88,7 +88,6 @@ class ProductsImport implements ToModel, WithHeadingRow, WithValidation, SkipsOn
             Log::info('=== Processing Row ===');
             Log::info('Normalized keys: ' . json_encode(array_keys($row)));
 
-            // Ambil data - HANYA nama dan SKU yang wajib
             $namaProduk = $this->getValue(
                 $row,
                 'nama_produk',
@@ -114,7 +113,6 @@ class ProductsImport implements ToModel, WithHeadingRow, WithValidation, SkipsOn
                 'product_sku'
             );
 
-            // ✅ HARGA BOLEH KOSONG - Default 0
             $hargaDasar = $this->getValue(
                 $row,
                 'harga_dasar',
@@ -139,7 +137,6 @@ class ProductsImport implements ToModel, WithHeadingRow, WithValidation, SkipsOn
                 'purchase_price'
             );
 
-            // ✅ VALIDASI: Hanya nama dan SKU yang wajib
             if (empty($namaProduk)) {
                 $this->errorCount++;
                 $this->errors[] = "Baris dengan SKU '{$skuInduk}': Nama produk kosong";
@@ -154,13 +151,11 @@ class ProductsImport implements ToModel, WithHeadingRow, WithValidation, SkipsOn
                 return null;
             }
 
-            // ✅ Harga default 0 jika kosong
             $parsedHargaDasar = $hargaDasar ? $this->parseNumber($hargaDasar) : 0;
             $parsedHargaModal = $hargaModal ? $this->parseNumber($hargaModal) : 0;
 
             Log::info("📦 Product: {$namaProduk} | SKU: {$skuInduk} | Price: {$parsedHargaDasar} | Cost: {$parsedHargaModal}");
 
-            // Category
             $category = null;
             $kategoriName = $this->getValue($row, 'kategori', 'category', 'kat', 'type');
             if (!empty($kategoriName)) {
@@ -168,19 +163,17 @@ class ProductsImport implements ToModel, WithHeadingRow, WithValidation, SkipsOn
                     ['name' => $kategoriName],
                     [
                         'slug' => Str::slug($kategoriName),
-                        'type' => 'type', // ✅ TAMBAHKAN INI
+                        'type' => 'type',
                     ]
                 );
             }
 
-            // Supplier
             $supplier = null;
             $supplierName = $this->getValue($row, 'supplier', 'supplier_name', 'pemasok', 'vendor');
             if (!empty($supplierName)) {
                 $supplier = Supplier::firstOrCreate(['name' => $supplierName]);
             }
 
-            // Cari product
             $product = Product::where('sku', $skuInduk)->first();
 
             DB::beginTransaction();
@@ -195,8 +188,8 @@ class ProductsImport implements ToModel, WithHeadingRow, WithValidation, SkipsOn
                     'brand' => $this->getValue($row, 'brand', 'merek', 'merk'),
                     'season' => $this->getValue($row, 'season', 'musim'),
                     'year' => $this->getValue($row, 'tahun', 'year'),
-                    'base_price' => $parsedHargaDasar,    // ✅ Default 0
-                    'cost_price' => $parsedHargaModal,    // ✅ Default 0
+                    'base_price' => $parsedHargaDasar,
+                    'cost_price' => $parsedHargaModal,
                     'description' => $this->getValue($row, 'deskripsi', 'description', 'keterangan', 'desc'),
                     'is_active' => true,
                 ]);
@@ -213,7 +206,6 @@ class ProductsImport implements ToModel, WithHeadingRow, WithValidation, SkipsOn
                 Log::info("🔄 Updated product ID: {$product->id}");
             }
 
-            // Variant
             $ukuran = $this->getValue($row, 'ukuran', 'size', 'sz');
             $warna = $this->getValue($row, 'warna', 'color', 'clr');
 
@@ -254,8 +246,8 @@ class ProductsImport implements ToModel, WithHeadingRow, WithValidation, SkipsOn
         return [
             '*.nama_produk' => 'nullable|string|max:200',
             '*.sku_induk' => 'nullable|string|max:50',
-            '*.harga_dasar' => 'nullable',      // ✅ BOLEH KOSONG
-            '*.harga_modal' => 'nullable',      // ✅ BOLEH KOSONG
+            '*.harga_dasar' => 'nullable',
+            '*.harga_modal' => 'nullable',
         ];
     }
 }

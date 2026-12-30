@@ -6,7 +6,7 @@ Panduan pemakaian untuk tiap role ada di [docs/panduan-per-role.md](docs/panduan
 
 ## Teknologi
 
-- Laravel 12, PHP 8.3
+- Laravel 12, PHP 8.5 (8.5.14 atau lebih baru; PHP 8.6 belum didukung Laravel 12)
 - MySQL (produksi), SQLite (tes otomatis)
 - Blade, Alpine.js, Tailwind CSS (dibangun dengan Vite)
 - maatwebsite/excel untuk import dan export Excel

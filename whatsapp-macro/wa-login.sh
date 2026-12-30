@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Makro WhatsApp Web dari terminal (Linux / macOS)
-#
-#   ./wa-login.sh            buka menu (login QR otomatis jika belum login)
-#   ./wa-login.sh --gui      sama, tapi jendela browser ditampilkan (debug)
-#   ./wa-login.sh --firefox  pakai Firefox (bawaan: Chromium/Chrome, jika tidak ada Firefox)
-#   ./wa-login.sh --browser  mode lama: Chrome biasa + ekstensi
 set -e
 
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -19,7 +13,7 @@ need_node() {
   fi
 }
 
-install_deps() { # $1 = folder, $2 = modul penanda
+install_deps() {
   if [ ! -d "$1/node_modules/$2" ]; then
     echo "Memasang dependensi (sekali saja)..."
     (cd "$1" && npm install --silent --no-audit --no-fund)
@@ -28,7 +22,6 @@ install_deps() { # $1 = folder, $2 = modul penanda
 
 need_node
 
-# ---------- mode lama: Chrome biasa + ekstensi ----------
 if [ "$1" = "--browser" ]; then
   shift
   [ "$1" = "--exit" ] && export WA_EXIT_ON_LOGIN=1
@@ -46,12 +39,9 @@ if [ "$1" = "--browser" ]; then
   exec node "$SERVER_DIR/server.js"
 fi
 
-# ---------- mode headless (default) ----------
-# --exit dari versi lama tidak diperlukan lagi: mode login otomatis keluar setelah berhasil
 ARGS=()
 for a in "$@"; do [ "$a" != "--exit" ] && ARGS+=("$a"); done
 
 install_deps "$BOT_DIR" puppeteer-core
 
-# Path file job relatif terhadap folder tempat perintah dijalankan
 exec node "$BOT_DIR/bot.js" "${ARGS[@]}"

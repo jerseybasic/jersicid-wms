@@ -1,4 +1,3 @@
-// Server kecil yang menerima QR dari ekstensi Chrome dan menggambarnya di terminal.
 const http = require("http");
 const qrcode = require("qrcode-terminal");
 
@@ -67,7 +66,6 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Instance baru meminta instance lama berhenti
   if (req.method === "POST" && req.url === "/shutdown") {
     res.end("bye");
     console.log(C.y("\n  Diganti oleh instance baru, menutup server ini..."));
@@ -91,7 +89,6 @@ let retried = false;
 server.on("error", (e) => {
   if (e.code === "EADDRINUSE" && !retried) {
     retried = true;
-    // Port terpakai: coba hentikan server WA lama, lalu ulangi
     const req = http.request(
       { host: HOST, port: PORT, path: "/shutdown", method: "POST", timeout: 1500 },
       (res) => {

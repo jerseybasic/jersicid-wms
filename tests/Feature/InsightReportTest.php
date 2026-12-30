@@ -57,7 +57,7 @@ class InsightReportTest extends TestCase
 
         $this->finishedPicking($andi, 3, 10);
         $this->finishedPicking($andi, 5, 20);
-        $this->finishedPicking($andi, 9, 5, now()->subDays(60));   // di luar periode 30 hari
+        $this->finishedPicking($andi, 9, 5, now()->subDays(60));
 
         $packing = PackingSession::create([
             'order_id' => $this->order('ORD-PACK')->id,

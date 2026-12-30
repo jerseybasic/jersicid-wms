@@ -88,7 +88,7 @@ function swap(doc) {
         if (field) {
             field.value = keep.value;
             field.focus({ preventScroll: true });
-            try { field.setSelectionRange(keep.start, keep.end); } catch (e) { /* select/date */ }
+            try { field.setSelectionRange(keep.start, keep.end); } catch (e) {  }
         }
     }
 }

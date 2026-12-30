@@ -58,7 +58,7 @@ class OrderReturnTest extends TestCase
 
         $return = OrderReturn::firstOrFail();
         $response->assertRedirect(route('gudang.retur.show', $return->id));
-        $this->assertSame(4, $this->stockQty('JSC-A-L', 'A-01-01'));   // 2 + 2 bagus, yang rusak tidak masuk
+        $this->assertSame(4, $this->stockQty('JSC-A-L', 'A-01-01'));
         $this->assertSame(7, $this->stockQty('JSC-B-L', 'B-02-01'));
         $this->assertSame(1, $return->items()->count());
 

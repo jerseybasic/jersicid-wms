@@ -76,7 +76,6 @@
 
 <body class="bg-primary text-secondary min-h-screen antialiased" x-data="posApp()" x-init="init()" data-products="{{ json_encode($productsData) }}">
     <div class="min-h-screen flex flex-col">
-        <!-- Header -->
         <header class="glass-panel border-b border-default px-6 py-4 shrink-0">
             <div class="flex justify-between items-center">
                 <div>

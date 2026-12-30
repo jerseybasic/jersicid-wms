@@ -64,7 +64,6 @@ window.addEventListener('storage', (e) => {
     if (e.key === THEME_KEY) applyTheme(storedTheme(), true);
 });
 
-
 window.openCameraScan = (onCode, options) => import('./camera-scan.js').then((m) => m.openCameraScan(onCode, options));
 
 window.loadCharts = () => import('./charts.js').then((m) => m.Chart);

@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-// Agen WhatsApp ringan untuk JERSIC.ID WMS.
-//
-// Tidak membuka browser: tersambung langsung ke WhatsApp sebagai "perangkat tertaut" (seperti WhatsApp Web)
-// lewat library Baileys, jadi memorinya jauh lebih kecil dari makro Playwright.
-// Semua diatur dari WMS (Pengaturan → Notifikasi WhatsApp): QR untuk scan tampil di sana, begitu juga
-// status koneksi, daftar grup, dan tombol putuskan/sambung ulang. Agen cukup dibiarkan berjalan.
-//
-//   npm run setup   isi alamat WMS dan token (sekali saja)
-//   npm start       jalankan agen
 
 import fs from "node:fs";
 import path from "node:path";
@@ -24,7 +15,6 @@ const AUTH_DIR = path.join(DIR, "sesi-whatsapp");
 
 const log = (msg) => console.log(`[${new Date().toLocaleTimeString("id-ID")}] ${msg}`);
 
-// ---------- pengaturan ----------
 function loadConfig() {
   let c = {};
   try {
@@ -33,8 +23,8 @@ function loadConfig() {
   return {
     url: (process.env.WMS_URL || c.url || "").replace(/\/+$/, ""),
     token: process.env.WMS_TOKEN || c.token || "",
-    poll: Number(process.env.WMS_POLL || c.poll || 15), // detik antar cek antrean
-    jeda: Number(process.env.WMS_JEDA || c.jeda || 4), // detik antar pesan
+    poll: Number(process.env.WMS_POLL || c.poll || 15),
+    jeda: Number(process.env.WMS_JEDA || c.jeda || 4),
   };
 }
 
@@ -51,7 +41,6 @@ async function setup() {
   console.log(`\nTersimpan di ${CONFIG_FILE}. Jalankan: npm start\n`);
 }
 
-// ---------- agen ----------
 async function run() {
   const config = loadConfig();
   if (!config.url || !config.token) {
@@ -82,7 +71,6 @@ async function run() {
   async function handleCommand(command) {
     log(`Perintah dari WMS: ${command}`);
     if (command === "logout") {
-      // Putuskan nomor ini; QR baru muncul di WMS untuk nomor lain
       const old = sock;
       sock = null;
       old?.ev.removeAllListeners("connection.update");
@@ -130,7 +118,6 @@ async function run() {
       auth: state,
       browser: Browsers.ubuntu("JERSIC WMS"),
       logger: pino({ level: "silent" }),
-      // Hemat memori dan kuota: tidak menarik riwayat chat, tidak tampil online
       syncFullHistory: false,
       shouldSyncHistoryMessage: () => false,
       markOnlineOnConnect: false,
@@ -159,14 +146,12 @@ async function run() {
         const code = u.lastDisconnect?.error?.output?.statusCode;
         sock = null;
         if (code === DisconnectReason.loggedOut) {
-          // Perangkat dihapus dari HP: sesi dibuang, QR baru muncul di WMS
           log("Perangkat dikeluarkan dari WhatsApp. Scan QR lagi di WMS.");
           fs.rmSync(AUTH_DIR, { recursive: true, force: true });
           Object.assign(status, { state: "logged_out", qr: null, phone: null, name: null, groups: [] });
           await report();
           setTimeout(connect, 2000);
         } else {
-          // QR kedaluwarsa tanpa di-scan: langsung buat QR baru supaya tetap tampil di WMS
           const wasQr = status.state === "qr";
           const wait = code === DisconnectReason.restartRequired || wasQr ? 1000 : Math.min(60000, 3000 * 2 ** retry++);
           Object.assign(status, { state: "connecting", qr: null });
@@ -212,9 +197,9 @@ async function run() {
 
   log(`Agen WhatsApp JERSIC.ID v${VERSION} · ${config.url} · cek antrean tiap ${config.poll} detik`);
   await connect();
-  setInterval(report, 20000); // status ke WMS + ambil perintah
+  setInterval(report, 20000);
   setInterval(sendQueue, config.poll * 1000);
-  setInterval(loadGroups, 30 * 60000); // grup baru ikut terdaftar
+  setInterval(loadGroups, 30 * 60000);
   report();
 }
 

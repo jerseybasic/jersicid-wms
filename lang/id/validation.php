@@ -1,6 +1,5 @@
 <?php
 
-// Pesan validasi bahasa Indonesia. Aturan yang tidak ada di sini memakai bahasa Inggris (fallback).
 return [
     'accepted' => ':attribute harus disetujui.',
     'after' => ':attribute harus tanggal setelah :date.',

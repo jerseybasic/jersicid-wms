@@ -18,7 +18,7 @@ class StockRequestController extends Controller
             $q->where('is_active', true);
         }])
             ->where('is_active', true)
-            ->orderBy('name', 'desc')  // ✅ Z-A
+            ->orderBy('name', 'desc')
             ->get();
 
         return view('admin.stock-requests.create', compact('products'));

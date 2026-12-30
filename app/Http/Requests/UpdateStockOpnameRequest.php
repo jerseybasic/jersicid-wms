@@ -15,7 +15,6 @@ class UpdateStockOpnameRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
         ];
     }
 }

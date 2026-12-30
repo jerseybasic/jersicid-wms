@@ -42,7 +42,6 @@ class ShipmentClosingController extends Controller
                 'closed_at' => now(),
                 'shipped_count' => $summary['shipped']->sum(),
                 'left_count' => $summary['left']->sum(),
-                // Tutup ulang di hari yang sama menambah, bukan menimpa, jumlah yang sudah dikembalikan
                 'pending_count' => ($closing->pending_count ?? 0) + $pending,
                 'couriers' => $summary['shipped']->all(),
                 'notes' => $validated['notes'] ?? null,

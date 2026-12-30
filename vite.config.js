@@ -9,19 +9,19 @@ export default defineConfig({
         }),
     ],
     build: {
-        target: 'es2020', // ✅ Sudah bagus
+        target: 'es2020',
         manifest: true,
-        minify: 'terser', // ✅ Tambahkan ini
+        minify: 'terser',
         terserOptions: {
             compress: {
-                drop_console: true, // ✅ Hapus console.log di production
+                drop_console: true,
                 drop_debugger: true,
             },
         },
         rollupOptions: {
             output: {
                 manualChunks: {
-                    vendor: ['alpinejs'], // ✅ Pisahkan vendor untuk caching lebih baik
+                    vendor: ['alpinejs'],
                 },
             },
         },

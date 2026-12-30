@@ -447,7 +447,6 @@ class PurchaseOrderController extends Controller
         }
 
         $skus = MasterSku::where('status', 'AKTIF')->orderBy('sku')->get(['sku', 'product_name', 'size']);
-        // Bin tempat barang tiap item disimpan, untuk ringkasan pengecekan terakhir
         $bins = $po->receipts->groupBy('purchase_order_item_id')
             ->map(fn($rows) => $rows->groupBy('bin_code')->map(fn($r) => (int) $r->sum('qty'))->all());
 

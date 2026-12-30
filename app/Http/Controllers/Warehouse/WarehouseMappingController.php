@@ -203,7 +203,6 @@ class WarehouseMappingController extends Controller
         if (WarehouseRack::codeFromBin($targetBin) !== $rack->code) {
             return back()->withErrors(['bin_code' => "Lokasi {$targetBin} bukan bagian dari rak {$rack->code}. Contoh: {$rack->code}-01-01."]);
         }
-        // Bin per SKU (dari aturan baris), selain itu memakai lokasi umum di atas
         $binsBySku = [];
         foreach ($validated['products'] as $product) {
             $bin = WarehouseRack::normalizeBin($product['bin_code'] ?? '');
@@ -341,7 +340,6 @@ class WarehouseMappingController extends Controller
                     $targetBin = $item['bin_code'];
                     $didChange = false;
 
-                    // Pindah lokasi: semua bin lain di rak ini masuk ke bin baru
                     $toMove = $targetBin === '' ? collect() : $sources->filter(fn($stock) => strtoupper($stock->bin_code) !== $targetBin);
                     if ($toMove->isNotEmpty()) {
                         $busy = PickingSessionItem::where('sku', $sku)
@@ -383,7 +381,6 @@ class WarehouseMappingController extends Controller
                         $didChange = true;
                     }
 
-                    // Penetapan SKU ke rak: ikut pindah bila bin baru ada di rak lain
                     $targetRackId = $targetBin !== '' ? $rackIds[WarehouseRack::codeFromBin($targetBin)] : $rack->id;
                     $capacity = $item['max_capacity'] ?? null;
                     if ($assignment || $capacity) {

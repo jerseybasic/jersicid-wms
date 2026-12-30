@@ -84,7 +84,6 @@ class StaffStationsTest extends TestCase
         $this->get(route('gudang.handover.show', $handover))->assertSee('Tanda tangan kurir');
         $this->postJson(route('gudang.handover.scan', $handover), ['code' => 'SPXID001'])->assertOk();
 
-        // Tanda tangan yang tidak valid ditolak
         $this->post(route('gudang.handover.finish', $handover), ['signature' => 'bukan-gambar'])->assertSessionHasErrors('signature');
         $this->assertSame('OPEN', $handover->fresh()->status);
 

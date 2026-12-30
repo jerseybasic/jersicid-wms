@@ -48,7 +48,6 @@
                     </div>
                 </div>
 
-                <!-- Info Customer -->
                 <div class="glass-panel p-6">
                     <h3 class="text-sm font-semibold text-zinc-100 mb-4">Informasi Customer</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

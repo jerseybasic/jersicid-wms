@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-// WhatsApp Web headless dengan menu di terminal.
-// - Login via QR di terminal, sesi tersimpan per akun
-// - Kirim chat ke banyak nama/nomor dengan interval & count
-// - Multi akun: ganti/tambah/hapus akun; tiap akun bisa jalan di terminal terpisah
-//
-// Opsi: --gui (tampilkan jendela browser)
-//       --firefox / --chrome  pilih browser (bawaan: Chromium/Chrome, jika tidak ada pakai Firefox)
-//       --wms [--akun nama]  kirim notifikasi dari antrean JERSIC.ID WMS terus-menerus
 
 const fs = require("fs");
 const os = require("os");
@@ -16,15 +8,14 @@ const qrcode = require("qrcode-terminal");
 const puppeteer = require("puppeteer-core");
 
 const WA_URL = process.env.WA_URL || "https://web.whatsapp.com";
-const MIN_INTERVAL = Number(process.env.WA_MIN_INTERVAL || 10); // detik antar putaran
-const MIN_GAP = Number(process.env.WA_MIN_GAP || 3); // detik antar tujuan
-const JITTER = 0.2; // jeda diacak +0..20% agar tidak terlalu robotik
+const MIN_INTERVAL = Number(process.env.WA_MIN_INTERVAL || 10);
+const MIN_GAP = Number(process.env.WA_MIN_GAP || 3);
+const JITTER = 0.2;
 
 const HOME_DIR = process.env.WA_HOME || path.join(os.homedir(), ".wa-terminal");
 const ACC_DIR = path.join(HOME_DIR, "accounts");
 const LAST_FILE = path.join(HOME_DIR, "last-account");
 
-// ================= util =================
 const C = {
   g: (s) => `\x1b[32m${s}\x1b[0m`,
   y: (s) => `\x1b[33m${s}\x1b[0m`,
@@ -77,7 +68,6 @@ function findChrome() {
   return fixed.find((p) => p && fs.existsSync(p));
 }
 
-// Ubuntu: /usr/bin/firefox hanya skrip pengalih ke snap, jadi snap dicek lebih dulu
 const SNAP_FIREFOX = "/snap/bin/firefox";
 function findFirefox() {
   if (process.env.FIREFOX_PATH) return process.env.FIREFOX_PATH;
@@ -101,7 +91,7 @@ const isPhone = (to) => /^\+?[\d\s-]{8,}$/.test(String(to).trim());
 
 function normPhone(v) {
   let d = String(v).replace(/\D/g, "");
-  if (d.startsWith("0")) d = "62" + d.slice(1); // 0812... -> 62812...
+  if (d.startsWith("0")) d = "62" + d.slice(1);
   return d;
 }
 
@@ -109,7 +99,6 @@ function parsePhones(text) {
   const found = [];
   for (const piece of String(text).split(/[,;|\t\r\n]+/)) {
     for (const m of piece.match(/\+?\d[\d\s\-().]{6,}\d/g) || []) {
-      // "0812... 0813..." (dipisah spasi) -> pecah per bagian
       if (m.replace(/\D/g, "").length > 15) found.push(...m.split(/\s+/).filter(Boolean));
       else found.push(m);
     }
@@ -139,10 +128,7 @@ function preview(list, max = 2) {
   return list.length > max ? `${head} (+${list.length - max} lagi)` : head;
 }
 
-// ================= akun =================
 const accPath = (name) => path.join(ACC_DIR, name);
-// Profil Chrome dan Firefox terpisah, jadi tiap browser perlu login (scan QR) sendiri.
-// Firefox snap tidak boleh membaca folder tersembunyi (~/.wa-terminal), profilnya di ~/snap/firefox/common.
 function profileOf(name, type = "chrome") {
   if (type !== "firefox") return path.join(accPath(name), "profile");
   if (isSnap(findFirefox())) return path.join(os.homedir(), "snap", "firefox", "common", "wa-terminal", name);
@@ -151,7 +137,6 @@ function profileOf(name, type = "chrome") {
 const settingsOf = (name) => path.join(accPath(name), "settings.json");
 
 function migrateOld() {
-  // versi lama menyimpan sesi di ~/.wa-terminal/profile
   const oldProfile = path.join(HOME_DIR, "profile");
   if (fs.existsSync(oldProfile) && !fs.existsSync(ACC_DIR)) {
     fs.mkdirSync(accPath("akun1"), { recursive: true });
@@ -183,16 +168,15 @@ function listAccounts() {
   }
 }
 
-// Kunci akun sendiri (Chromium headless tidak mengunci profilnya), isi: PID pemakai
 const lockOf = (name) => path.join(accPath(name), ".lock");
 function inUse(name) {
   try {
     const pid = Number(fs.readFileSync(lockOf(name), "utf8"));
     if (!pid || pid === process.pid) return false;
-    process.kill(pid, 0); // lempar error jika proses sudah mati (lock basi)
+    process.kill(pid, 0);
     return true;
   } catch (e) {
-    return e.code === "EPERM"; // proses ada tapi milik user lain
+    return e.code === "EPERM";
   }
 }
 function lockAcc(name) {
@@ -217,20 +201,16 @@ function cleanName(v) {
     .slice(0, 30);
 }
 
-// Penerima: { nama, nomor, data: {kolom CSV tambahan} }
-//  - punya nomor  -> dikirim lewat nomor
-//  - hanya nama   -> dicari berdasarkan nama kontak di WhatsApp
-// Grup kirim: { name, members: [penerima] }  (bukan grup WhatsApp)
 const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 const newSettings = () => ({
   groups: [],
-  selected: [], // nama grup kirim yang dipilih
-  message: null, // { title, text, values }
-  vars: {}, // isian variabel terakhir (jadi nilai bawaan)
+  selected: [],
+  message: null,
+  vars: {},
   interval: 60,
   count: 1,
   jeda: 8,
-  skipKosong: true, // lewati penerima yang variabel pesannya kosong
+  skipKosong: true,
 });
 function loadSettings(acc) {
   let s;
@@ -239,7 +219,6 @@ function loadSettings(acc) {
   } catch {
     return newSettings();
   }
-  // migrasi versi lama (nama/kontak/grup/nomor/chat) -> grup kirim "Tujuan lama"
   if (!s.groups) {
     const names = [...arr(s.nama), ...arr(s.kontak), ...arr(s.grup)];
     const members = [
@@ -262,7 +241,6 @@ function saveSettings(acc, s) {
   fs.writeFileSync(settingsOf(acc), JSON.stringify(s, null, 2));
 }
 
-// ================= browser =================
 let browser;
 
 const BROWSERS = {
@@ -270,8 +248,6 @@ const BROWSERS = {
   firefox: { label: "Firefox", find: findFirefox },
 };
 
-// Pilihan: --firefox / --chrome atau WA_BROWSER. Tanpa pilihan: Chromium/Chrome, jika tidak ada Firefox.
-// Akun yang baru pernah login di Firefox tetap memakai Firefox agar tidak perlu scan QR lagi.
 function pickBrowser(acc) {
   const want = String(session.browser || process.env.WA_BROWSER || "").toLowerCase();
   let order = ["chrome", "firefox"];
@@ -293,7 +269,7 @@ async function launch(acc, gui) {
   const opts = {
     executablePath: exe,
     headless: !gui,
-    handleSIGINT: false, // Ctrl+C ditangani sendiri
+    handleSIGINT: false,
     userDataDir: profile,
     defaultViewport: { width: 1280, height: 900 },
   };
@@ -319,7 +295,6 @@ async function launch(acc, gui) {
     throw new Error("Gagal membuka browser: " + e.message.split("\n")[0]);
   }
   const page = (await browser.pages())[0] || (await browser.newPage());
-  // WhatsApp menolak user-agent "HeadlessChrome" (Firefox headless tidak bermasalah)
   if (type === "chrome") await page.setUserAgent((await browser.userAgent()).replace("HeadlessChrome", "Chrome"));
   await page.goto(WA_URL, { waitUntil: "domcontentloaded", timeout: 90000 });
   return page;
@@ -339,7 +314,6 @@ async function shutdown(code = 0) {
 }
 process.on("exit", () => session.acc && unlockAcc(session.acc));
 
-// Ctrl+C: saat mengirim -> kembali ke menu; saat login -> kembali ke daftar akun; selain itu -> keluar
 let sending = false;
 let abortSend = false;
 let loggingIn = false;
@@ -358,9 +332,8 @@ function onCtrlC() {
   shutdown(0);
 }
 process.on("SIGINT", onCtrlC);
-process.on("SIGTERM", () => shutdown(0)); // pm2 / systemd
+process.on("SIGTERM", () => shutdown(0));
 
-// ================= login =================
 async function ensureLogin(page, acc, timeoutSec = 180) {
   let lastRef = null;
   let lastState = null;
@@ -413,7 +386,6 @@ async function ensureLogin(page, acc, timeoutSec = 180) {
   }
 }
 
-// ================= kirim chat =================
 const SEARCH_SEL = [
   "#side div[contenteditable='true'][role='textbox']",
   "#side input[role='textbox']",
@@ -461,8 +433,6 @@ async function openByPhone(page, phone) {
   throw new Error("gagal membuka chat (timeout)");
 }
 
-// exact: hanya nama yang sama persis (huruf besar/kecil diabaikan). Dipakai Mode WMS untuk grup,
-// supaya laporan tidak salah masuk ke grup lain yang namanya mirip.
 async function openByName(page, name, exact = false) {
   const box = await firstSel(page, SEARCH_SEL);
   if (!box) throw new Error("kotak pencarian tidak ditemukan");
@@ -535,14 +505,12 @@ async function sendTo(page, to, text, exact = false) {
   await sendText(page, text);
 }
 
-// Tunggu sambil tetap responsif terhadap Ctrl+C
 async function waitAbortable(ms, label) {
   const end = Date.now() + ms;
   if (label) log(C.d(label));
   while (Date.now() < end && !abortSend) await sleep(Math.min(500, end - Date.now()));
 }
 
-// ================= template & variabel =================
 const TPL_FILE = path.join(HOME_DIR, "templates.json");
 const BUILTIN_TPL = [
   {
@@ -591,7 +559,6 @@ function saveUserTpl(list) {
   fs.writeFileSync(TPL_FILE, JSON.stringify(list, null, 2));
 }
 
-// Variabel yang terisi otomatis per penerima / waktu
 const AUTO_VARS = ["nama", "nomor", "to", "n", "time", "date"];
 const varsOf = (text) => [...new Set([...String(text).matchAll(/\{(\w+)\}/g)].map((m) => m[1].toLowerCase()))];
 const askVars = (text) => varsOf(text).filter((v) => !AUTO_VARS.includes(v));
@@ -614,19 +581,17 @@ function fill(text, m, values = {}, n = 1) {
     .replace(/\\n/g, "\n")
     .replace(/\{(\w+)\}/g, (_, k) => {
       const key = k.toLowerCase();
-      if (m.data && m.data[key]) return m.data[key]; // kolom file penerima
+      if (m.data && m.data[key]) return m.data[key];
       if (key in auto) return auto[key];
       return values[key] || "";
     });
 }
 
-// Variabel yang belum punya isi untuk penerima tertentu
 const missingFor = (text, m, values = {}) => askVars(text).filter((v) => !(m.data && m.data[v]) && !values[v]);
 
-// ================= kirim =================
 async function sendCampaign(page, acc, members, msg, s) {
   const rounds = Number(s.count);
-  const failed = new Map(); // key -> {m, why}
+  const failed = new Map();
   let ok = 0;
 
   console.clear();
@@ -690,7 +655,6 @@ async function sendCampaign(page, acc, members, msg, s) {
   }
 }
 
-// ================= logout =================
 async function clickText(page, re) {
   return page
     .evaluate((src) => {
@@ -727,7 +691,7 @@ async function waLogout(page) {
     await sleep(1000);
     if (await clickText(page, LOGOUT)) {
       await sleep(1000);
-      await clickText(page, LOGOUT); // konfirmasi
+      await clickText(page, LOGOUT);
       await sleep(3000);
       return true;
     }
@@ -737,8 +701,6 @@ async function waLogout(page) {
   return false;
 }
 
-// ================= input terminal =================
-// prefill: teks awal yang sudah terketik dan bisa diedit (untuk ubah template)
 function ask(q, prefill = "") {
   return new Promise((resolve) => {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -757,13 +719,12 @@ const pause = () => ask(C.c("\n  Tekan Enter untuk kembali ke menu..."));
 const LINE = C.c("  " + "─".repeat(56));
 
 function expandPath(p) {
-  p = p.trim().replace(/^['"]|['"]$/g, ""); // hasil drag & drop file ke terminal
+  p = p.trim().replace(/^['"]|['"]$/g, "");
   if (p.startsWith("file://")) p = decodeURIComponent(p.slice(7));
   if (p.startsWith("~")) p = path.join(os.homedir(), p.slice(1));
   return p;
 }
 
-// ================= sesi (akun aktif) =================
 const session = { acc: null, page: null, gui: false, ready: false, browser: null, browserType: null };
 
 async function openAccount(acc) {
@@ -797,7 +758,6 @@ function summary(s) {
   return `${s.groups.length} grup kirim · ${total} penerima`;
 }
 
-// Tampilkan teks pesan dengan variabel disorot
 function showText(text, indent = "     ") {
   String(text)
     .replace(/\\n/g, "\n")
@@ -811,7 +771,6 @@ function dedupeMembers(list) {
     const k = keyOf(m);
     if (!seen.has(k)) seen.set(k, m);
     else {
-      // gabungkan info (mis. nama dari file kedua)
       const o = seen.get(k);
       if (!o.nama && m.nama) o.nama = m.nama;
       o.data = { ...m.data, ...o.data };
@@ -820,8 +779,6 @@ function dedupeMembers(list) {
   return [...seen.values()];
 }
 
-// Baca .txt/.csv: kolom nomor wajib, kolom nama & kolom lain (resi, produk, ...) opsional.
-// Kolom lain bisa dipakai di pesan sebagai {namakolom}.
 function parseRecipients(text) {
   const lines = String(text)
     .replace(/^﻿/, "")
@@ -863,7 +820,7 @@ function parseRecipients(text) {
       const cells = split(l);
       const phones = cells.filter(isPhoneCell);
       if (!phones.length) {
-        const p = parsePhones(l).phones; // mis. "0812 0813" dalam satu baris
+        const p = parsePhones(l).phones;
         if (p.length) p.forEach((n) => members.push({ nama: "", nomor: n, data: {} }));
         else bad++;
         continue;
@@ -896,7 +853,6 @@ function parseIndexes(v, max) {
   return [...out].filter((n) => n >= 1 && n <= max);
 }
 
-// ================= editor grup kirim =================
 async function groupEditor(s, g) {
   let info = "";
   while (true) {
@@ -982,8 +938,6 @@ async function groupEditor(s, g) {
   }
 }
 
-// ================= layar 1: akun =================
-// Hasil: nama akun terpilih, atau null untuk keluar
 async function accountScreen(flash = "") {
   let info = flash;
   while (true) {
@@ -1060,8 +1014,6 @@ async function accountScreen(flash = "") {
   }
 }
 
-// ================= layar 2: pesan =================
-// Isi variabel yang tidak otomatis ({toko}, {produk}, ...). Nilai terakhir jadi bawaan.
 async function fillValues(s, text) {
   const values = {};
   const vars = askVars(text);
@@ -1079,7 +1031,6 @@ async function fillValues(s, text) {
   return values;
 }
 
-// Hasil: "akun" atau "tujuan"
 async function messageScreen() {
   const s = loadSettings(session.acc);
   let info = s.message
@@ -1154,7 +1105,6 @@ async function messageScreen() {
       chosen = { title: t.title, text: t.text };
     }
 
-    // pratinjau + ubah teks + isi variabel
     while (true) {
       header(`1/3 Pesan: ${chosen.title}`);
       showText(chosen.text);
@@ -1186,8 +1136,6 @@ async function messageScreen() {
   }
 }
 
-// ================= layar 3: tujuan =================
-// Hasil: { next: "pesan" } atau { next: "kirim", members, label }
 async function targetScreen() {
   const s = loadSettings(session.acc);
   let info = C.c("Centang satu atau beberapa grup kirim (contoh: 1 atau 1,3), lalu l untuk lanjut.");
@@ -1285,8 +1233,6 @@ async function targetScreen() {
   }
 }
 
-// ================= layar 4: kirim =================
-// Hasil: "tujuan" atau "pesan"
 async function sendScreen(target) {
   const s = loadSettings(session.acc);
   const msg = s.message;
@@ -1367,9 +1313,6 @@ async function sendScreen(target) {
   }
 }
 
-// ================= mode WMS =================
-// Ambil antrean notifikasi dari JERSIC.ID WMS, kirim lewat akun ini, lalu lapor terkirim/gagal.
-// Pengaturan disimpan di ~/.wa-terminal/wms.json; bisa ditimpa env WMS_URL, WMS_TOKEN, WMS_AKUN.
 const WMS_FILE = path.join(HOME_DIR, "wms.json");
 
 function loadWms() {
@@ -1381,8 +1324,8 @@ function loadWms() {
     url: (process.env.WMS_URL || c.url || "").replace(/\/+$/, ""),
     token: process.env.WMS_TOKEN || c.token || "",
     akun: process.env.WMS_AKUN || c.akun || "",
-    poll: Number(process.env.WMS_POLL || c.poll || 60), // detik antar cek antrean
-    jeda: Number(process.env.WMS_JEDA || c.jeda || 8), // detik antar pesan
+    poll: Number(process.env.WMS_POLL || c.poll || 60),
+    jeda: Number(process.env.WMS_JEDA || c.jeda || 8),
   };
 }
 function saveWms(c) {
@@ -1390,7 +1333,6 @@ function saveWms(c) {
   fs.writeFileSync(WMS_FILE, JSON.stringify(c, null, 2), { mode: 0o600 });
 }
 
-// Tanya alamat WMS, token, dan akun pengirim (nilai lama jadi bawaan)
 async function wmsSetup(c) {
   header("Mode WMS - pengaturan");
   console.log("   Token dibuat di WMS: Pengaturan > Notifikasi WhatsApp > Buat token.\n");
@@ -1432,7 +1374,6 @@ async function wmsLoop(c) {
   let failed = 0;
   while (!abortSend) {
     try {
-      // Sesi WhatsApp terputus (QR muncul lagi): minta scan ulang
       if (await session.page.$("div[data-ref]")) {
         log(C.y("WhatsApp logout, perlu scan QR lagi."));
         sending = false;
@@ -1446,7 +1387,6 @@ async function wmsLoop(c) {
       for (let i = 0; i < messages.length && !abortSend; i++) {
         const m = messages[i];
         try {
-          // m.to: nomor 62xx (chat pribadi) atau nama grup WhatsApp (laporan kiriman harian)
           await sendTo(session.page, m.to, m.message, true);
           await wmsCall(c, `/${m.id}/terkirim`, {});
           sent++;
@@ -1468,7 +1408,6 @@ async function wmsLoop(c) {
   log(C.y(`Mode WMS berhenti. Terkirim: ${sent}, gagal: ${failed}.`));
 }
 
-// Dari menu (w) atau baris perintah (--wms). --setup untuk mengubah pengaturan.
 async function wmsMode(args = {}) {
   let c = loadWms();
   if (args.akun) c.akun = cleanName(args.akun);
@@ -1480,7 +1419,6 @@ async function wmsMode(args = {}) {
   await wmsLoop(c);
 }
 
-// ================= main =================
 (async () => {
   const args = parseArgs(process.argv.slice(2));
   session.gui = !!args.gui;
@@ -1488,7 +1426,6 @@ async function wmsMode(args = {}) {
   else if (args.chrome) session.browser = "chrome";
   fs.mkdirSync(HOME_DIR, { recursive: true });
   migrateOld();
-  // sekali jalan: akun dari versi sebelumnya yang sudah punya sesi dianggap sudah login
   const v5 = path.join(HOME_DIR, ".v5");
   if (!fs.existsSync(v5)) {
     for (const a of listAccounts())

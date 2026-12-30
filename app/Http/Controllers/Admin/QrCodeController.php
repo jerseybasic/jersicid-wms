@@ -16,7 +16,7 @@ class QrCodeController extends Controller
     {
         $products = Product::with(['variants', 'category'])
             ->where('is_active', true)
-            ->orderBy('name', 'desc')  // ✅ Z-A
+            ->orderBy('name', 'desc')
             ->get();
 
         return view('admin.qrcodes.index', compact('products'));

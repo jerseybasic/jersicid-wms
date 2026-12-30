@@ -84,7 +84,6 @@
     </div>
 </div>
 
-<!-- Backdrop untuk More Drawer -->
 <div class="fixed inset-0 bg-black/60 z-40 md:hidden transition-opacity pointer-events-none"
     :class="moreDrawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'"
     @click="moreDrawerOpen = false"

@@ -100,7 +100,6 @@ class LoadTestSeeder extends Seeder
         }
         $bins = collect($stockRows)->groupBy('sku')->map(fn($rows) => $rows->first()['bin_code']);
 
-        // ---- Order + item ----
         $statuses = ['COMPLETED' => 45, 'SHIPPED' => 25, 'READY_TO_SHIP' => 5, 'PACKING' => 5, 'PICKING' => 3, 'CONFIRMED' => 7, 'PENDING' => 7, 'CANCELLED' => 3];
         $pool = [];
         foreach ($statuses as $status => $weight) {

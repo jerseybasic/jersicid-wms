@@ -1,6 +1,4 @@
-// Logika agen yang tidak bergantung pada koneksi WhatsApp, supaya bisa dites tanpa HP.
 
-/** Nomor 08xx / +62 8xx / 628xx → 628xx (hanya angka) */
 export function normalizePhone(value) {
   const digits = String(value).replace(/\D/g, "");
   return digits.startsWith("0") ? "62" + digits.slice(1) : digits;
@@ -14,11 +12,6 @@ export function isPhone(value) {
 
 const groupKey = (name) => String(name).trim().replace(/\s+/g, " ").toLowerCase();
 
-/**
- * Tujuan pesan dari antrean WMS → JID WhatsApp.
- * Nomor menjadi chat pribadi; selain itu dianggap nama grup dan dicocokkan persis
- * (huruf besar/kecil dan spasi ganda diabaikan) dengan grup yang diikuti akun ini.
- */
 export function toJid(to, groups = []) {
   const target = String(to ?? "").trim();
   if (/@(g\.us|s\.whatsapp\.net)$/.test(target)) return target;
@@ -31,7 +24,6 @@ export function toJid(to, groups = []) {
   return found.id;
 }
 
-/** Klien API WMS (token dari Pengaturan → Notifikasi WhatsApp) */
 export function createWms({ url, token, fetchImpl = globalThis.fetch, timeoutMs = 20000 }) {
   const base = String(url).replace(/\/+$/, "");
   return async function call(path, body) {
@@ -51,10 +43,6 @@ export function createWms({ url, token, fetchImpl = globalThis.fetch, timeoutMs 
   };
 }
 
-/**
- * Ambil antrean, kirim satu per satu, lalu lapor terkirim/gagal ke WMS.
- * sendText(jid, text) mengirim pesan; checkNumber(jid) → true jika nomor terdaftar di WhatsApp.
- */
 export async function processQueue({ wms, sendText, checkNumber, groups, delayMs = 4000, sleep, log = () => {}, limit = 10 }) {
   const wait = sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   const { messages = [] } = await wms(`/api/whatsapp/antrean?limit=${limit}`);

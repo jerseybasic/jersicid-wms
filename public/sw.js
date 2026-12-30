@@ -1,11 +1,3 @@
-/*
- * Service worker JERSIC.ID WMS (ringan).
- * - HANYA menyimpan file statis: CSS/JS hasil build (/build/, nama berisi hash sehingga aman disimpan lama),
- *   gambar (/images/), dan font. Halaman HTML TIDAK PERNAH disimpan: data gudang selalu dari server,
- *   dan HP yang dipakai bergantian tidak menyimpan isi halaman orang lain.
- * - Saat koneksi putus dan staf membuka halaman, tampil halaman "Offline" kecil (/offline.html).
- * Ganti VERSION untuk membuang simpanan lama.
- */
 const VERSION = 'v1';
 const STATIC_CACHE = 'jersic-static-' + VERSION;
 const OFFLINE_URL = '/offline.html';
@@ -57,7 +49,6 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Pindah halaman: selalu dari server; bila jaringan putus, tampilkan halaman Offline
     if (request.mode === 'navigate') {
         event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
     }
