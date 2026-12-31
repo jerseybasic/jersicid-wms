@@ -1,5 +1,6 @@
 @props([
     'title' => 'Belum ada data',
+    'text' => null,
     'actionUrl' => null,
     'actionLabel' => null,
     'colspan' => null,

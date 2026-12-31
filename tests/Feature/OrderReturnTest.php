@@ -27,7 +27,7 @@ class OrderReturnTest extends TestCase
         OrderItem::create(['order_id' => $order->id, 'sku' => 'JSC-A-L', 'bin_code' => 'A-01-01', 'qty_ordered' => 3, 'price' => 150000]);
         OrderItem::create(['order_id' => $order->id, 'sku' => 'JSC-B-L', 'bin_code' => null, 'qty_ordered' => 1, 'price' => 150000]);
 
-        return $order->load('items');
+        return $order->load(['items' => fn ($q) => $q->orderBy('sku')]);
     }
 
     public function test_staff_receives_return_good_items_go_back_to_rack(): void

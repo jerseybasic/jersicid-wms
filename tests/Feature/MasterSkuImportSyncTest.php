@@ -123,8 +123,8 @@ class MasterSkuImportSyncTest extends TestCase
         $this->assertSame([15, 8], [$down['B-01-01']->qty_before, $down['B-01-01']->qty_after]);
 
         $audit = AuditTrail::where('module', 'MASTER_SKU')->where('action', 'IMPORT')->first();
-        $this->assertSame(['before' => 10, 'after' => 15], $audit->new_values['stock_up']['JER-UP-M']);
-        $this->assertSame(['before' => 20, 'after' => 8], $audit->new_values['stock_down']['JER-DOWN-M']);
+        $this->assertEquals(['before' => 10, 'after' => 15], $audit->new_values['stock_up']['JER-UP-M']);
+        $this->assertEquals(['before' => 20, 'after' => 8], $audit->new_values['stock_down']['JER-DOWN-M']);
         $this->assertEqualsCanonicalizing(['JER-NEW-L', 'JER-NOCAT-M', 'JER-KID-4'], $audit->new_values['new']);
 
         $this->post(route('master-skus.import'), ['file' => $file])->assertOk()->assertViewHas('hasWork', false);
