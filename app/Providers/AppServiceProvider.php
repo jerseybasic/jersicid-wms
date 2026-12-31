@@ -23,7 +23,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Vite::useManifestFilename('.vite/manifest.json');
 
-        URL::forceScheme('https');
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
 
         View::composer('layouts.app', function ($view) {
             $user = Auth::user();
