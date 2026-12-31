@@ -44,7 +44,7 @@ npm run build
 php artisan optimize
 ```
 
-`--seed` membuat akun owner pertama (`owner@jersic.id`), gudang, denah rak, dan pengaturan awal. Kata sandi awal ada di `database/seeders/OwnerUserSeeder.php`. **Segera ganti setelah login pertama.** User lain dibuat owner dari menu **Kelola User**.
+`--seed` membuat akun owner pertama (`jerseybasic@gmail.com`), gudang, denah rak, dan pengaturan awal. Kata sandi awal ada di `database/seeders/OwnerUserSeeder.php`. **Segera ganti setelah login pertama.** User lain dibuat owner dari menu **Kelola User**.
 
 ## Update ke versi baru
 
